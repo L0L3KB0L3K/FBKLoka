@@ -1,39 +1,48 @@
 {
   "razlicica": "LBS-MVPI 1.0",
   "vikend": {
-    "od": "2026-11-21",
-    "do": "2026-11-22"
+    "od": "2026-11-28",
+    "do": "2026-11-29"
   },
-  "ffId": 7013,
-  "ime": "Blaž Triler",
+  "ffId": 7016,
+  "ime": "Luka Kosec",
   "ekipe": [
+    "u19",
     "u15"
   ],
   "vratar": false,
   "tekme": [
     {
-      "nasprotnik": "VSV Unihockey",
-      "zacetek": "2026-11-21T09:50:00+01:00",
-      "goli": 1,
+      "nasprotnik": "FBK Polanska banda",
+      "zacetek": "2026-11-28T20:00:00+01:00",
+      "goli": 0,
       "podaje": 0,
       "obrambe": 0,
       "streli": 0
     },
     {
-      "nasprotnik": "KAC Floorball",
-      "zacetek": "2026-11-21T11:30:00+01:00",
-      "goli": 6,
-      "podaje": 0,
+      "nasprotnik": "FBC Borovnica",
+      "zacetek": "2026-11-29T11:40:00+01:00",
+      "goli": 2,
+      "podaje": 3,
+      "obrambe": 0,
+      "streli": 0
+    },
+    {
+      "nasprotnik": "FBK Polanska banda",
+      "zacetek": "2026-11-29T14:10:00+01:00",
+      "goli": 2,
+      "podaje": 2,
       "obrambe": 0,
       "streli": 0
     }
   ],
   "sezona": {
-    "goli": 9,
-    "podaje": 1,
+    "goli": 0,
+    "podaje": 0,
     "obrambe": 0,
     "streli": 0
   },
-  "sezonaTekmovanje": "DP U15",
+  "sezonaTekmovanje": "DP U19",
   "slika": null
 }

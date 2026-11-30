@@ -684,8 +684,11 @@
       "kraj": "Škofja Loka",
       "naslov": "Podlubnik 1c, 4220 Škofja Loka"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 4,
+      "nasprotnik": 6
+    },
     "faza": "Redni del - Round Robin",
     "ffUrl": "https://floorballflash.si/game/17623"
   },
@@ -705,8 +708,11 @@
       "kraj": "Škofja Loka",
       "naslov": "Podlubnik 1c, 4220 Škofja Loka"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 5,
+      "nasprotnik": 4
+    },
     "faza": "Redni del - Round robin",
     "ffUrl": "https://floorballflash.si/game/17935"
   },
@@ -726,8 +732,11 @@
       "kraj": "Škofja Loka",
       "naslov": "Podlubnik 1c, 4220 Škofja Loka"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 9,
+      "nasprotnik": 3
+    },
     "faza": "Redni del - Round Robin",
     "ffUrl": "https://floorballflash.si/game/17849"
   },
@@ -747,8 +756,11 @@
       "kraj": "Škofja Loka",
       "naslov": "Podlubnik 1c, 4220 Škofja Loka"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 4,
+      "nasprotnik": 5
+    },
     "faza": "Redni del - Round Robin",
     "ffUrl": "https://floorballflash.si/game/17845"
   },
@@ -768,8 +780,11 @@
       "kraj": "Škofja Loka",
       "naslov": "Podlubnik 1c, 4220 Škofja Loka"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 9,
+      "nasprotnik": 1
+    },
     "faza": "Redni del - Round robin",
     "ffUrl": "https://floorballflash.si/game/17937"
   },

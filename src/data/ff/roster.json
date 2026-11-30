@@ -330,6 +330,13 @@
   },
   {
     "selekcija": "u19",
+    "ffId": 5412,
+    "ime": "Nina Nastran",
+    "stevilka": null,
+    "pozicija": "napadalec"
+  },
+  {
+    "selekcija": "u19",
     "ffId": 7019,
     "ime": "Ožbej Polajnar",
     "stevilka": 18,
@@ -694,5 +701,82 @@
     "ime": "Žan Kalan",
     "stevilka": 1,
     "pozicija": "vratar"
+  },
+  {
+    "selekcija": "u11",
+    "ffId": 8397,
+    "ime": "Anže Triler",
+    "stevilka": null,
+    "pozicija": null
+  },
+  {
+    "selekcija": "u11",
+    "ffId": 9888,
+    "ime": "Bine Nedižavec",
+    "stevilka": null,
+    "pozicija": null
+  },
+  {
+    "selekcija": "u11",
+    "ffId": 7581,
+    "ime": "Jakob Skledar",
+    "stevilka": null,
+    "pozicija": null
+  },
+  {
+    "selekcija": "u11",
+    "ffId": 9209,
+    "ime": "Jaš Tomšič",
+    "stevilka": null,
+    "pozicija": null
+  },
+  {
+    "selekcija": "u11",
+    "ffId": 9208,
+    "ime": "Lev Podobnikar",
+    "stevilka": null,
+    "pozicija": null
+  },
+  {
+    "selekcija": "u11",
+    "ffId": 7018,
+    "ime": "Marko Cestnik",
+    "stevilka": null,
+    "pozicija": null
+  },
+  {
+    "selekcija": "u11",
+    "ffId": 7575,
+    "ime": "Martin Triler",
+    "stevilka": null,
+    "pozicija": null
+  },
+  {
+    "selekcija": "u11",
+    "ffId": 7580,
+    "ime": "Matic Bohinc",
+    "stevilka": null,
+    "pozicija": null
+  },
+  {
+    "selekcija": "u11",
+    "ffId": 8398,
+    "ime": "Nejc Bohinc",
+    "stevilka": null,
+    "pozicija": null
+  },
+  {
+    "selekcija": "u11",
+    "ffId": 8395,
+    "ime": "Nik Šifrer",
+    "stevilka": null,
+    "pozicija": null
+  },
+  {
+    "selekcija": "u11",
+    "ffId": 7014,
+    "ime": "Tine Kalan",
+    "stevilka": null,
+    "pozicija": null
   }
 ]
