@@ -804,8 +804,11 @@
       "kraj": "Žiri",
       "naslov": "Jobstova cesta 22a, 4226 Žiri"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 1,
+      "nasprotnik": 11
+    },
     "faza": "Redni del - Round Robin",
     "ffUrl": "https://floorballflash.si/game/17887"
   },
@@ -825,8 +828,11 @@
       "kraj": "Žiri",
       "naslov": "Jobstova cesta 22a, 4226 Žiri"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 4,
+      "nasprotnik": 5
+    },
     "faza": "Redni del - Round Robin",
     "ffUrl": "https://floorballflash.si/game/17883"
   },

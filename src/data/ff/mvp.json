@@ -1,48 +1,39 @@
 {
   "razlicica": "LBS-MVPI 1.0",
   "vikend": {
-    "od": "2026-11-28",
-    "do": "2026-11-29"
+    "od": "2026-12-05",
+    "do": "2026-12-06"
   },
-  "ffId": 7016,
-  "ime": "Luka Kosec",
+  "ffId": 8400,
+  "ime": "Žan Kalan",
   "ekipe": [
-    "u19",
-    "u15"
+    "u13"
   ],
-  "vratar": false,
+  "vratar": true,
   "tekme": [
     {
       "nasprotnik": "FBK Polanska banda",
-      "zacetek": "2026-11-28T20:00:00+01:00",
+      "zacetek": "2026-12-06T09:00:00+01:00",
       "goli": 0,
       "podaje": 0,
-      "obrambe": 0,
-      "streli": 0
+      "obrambe": 28,
+      "streli": 39
     },
     {
-      "nasprotnik": "FBC Borovnica",
-      "zacetek": "2026-11-29T11:40:00+01:00",
-      "goli": 2,
-      "podaje": 3,
-      "obrambe": 0,
-      "streli": 0
-    },
-    {
-      "nasprotnik": "FBK Polanska banda",
-      "zacetek": "2026-11-29T14:10:00+01:00",
-      "goli": 2,
-      "podaje": 2,
-      "obrambe": 0,
-      "streli": 0
+      "nasprotnik": "KAC Floorball A",
+      "zacetek": "2026-12-06T11:30:00+01:00",
+      "goli": 0,
+      "podaje": 0,
+      "obrambe": 26,
+      "streli": 31
     }
   ],
   "sezona": {
     "goli": 0,
     "podaje": 0,
-    "obrambe": 0,
-    "streli": 0
+    "obrambe": 54,
+    "streli": 70
   },
-  "sezonaTekmovanje": "DP U19",
+  "sezonaTekmovanje": "DP U13",
   "slika": null
 }
