@@ -852,8 +852,11 @@
       "kraj": "Borovnica",
       "naslov": "Paplerjeva ulica 15, 1353 Borovnica"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 13,
+      "nasprotnik": 1
+    },
     "faza": "Redni del - Round robin",
     "ffUrl": "https://floorballflash.si/game/17942"
   },
@@ -873,8 +876,11 @@
       "kraj": "Borovnica",
       "naslov": "Paplerjeva ulica 15, 1353 Borovnica"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 5,
+      "nasprotnik": 6
+    },
     "faza": "Redni del - Round robin",
     "ffUrl": "https://floorballflash.si/game/17946"
   },
@@ -894,8 +900,11 @@
       "kraj": "Borovnica",
       "naslov": "Paplerjeva ulica 15, 1353 Borovnica"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 6,
+      "nasprotnik": 8
+    },
     "faza": "Redni del",
     "ffUrl": "https://floorballflash.si/game/17740"
   },
@@ -915,8 +924,11 @@
       "kraj": "Borovnica",
       "naslov": "Paplerjeva ulica 15, 1353 Borovnica"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 9,
+      "nasprotnik": 7
+    },
     "faza": "Redni del",
     "ffUrl": "https://floorballflash.si/game/17742"
   },
@@ -936,8 +948,11 @@
       "kraj": "Škofja Loka",
       "naslov": "Podlubnik 1c, 4220 Škofja Loka"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 5,
+      "nasprotnik": 6
+    },
     "faza": "Redni del - Round Robin",
     "ffUrl": "https://floorballflash.si/game/17626"
   },
@@ -957,8 +972,11 @@
       "kraj": "Škofja Loka",
       "naslov": "Podlubnik 1c, 4220 Škofja Loka"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 14,
+      "nasprotnik": 4
+    },
     "faza": "Redni del",
     "ffUrl": "https://floorballflash.si/game/17778"
   },
@@ -978,8 +996,11 @@
       "kraj": "Škofja Loka",
       "naslov": "Podlubnik 1c, 4220 Škofja Loka"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 4,
+      "nasprotnik": 14
+    },
     "faza": "Redni del",
     "ffUrl": "https://floorballflash.si/game/17778"
   },
@@ -999,8 +1020,11 @@
       "kraj": "Škofja Loka",
       "naslov": "Podlubnik 1c, 4220 Škofja Loka"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 10,
+      "nasprotnik": 3
+    },
     "faza": "Redni del",
     "ffUrl": "https://floorballflash.si/game/17777"
   },
@@ -1020,31 +1044,13 @@
       "kraj": "Škofja Loka",
       "naslov": "Podlubnik 1c, 4220 Škofja Loka"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 8,
+      "nasprotnik": 16
+    },
     "faza": "Redni del",
     "ffUrl": "https://floorballflash.si/game/17776"
-  },
-  {
-    "id": 17650,
-    "selekcija": "clani",
-    "tekmovanje": "1. SFL",
-    "zacetek": "2026-12-19T20:00:00+01:00",
-    "doma": true,
-    "ekipaLoka": "FBK Loka",
-    "nasprotnik": {
-      "ime": "ŠD Zelenci",
-      "logo": "a8b7bde3-a2ca-52ce-9f52-f4ca56502425.svg"
-    },
-    "prizorisce": {
-      "ime": "Dvorana Poden",
-      "kraj": "Škofja Loka",
-      "naslov": "Podlubnik 1c, 4220 Škofja Loka"
-    },
-    "stanje": "prihodnja",
-    "rezultat": null,
-    "faza": "Redni del",
-    "ffUrl": "https://floorballflash.si/game/17650"
   },
   {
     "id": 17890,

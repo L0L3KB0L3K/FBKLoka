@@ -1,39 +1,48 @@
 {
   "razlicica": "LBS-MVPI 1.0",
   "vikend": {
-    "od": "2026-12-05",
-    "do": "2026-12-06"
+    "od": "2026-12-12",
+    "do": "2026-12-13"
   },
-  "ffId": 8400,
-  "ime": "Žan Kalan",
+  "ffId": 5402,
+  "ime": "Tadej Tomažin",
   "ekipe": [
-    "u13"
+    "u19",
+    "u17"
   ],
-  "vratar": true,
+  "vratar": false,
   "tekme": [
     {
-      "nasprotnik": "FBK Polanska banda",
-      "zacetek": "2026-12-06T09:00:00+01:00",
+      "nasprotnik": "KAC Floorball",
+      "zacetek": "2026-12-12T17:00:00+01:00",
       "goli": 0,
       "podaje": 0,
-      "obrambe": 28,
-      "streli": 39
+      "obrambe": 0,
+      "streli": 0
     },
     {
-      "nasprotnik": "KAC Floorball A",
-      "zacetek": "2026-12-06T11:30:00+01:00",
-      "goli": 0,
+      "nasprotnik": "FBK Loka A",
+      "zacetek": "2026-12-13T10:00:00+01:00",
+      "goli": 4,
+      "podaje": 2,
+      "obrambe": 0,
+      "streli": 0
+    },
+    {
+      "nasprotnik": "FBK Polanska banda - zeleni 🟢",
+      "zacetek": "2026-12-13T10:50:00+01:00",
+      "goli": 6,
       "podaje": 0,
-      "obrambe": 26,
-      "streli": 31
+      "obrambe": 0,
+      "streli": 0
     }
   ],
   "sezona": {
-    "goli": 0,
+    "goli": 4,
     "podaje": 0,
-    "obrambe": 54,
-    "streli": 70
+    "obrambe": 0,
+    "streli": 0
   },
-  "sezonaTekmovanje": "DP U13",
+  "sezonaTekmovanje": "DP U19",
   "slika": null
 }
