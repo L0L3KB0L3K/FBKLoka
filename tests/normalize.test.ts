@@ -65,6 +65,18 @@ test("upcoming games have no result", () => {
   assert.equal(byId(16493).rezultat, null);
 });
 
+test("a game decided by the disciplinary body (forfeit) is finished, with its official result", () => {
+  // Švigalice – ŠD Zelenci, 22. 11. 2026: 5:0 with the state "Disciplinary"; it stayed among the upcoming matches.
+  const forfeit: FfCompetitionDetails = structuredClone(details);
+  const game = forfeit.phases.flatMap((p) => p.groups.flatMap((g) => g.rounds.flatMap((r) => r.games))).find((g) => g.id === 16493)!;
+  Object.assign(game, { state: "Disciplinary", home: { ...game.home, score: 5 }, away: { ...game.away, score: 0 } });
+  const match = normalize(forfeit, config).find((m) => m.id === 16493);
+  assert.equal(match?.stanje, "koncana");
+  assert.deepEqual(match?.rezultat, { loka: 5, nasprotnik: 0 });
+  assert.equal(match?.poOdlocitvi, true); // the summary says so, instead of "won"
+  assert.equal(matches.some((m) => "poOdlocitvi" in m), false);
+});
+
 test("a team name that is not in the competition gives no matches", () => {
   assert.deepEqual(normalize(details, { ...config, teamNames: ["FBK Loka A"] }), []);
 });

@@ -23,7 +23,7 @@ brskalniku: majhni skripti samo za filtre, menjavo slik, skrite strani ekipe in 
 | `npm run verify` | Preverbe tipov, testi, kontrast, build, HTML, povezave, SEO. **To je build ukaz na Netlify**: napaka ustavi deploy |
 | `npm run test:a11y` | Brskalniški testi s Playwright in axe (lokalno, z nameščenim Edge) |
 | `npm run fetch:ff` | Prenese tekme, lestvice, sestave in MVP s FloorballFlash v `src/data/ff/` (ne urejaj ročno) |
-| `npm run week:publish` | Napiše povzetek tedna v `src/content/novice/` (`WEEK_END=2026-10-25` za pretekli teden) |
+| `npm run week:publish` | Napiše povzetek tedna v `src/content/novice/` in manjkajoče zadnjih treh tednov (`WEEK_END=2026-10-25` samo za ta teden) |
 | `npm run scan:ff` | Poišče tekmovanja tekoče sezone z ekipami FBK Loka (ob začetku sezone) |
 
 ## Kako se stran posodablja

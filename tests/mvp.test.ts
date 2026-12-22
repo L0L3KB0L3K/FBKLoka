@@ -2,7 +2,7 @@
 // ties, exclusions, every team counting and the Slovenian number forms. The weekend data is the real IFL weekend 26.–27. 9. 2026.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lineScore, matchWeight, pickMvp, statsText, weekendOf, weekendText, type GameLine, type MvpMatch } from "../src/lib/mvp.ts";
+import { lineScore, matchWeight, pickMvp, statsText, sumStats, weekendOf, weekendText, type GameLine, type MvpMatch } from "../src/lib/mvp.ts";
 
 const line = (o: Partial<GameLine>): GameLine => ({
   gameId: 16450,
@@ -114,6 +114,31 @@ test("every team counts: a U13 player can be MVP, with the team and the season o
   assert.equal(mvp?.sezonaTekmovanje, "DP U13");
   assert.equal(statsText(mvp!.sezona!, false), "6 golov, 2 podaji");
   assert.deepEqual(pickMvp(lines, matches, baselines, new Set(), seasonFor)?.ekipe, ["clani"]);
+});
+
+test("a game between two of our teams counts from the side of the player's own team", () => {
+  // 13. 12. 2026, FBK Loka B – FBK Loka A 4:14: a player of A won against B, the card said he played against A.
+  const at = "2026-12-13T10:00:00+01:00";
+  const derby: MvpMatch[] = [
+    { id: 9200, competitionId: 763, selekcija: "u17", ekipaLoka: "FBK Loka B", tekmovanje: "DP U17 B", zacetek: at, nasprotnik: "FBK Loka A", goalsFor: 4, goalsAgainst: 14 },
+    { id: 9200, competitionId: 763, selekcija: "u17", ekipaLoka: "FBK Loka A", tekmovanje: "DP U17 A", zacetek: at, nasprotnik: "FBK Loka B", goalsFor: 14, goalsAgainst: 4 },
+  ];
+  const u19: MvpMatch = { id: 9201, competitionId: 762, selekcija: "u19", ekipaLoka: "FBK Loka", tekmovanje: "DP U19", zacetek: "2026-12-12T17:00:00+01:00", nasprotnik: "KAC Floorball", goalsFor: 5, goalsAgainst: 6 };
+  const own = [
+    line({ gameId: 9201, personId: 7, ime: "Igralec A" }),
+    line({ gameId: 9200, personId: 7, ime: "Igralec A", ekipaLoka: "FBK Loka A", goals: 4, assists: 2 }),
+  ];
+  const seasonFor = (m: MvpMatch) => ({ competitionId: m.competitionId, label: m.tekmovanje });
+  const mvp = pickMvp(own, [...derby, u19], new Map(), new Set(), seasonFor);
+  assert.deepEqual(mvp?.tekme.map((t) => t.nasprotnik), ["KAC Floorball", "FBK Loka B"]);
+  // The season line is of the competition of the best match, not of the first one (there: 0 goals).
+  assert.equal(mvp?.sezonaTekmovanje, "DP U17 A");
+  assert.equal(statsText(mvp!.sezona!, false), "4 goli, 2 podaji");
+  assert.equal(statsText(sumStats(mvp!.tekme), false), "4 goli, 2 podaji");
+  // The weight is that of the win: 5.4 × 1.05 = 5.67 beats the rival's 5.1 × 1.05 = 5.36 (a loss, 5.4 × 0.95 = 5.13, would not).
+  const rival = line({ gameId: 9202, personId: 8, ime: "Tekmec", goals: 5, assists: 1, pim: 12 });
+  const u13: MvpMatch = { id: 9202, competitionId: 765, selekcija: "u13", tekmovanje: "DP U13", zacetek: at, nasprotnik: "FBK Žiri", goalsFor: 9, goalsAgainst: 5 };
+  assert.equal(pickMvp([...own, rival], [...derby, u19, u13], new Map(), new Set(), seasonFor)?.ime, "Igralec A");
 });
 
 test("a tie (within 0.10) goes to more goals", () => {

@@ -2,7 +2,7 @@
 // and a strict check of any written text against those facts. The summary is published without review, so a text that
 // fails the check is replaced by the template. Pure functions, tested in tests/week.test.ts.
 import { formatTime, partsInLjubljana } from "./format.ts";
-import { statsText, type Mvp, type MvpStats } from "./mvp.ts";
+import { statsText, sumStats, type Mvp, type MvpStats } from "./mvp.ts";
 import type { Match } from "./types.ts";
 
 export type WeekMatch = {
@@ -16,6 +16,7 @@ export type WeekMatch = {
   nasprotnik: string;
   goliLoka: number;
   goliNasprotnik: number;
+  poOdlocitvi?: true; // the federation set the result (forfeit)
   izid: "zmaga" | "poraz" | "remi";
 };
 
@@ -73,16 +74,11 @@ export function buildWeek(matches: Match[], teamNames: Record<string, string>, m
         nasprotnik: m.nasprotnik.ime,
         goliLoka: loka,
         goliNasprotnik: them,
+        ...(m.poOdlocitvi && { poOdlocitvi: true as const }),
         izid: loka > them ? "zmaga" : loka < them ? "poraz" : "remi",
       };
     });
   const inWeek = mvp && mvp.vikend.do >= teden.od && mvp.vikend.do <= teden.do;
-  const skupaj = (list: MvpStats[]): MvpStats => ({
-    goli: list.reduce((n, s) => n + s.goli, 0),
-    podaje: list.reduce((n, s) => n + s.podaje, 0),
-    obrambe: list.reduce((n, s) => n + s.obrambe, 0),
-    streli: list.reduce((n, s) => n + s.streli, 0),
-  });
   const next = { od: isoDay(new Date(Date.parse(teden.do) + 86_400_000)), do: isoDay(new Date(Date.parse(teden.do) + 7 * 86_400_000)) };
   // Every match of next week, played or not: a summary made later for an old week lists them as they were planned.
   const prihodnje = matches
@@ -108,7 +104,7 @@ export function buildWeek(matches: Match[], teamNames: Record<string, string>, m
           ime: mvp.ime,
           vratar: mvp.vratar,
           tekme: mvp.tekme.map(({ nasprotnik, goli, podaje, obrambe, streli }) => ({ nasprotnik, goli, podaje, obrambe, streli })),
-          skupaj: skupaj(mvp.tekme),
+          skupaj: sumStats(mvp.tekme),
         }
       : null,
   };
@@ -170,7 +166,7 @@ export function templateSummary(week: Week): string {
             : m.izid === "poraz"
               ? `izgubil${g.ending} proti ekipi ${m.nasprotnik}`
               : `igral${g.ending} neodločeno z ekipo ${m.nasprotnik}`;
-        const score = `${prepositionFor(m.goliLoka)} ${m.goliLoka}:${m.goliNasprotnik}`;
+        const score = `${prepositionFor(m.goliLoka)} ${m.goliLoka}:${m.goliNasprotnik}${m.poOdlocitvi ? " (po odločitvi zveze)" : ""}`;
         const opening = i === 0 ? `${g.subject} ${g.aux} v ${day}` : `V ${day} ${g.aux}`;
         return `${opening} v ${m.tekmovanje} ${where} ${verb} ${score}.`;
       });
@@ -201,15 +197,19 @@ export function verifySummary(text: string, week: Week): string[] {
     if (!scores.has(found.replace(/\s/g, ""))) problems.push(`rezultat ${found} ni v podatkih`);
   }
 
-  // The outcome word next to a score must match that match: "premagali ekipo X s 7:8" after a 7:8 loss fails.
+  // The outcome word next to a score must match that match: "premagali ekipo X s 7:8" after a 7:8 loss fails. Two
+  // matches can share a score (a 5:4 win and a 4:5 loss): then the opponent named in the sentence decides, and without
+  // one the outcome must fit at least one of them.
   const OUTCOME = { zmaga: /premagal|zmag/i, poraz: /izgubil|poraz/i, remi: /neodločen|remi/i } as const;
   for (const sentence of text.split(/(?<=[.!?])\s+|\n+/)) {
     for (const found of sentence.match(/\d+\s*:\s*\d+/g) ?? []) {
       const score = found.replace(/\s/g, "");
-      const match = week.tekme.find((m) => score === `${m.goliLoka}:${m.goliNasprotnik}` || score === `${m.goliNasprotnik}:${m.goliLoka}`);
-      if (!match) continue;
-      const wrong = (Object.keys(OUTCOME) as (keyof typeof OUTCOME)[]).filter((izid) => izid !== match.izid && OUTCOME[izid].test(sentence));
-      if (wrong.length > 0 && !OUTCOME[match.izid].test(sentence)) problems.push(`izid ob ${found} ni ${wrong.join("/")}`);
+      const same = week.tekme.filter((m) => score === `${m.goliLoka}:${m.goliNasprotnik}` || score === `${m.goliNasprotnik}:${m.goliLoka}`);
+      if (same.length === 0) continue;
+      const named = same.filter((m) => sentence.includes(m.nasprotnik));
+      const possible = new Set((named.length > 0 ? named : same).map((m) => m.izid));
+      const said = (Object.keys(OUTCOME) as (keyof typeof OUTCOME)[]).filter((izid) => OUTCOME[izid].test(sentence));
+      if (said.length > 0 && !said.some((izid) => possible.has(izid))) problems.push(`izid ob ${found} ni ${said.join("/")}`);
     }
   }
 
@@ -264,6 +264,23 @@ export function unfinishedMatches(matches: Match[], teden: { od: string; do: str
   );
 }
 
+/** How many past weeks a run looks back for a missing summary. */
+const MISSED_WEEKS = 3;
+
+/**
+ * Past weeks without a post, oldest first. A week is missed when GitHub starts no run in the Sunday window or when a
+ * result came late (7.–13. 12. and 16.–22. 11. 2026); the next run then writes it too, in the same deploy.
+ */
+export function missedWeeks(teden: { od: string; do: string }, posts: ReadonlySet<string>): { od: string; do: string }[] {
+  const back = (iso: string, weeks: number) => isoDay(new Date(Date.parse(iso) - weeks * 7 * 86_400_000));
+  return Array.from({ length: MISSED_WEEKS }, (_, i) => MISSED_WEEKS - i)
+    .map((weeks) => ({ od: back(teden.od, weeks), do: back(teden.do, weeks) }))
+    .filter((week) => !posts.has(postFile(week)));
+}
+
+/** File name of the summary of a week, by its Sunday. */
+const postFile = (teden: { do: string }) => `${teden.do}-povzetek-tedna.md`;
+
 /** The week's dates for the title: "21.–27. 9.", or "28. 9.–4. 10." across two months. */
 export function weekRange(teden: { od: string; do: string }): string {
   const from = partsInLjubljana(`${teden.od}T12:00:00Z`);
@@ -291,5 +308,5 @@ export function summaryPost(week: Week): { file: string; markdown: string } {
     ...(teams.length === 1 ? [`selekcija: ${teams[0]}`] : []),
     "vir: samodejno",
   ];
-  return { file: `${week.teden.do}-povzetek-tedna.md`, markdown: ["---", ...frontmatter, "---", body, ""].join("\n") };
+  return { file: postFile(week.teden), markdown: ["---", ...frontmatter, "---", body, ""].join("\n") };
 }

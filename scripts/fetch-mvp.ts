@@ -59,13 +59,17 @@ const competitionByKey = new Map(
     competitions.flatMap((c) => (c.competitionId === null ? [] : [[competitionKey(selekcija, c.label), c.competitionId] as const])),
   ),
 );
-// uniqueGames: a game that counts for IFL and 1. SFL is one game, scored once.
-const played: MvpMatch[] = uniqueGames(readJson<Match[]>(new URL("matches.json", OUT_DIR), []))
+// uniqueGames: a game that counts for IFL and 1. SFL is one game, scored once. Per team, so a game between two of our
+// teams (U17 A and B) keeps both sides and each player counts from the side of their own team.
+const byTeam = Map.groupBy(readJson<Match[]>(new URL("matches.json", OUT_DIR), []), (m) => `${m.selekcija}|${m.ekipaLoka}`);
+const played: MvpMatch[] = [...byTeam.values()]
+  .flatMap(uniqueGames)
   .filter((m) => m.stanje === "koncana" && m.rezultat && competitionByKey.has(competitionKey(m.selekcija, m.tekmovanje)))
   .map((m) => ({
     id: m.id,
     competitionId: competitionByKey.get(competitionKey(m.selekcija, m.tekmovanje))!,
     selekcija: m.selekcija,
+    ekipaLoka: m.ekipaLoka,
     tekmovanje: m.tekmovanje,
     zacetek: m.zacetek,
     nasprotnik: m.nasprotnik.ime,
@@ -75,6 +79,13 @@ const played: MvpMatch[] = uniqueGames(readJson<Match[]>(new URL("matches.json",
 // A player in two rosters (e.g. U19 and the seniors) is one person with one FloorballFlash id.
 const roster = readJson<RosterPlayer[]>(new URL("roster.json", OUT_DIR), []);
 const names = new Map(roster.map((p) => [p.ffId, p.ime]));
+/** The player's team in a game between two of our teams, by the rosters; undefined for every other game. */
+function sideOf(gameId: number, personId: number): string | undefined {
+  const sides = played.filter((m) => m.id === gameId);
+  if (sides.length < 2) return undefined;
+  const own = roster.filter((p) => p.ffId === personId);
+  return sides.find((m) => own.some((p) => p.selekcija === m.selekcija && (p.ekipa ?? m.ekipaLoka) === m.ekipaLoka))?.ekipaLoka;
+}
 const IGRALCI = new URL("../src/content/igralci/", import.meta.url);
 const manual = existsSync(IGRALCI)
   ? readdirSync(IGRALCI)
@@ -93,7 +104,7 @@ const seasonFor = (match: MvpMatch) => {
 async function run(): Promise<Mvp | null> {
   const lines: GameLine[] = [];
   const images = new Map<number, string | null>();
-  for (const match of played) {
+  for (const match of new Map(played.map((m) => [m.id, m])).values()) {
     await pause();
     const { fieldPlayerStats: playerStats } = await ffRequest<{ fieldPlayerStats: PlayerRow[] }>("mvpPlayers", PLAYERS_QUERY, {
       q: filter({ gameId: match.id, for: "Game" }, "points"),
@@ -107,7 +118,7 @@ async function run(): Promise<Mvp | null> {
       images.set(person.id, person.imageId);
       const found = people.get(person.id);
       if (found) return found;
-      const fresh: GameLine = { gameId: match.id, personId: person.id, ime: names.get(person.id)!, goals: 0, assists: 0, pim: 0, saves: 0, shotsAgainst: 0, goalsAgainst: 0 };
+      const fresh: GameLine = { gameId: match.id, personId: person.id, ime: names.get(person.id)!, ekipaLoka: sideOf(match.id, person.id), goals: 0, assists: 0, pim: 0, saves: 0, shotsAgainst: 0, goalsAgainst: 0 };
       people.set(person.id, fresh);
       return fresh;
     };

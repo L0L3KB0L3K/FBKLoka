@@ -1400,6 +1400,8 @@ Floorball"): brez praga za vratarja, ena zvezna ocena v enoti "goli" za igralce 
 - Izenačenje (razlika ≤ 0,10): več golov, manj kazenskih minut, več tekem s pozitivno oceno, nato ID (vedno isti izid).
 - Kandidati so samo igralci s seznamov ekip (`roster.json`, brez oseb z `incognito`) in brez igralcev, skritih z
   `aktiven: false` v `src/content/igralci` (umaknjena privolitev, 20.7). Mladoletni so dovoljeni; brez letnika, šole in kontakta.
+- Tekma med dvema našima ekipama (U17 A in B, 22. 12. 2026): vsak igralec šteje s strani svoje ekipe po `roster.json`
+  (nasprotnik na kartici in utež zmage ali poraza).
 - Omejitev: formula ne vidi obrambe igralcev v polju, zato branilec brez točk ne more biti MVP.
 
 **Sprememba (26. 10. 2026, lastnik kluba in trener):** štejejo vse ekipe iz `src/config/ff.ts`, z isto formulo in brez
@@ -1407,6 +1409,9 @@ popravka za starost, ker člani igrajo veliko pogosteje. MVP je lahko tudi igral
 "Skupaj v sezoni" je za člana IFL, za druge njihovo tekmovanje (npr. DP U13). FloorballFlash ima gole, podaje in obrambe
 po tekmah tudi pri mlajših (preverjeno na DP U13 2025/26). Statistika vseh tekem sezone pomeni do okoli 300 klicev na
 teden (pavza 300 ms, 2–3 minute).
+
+**Kartica (22. 12. 2026):** ob več tekmah je najprej seštevek vikenda ("10 golov, 2 podaji na 3 tekmah"), tekma brez
+gola in podaje nima svoje vrstice, "Skupaj v sezoni" je za tekmovanje igralčeve najboljše tekme vikenda (prej prve).
 
 **Ime (26. 10. 2026):** na strani "Igralec tedna" z ikono krone (SVG, rumena z obrobo kot žogica v logotipu, skrita
 pred bralnikom zaslona; emoji ne, ker je na vsaki napravi drugačen). Računa se še vedno vikend. V kodi ostane ime `mvp`
@@ -1462,7 +1467,11 @@ Cevovod v nedeljskem zagonu iz 20.2 (samo nedeljski cron, ročni zagon povzetka 
   podlagi z vzorcem žogice, `node scripts/summary-cover.ts` iz tokenov). Samodejna objava ne izbira fotografij otrok.
 - Instagram (slika ali objava) je opuščen 29. 9. 2026: registracija v Meta for Developers ne pošlje SMS kode na
   slovensko številko.
-- Zamujen povzetek ročno: `WEEK_END=2026-09-27 npm run week:publish`, commit, push.
+- Zamujen povzetek (22. 12. 2026): vsak nedeljski zagon napiše tudi manjkajoče povzetke zadnjih treh tednov
+  (`missedWeeks`), brez igralca tedna. Izbrisana novica zato v treh tednih pride nazaj; namesto brisanja jo uredi.
+  Starejši teden ročno: `WEEK_END=2026-09-27 npm run week:publish`, commit, push.
+- Tekma s stanjem "Disciplinary" v FloorballFlash (rezultat je določila zveza) je končana; povzetek doda
+  "(po odločitvi zveze)".
 - Skill `.claude/skills/tedenska-novica/SKILL.md`, `week:collect` in `week:verify` ostanejo za ročno ali kasnejšo AI
   različico. Dejstva morajo biti enaka kot v predlogi.
 

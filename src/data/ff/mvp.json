@@ -21,7 +21,7 @@
       "streli": 0
     },
     {
-      "nasprotnik": "FBK Loka A",
+      "nasprotnik": "FBK Loka B",
       "zacetek": "2026-12-13T10:00:00+01:00",
       "goli": 4,
       "podaje": 2,
@@ -38,11 +38,11 @@
     }
   ],
   "sezona": {
-    "goli": 4,
-    "podaje": 0,
+    "goli": 13,
+    "podaje": 4,
     "obrambe": 0,
     "streli": 0
   },
-  "sezonaTekmovanje": "DP U19",
+  "sezonaTekmovanje": "DP U17 A",
   "slika": null
 }

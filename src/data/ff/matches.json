@@ -639,8 +639,12 @@
       "kraj": "Ljubljana",
       "naslov": "Drenikova ulica 32, 1000 Ljubljana"
     },
-    "stanje": "prihodnja",
-    "rezultat": null,
+    "stanje": "koncana",
+    "rezultat": {
+      "loka": 5,
+      "nasprotnik": 0
+    },
+    "poOdlocitvi": true,
     "faza": "Redni del",
     "ffUrl": "https://floorballflash.si/game/17735"
   },

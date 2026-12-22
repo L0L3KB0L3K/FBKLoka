@@ -132,7 +132,10 @@ export function normalize(details: FfCompetitionDetails, config: NormalizeConfig
 
           const [ours, theirs] = homeIsOurs ? [home, away] : [away, home];
           const opponent = teams.get(theirs.id as number);
-          const finished = game.state === "Finished"; // unknown states count as upcoming
+          // "Disciplinary": the federation set the result (forfeit), so the game is over too. The other states
+          // (BeforeGame, InProgress) and unknown ones count as upcoming.
+          const disciplinary = game.state === "Disciplinary";
+          const finished = game.state === "Finished" || disciplinary;
 
           matches.push({
             id: game.id,
@@ -161,6 +164,7 @@ export function normalize(details: FfCompetitionDetails, config: NormalizeConfig
               : null,
             stanje: finished ? "koncana" : "prihodnja",
             rezultat: finished ? { loka: ours.score ?? 0, nasprotnik: theirs.score ?? 0 } : null,
+            ...(disciplinary && { poOdlocitvi: true as const }),
             faza: phase.name,
             ffUrl: `${FF_WEB[config.site]}/game/${game.id}`,
           });

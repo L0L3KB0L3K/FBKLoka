@@ -14,6 +14,7 @@ export type Match = {
   prizorisce: { ime: string; kraj: string; naslov: string } | null;
   stanje: "prihodnja" | "koncana";
   rezultat: { loka: number; nasprotnik: number } | null; // only when "koncana"
+  poOdlocitvi?: true; // the federation set the result (forfeit, FF state "Disciplinary")
   faza: string; // phase name, e.g. "Qualification Round"
   ffUrl: string;
 };

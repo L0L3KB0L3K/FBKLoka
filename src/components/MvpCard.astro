@@ -1,7 +1,7 @@
 ---
 // "Igralec tedna" on the home page (MVP vikenda in the code; SPEC.md §20.3, club decisions 29. 9. and 26. 10. 2026):
 // heading with a crown, the player's photo,
-// the name, the team and the weekend, one line per match ("Tekma proti FBC Borovnica: 2 gola, 1 podaja") and the
+// the name, the team and the weekend, the weekend total when there were several matches, one line per match ("Tekma proti FBC Borovnica: 2 gola, 1 podaja") and the
 // season total (IFL for a senior, the team's own competition otherwise). Any team's player can be MVP.
 // Data: src/data/ff/mvp.json and the photo in src/data/ff/mvp/ (scripts/fetch-mvp.ts). Nothing is rendered without
 // data (SPEC.md §1). Only the name, the photo and match numbers: never a birth year, school or contact.
@@ -9,7 +9,8 @@ import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import data from "../data/ff/mvp.json";
 import { loadCollection } from "../lib/content.ts";
-import { statsText, weekendText, type Mvp } from "../lib/mvp.ts";
+import { plural } from "../lib/format.ts";
+import { statsText, sumStats, weekendText, type Mvp } from "../lib/mvp.ts";
 
 const mvp = data as unknown as Mvp | null;
 const photos = import.meta.glob<{ default: ImageMetadata }>("/src/data/ff/mvp/*.{jpeg,jpg,png,webp}", { eager: true });
@@ -17,6 +18,8 @@ const photo = mvp?.slika ? photos[`/src/data/ff/mvp/${mvp.slika}`]?.default : un
 // Team names, e.g. "U13". A file from before 26. 10. 2026 has no ekipe: then no team is named.
 const teams = await loadCollection("selekcije");
 const ekipe = (mvp?.ekipe ?? []).map((id) => teams.find((team) => team.id === id)?.data.ime ?? id);
+// A match without a goal or an assist (or a save) is counted in the total, but has no line of its own.
+const vidne = (mvp?.tekme ?? []).filter((t) => (mvp?.vratar ? t.streli : t.goli + t.podaje) > 0);
 ---
 
 {
@@ -40,7 +43,8 @@ const ekipe = (mvp?.ekipe ?? []).map((id) => teams.find((team) => team.id === id
           <path d="M12 6l4 6l5 -4l-2 10h-14l-2 -10l5 4z"></path>
         </svg>
       </h2>
-      <div class="mt-8 grid gap-6 sm:grid-cols-[14rem_1fr] sm:items-start">
+      {/* Without a photo there is no photo column, so the text is not squeezed into it. */}
+      <div class:list={["mt-8 grid gap-6 sm:items-start", photo && "sm:grid-cols-[14rem_1fr]"]}>
         {photo && (
           <Image
             src={photo}
@@ -55,7 +59,12 @@ const ekipe = (mvp?.ekipe ?? []).map((id) => teams.find((team) => team.id === id
           <p class="mt-1 text-small text-muted">
             {ekipe.length > 0 && `${ekipe.join(", ")} · `}Vikend {weekendText(mvp.vikend)}
           </p>
-          {mvp.tekme.map((tekma) => (
+          {mvp.tekme.length > 1 && (
+            <p class="mt-4 text-h3 font-bold">
+              {statsText(sumStats(mvp.tekme), mvp.vratar)} na {plural(mvp.tekme.length, ["tekmi", "tekmah", "tekmah", "tekmah"])}
+            </p>
+          )}
+          {vidne.map((tekma) => (
             <p class="mt-4">
               Tekma proti {tekma.nasprotnik}: <strong>{statsText(tekma, mvp.vratar)}</strong>
             </p>

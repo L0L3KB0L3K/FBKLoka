@@ -10,6 +10,7 @@ export type GameLine = {
   gameId: number;
   personId: number;
   ime: string;
+  ekipaLoka?: string; // the player's team in a game between two of our teams, e.g. "FBK Loka A"
   goals: number;
   assists: number;
   pim: number;
@@ -18,11 +19,12 @@ export type GameLine = {
   goalsAgainst: number;
 };
 
-/** One of our finished matches, from our side. */
+/** One of our finished matches, from our side. A game between two of our teams is here twice, once from each side. */
 export type MvpMatch = {
   id: number;
   competitionId: number;
   selekcija: string; // team slug, e.g. "u13"
+  ekipaLoka?: string; // our team in the match, e.g. "FBK Loka A"
   tekmovanje: string; // competition label from src/config/ff.ts, e.g. "DP U13"
   zacetek: string;
   nasprotnik: string;
@@ -79,6 +81,14 @@ export function weekendOf(iso: string): { od: string; do: string } | null {
   return { od: isoDay(saturday), do: isoDay(new Date(saturday.getTime() + 86_400_000)) };
 }
 
+/** Sum over matches, e.g. the whole weekend. */
+export const sumStats = (list: MvpStats[]): MvpStats => ({
+  goli: list.reduce((n, s) => n + s.goli, 0),
+  podaje: list.reduce((n, s) => n + s.podaje, 0),
+  obrambe: list.reduce((n, s) => n + s.obrambe, 0),
+  streli: list.reduce((n, s) => n + s.streli, 0),
+});
+
 const totals = (lines: GameLine[]): MvpStats => ({
   goli: lines.reduce((n, line) => n + line.goals, 0),
   podaje: lines.reduce((n, line) => n + line.assists, 0),
@@ -90,7 +100,7 @@ const totals = (lines: GameLine[]): MvpStats => ({
  * MVP of the latest weekend with finished matches of any team, or null when nobody has a positive score.
  * lines: our players in all matches of the season so far; baselines: average save rate per competition id;
  * excluded: FloorballFlash person ids never shown; seasonFor: the competition the season totals count, for the
- * winner's first match of the weekend (IFL for the seniors, the team's own competition otherwise).
+ * winner's best match of the weekend (IFL for the seniors, the team's own competition otherwise).
  */
 export function pickMvp(
   lines: GameLine[],
@@ -105,21 +115,23 @@ export function pickMvp(
   const weekend = matches
     .filter((match) => weekendOf(match.zacetek)?.od === latest)
     .sort((a, b) => Date.parse(a.zacetek) - Date.parse(b.zacetek));
-  const byId = new Map(weekend.map((match) => [match.id, match]));
+  // The match of a line, from the side of the player's own team when two of our teams played each other.
+  const matchOf = (line: GameLine) =>
+    weekend.find((match) => match.id === line.gameId && (line.ekipaLoka === undefined || match.ekipaLoka === line.ekipaLoka));
 
-  type Candidate = { personId: number; ime: string; score: number; goals: number; pim: number; positive: number; lines: GameLine[] };
+  type Candidate = { personId: number; ime: string; score: number; goals: number; pim: number; positive: number; played: { match: MvpMatch; line: GameLine; score: number }[] };
   const candidates = new Map<number, Candidate>();
   for (const line of lines) {
-    const match = byId.get(line.gameId);
+    const match = matchOf(line);
     if (!match || excluded.has(line.personId)) continue;
     const baseline = baselines.get(match.competitionId) ?? BASELINE_SAVE_PCT;
     const score = matchWeight(match.goalsFor, match.goalsAgainst) * lineScore(line, baseline);
-    const candidate = candidates.get(line.personId) ?? { personId: line.personId, ime: line.ime, score: 0, goals: 0, pim: 0, positive: 0, lines: [] };
+    const candidate = candidates.get(line.personId) ?? { personId: line.personId, ime: line.ime, score: 0, goals: 0, pim: 0, positive: 0, played: [] };
     candidate.score += score;
     candidate.goals += line.goals;
     candidate.pim += line.pim;
     candidate.positive += score > 0 ? 1 : 0;
-    candidate.lines.push(line);
+    candidate.played.push({ match, line, score });
     candidates.set(line.personId, candidate);
   }
 
@@ -132,20 +144,18 @@ export function pickMvp(
     .filter((c) => top.score - c.score <= TIE_MARGIN)
     .sort((a, b) => b.goals - a.goals || a.pim - b.pim || b.positive - a.positive || a.personId - b.personId)[0]!;
   // The winner has a positive score, so at least one line in a weekend match.
-  const played = weekend.filter((match) => winner.lines.some((line) => line.gameId === match.id));
-  const season = seasonFor(played[0]!);
+  const played = winner.played.sort((a, b) => Date.parse(a.match.zacetek) - Date.parse(b.match.zacetek));
+  // The season of the best match: with the first one, 10 goals in U17 stood above "Skupaj v sezoni DP U19: 4 goli".
+  const season = seasonFor([...played].sort((a, b) => b.score - a.score)[0]!.match);
 
   return {
     razlicica: MVP_VERSION,
     vikend: { od: latest, do: isoDay(new Date(Date.parse(latest) + 86_400_000)) },
     ffId: winner.personId,
     ime: winner.ime,
-    ekipe: [...new Set(played.map((match) => match.selekcija))],
-    vratar: winner.lines.some(isGoalie),
-    tekme: weekend.flatMap((match) => {
-      const line = winner.lines.find((l) => l.gameId === match.id);
-      return line ? [{ nasprotnik: match.nasprotnik, zacetek: match.zacetek, ...totals([line]) }] : [];
-    }),
+    ekipe: [...new Set(played.map(({ match }) => match.selekcija))],
+    vratar: played.some(({ line }) => isGoalie(line)),
+    tekme: played.map(({ match, line }) => ({ nasprotnik: match.nasprotnik, zacetek: match.zacetek, ...totals([line]) })),
     sezona: seasonTotals(lines, matches, winner.personId, season),
     sezonaTekmovanje: season?.label ?? "",
   };
