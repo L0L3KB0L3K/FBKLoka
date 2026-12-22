@@ -1,6 +1,6 @@
 # Club settings (SPEC.md §4.7). A value "TODO" is hidden on the site until the club confirms it.
 imeKluba: FBK Loka
-email: "info@fbkloka.si" # from the old club site fbkloka.si (28. 9. 2026); needs the MX records kept at the domain switch
+email: "fbkloka@gmail.com" # the club reads its mail in Gmail (Maj, 22. 12. 2026); info@fbkloka.si was the address on the old site
 telefon: "TODO" # the number on the old site is wrong (Maj, 28. 9. 2026); waiting for the right one
 naslov: "Podlubnik 1c, 4220 Škofja Loka" # seat in the business register (FLOORBALL KLUB LOKA), same on the old site
 davcna: "29559588" # from the old club site
