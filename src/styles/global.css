@@ -73,10 +73,11 @@
   --text-shirt: clamp(12rem, 6.429rem + 24.76vw, 25rem); /* shirt number of the player of the week */
   --text-shirt--line-height: 0.76;
 
-  /* Corners are square everywhere: buttons, chips, cards, photos and fields (direction "Dan tekme", 23. 12. 2026).
-     The two tokens stay, so the whole site can change in one place. Round are only dots and the spinner. */
+  /* Cards, photos and fields have square corners (direction "Dan tekme"), buttons are round (club, 23. 12. 2026).
+     The tokens stay, so the whole site can change in one place. */
   --radius-card: 0;
   --radius-field: 0;
+  --radius-button: 9999px;
 
   /* Lift of a clickable card under the mouse. Tinted with the ink colour, never pure black. */
   --shadow-lift: 0 14px 30px -18px rgb(11 11 12 / 0.45);

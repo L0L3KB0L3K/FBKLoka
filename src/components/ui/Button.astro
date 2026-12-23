@@ -7,7 +7,7 @@
 // size lg: the one main call to action of a page (/vpis, the join band on the home page).
 // arrow: an arrow after the label that moves 4 px on hover, for buttons that lead to another page.
 // newTab: an outside service (EOS) in a new tab, with the new-tab mark instead of the arrow.
-// Shape: square corners, like everything on the site (radius rule in global.css).
+// Shape: fully round ends (club, 23. 12. 2026). Everything else on the site keeps square corners (--radius-* in global.css).
 import ArrowIcon from "../ArrowIcon.astro";
 import NewTabIcon from "../NewTabIcon.astro";
 
@@ -25,7 +25,7 @@ interface Props {
 const { variant, href, type = "button", size = "md", arrow = false, newTab = false, "aria-current": current, class: className } = Astro.props;
 
 const classes = [
-  "btn group inline-flex items-center justify-center gap-2 font-bold whitespace-nowrap no-underline disabled:cursor-not-allowed disabled:opacity-70",
+  "btn group inline-flex items-center justify-center gap-2 rounded-button font-bold whitespace-nowrap no-underline disabled:cursor-not-allowed disabled:opacity-70",
   size === "lg" ? "min-h-14 px-8 text-lead" : "min-h-11 px-6",
   variant === "on-ink" ? "bg-ball text-ink hover:bg-paper" : "bg-ink text-paper hover:text-ball",
   className,

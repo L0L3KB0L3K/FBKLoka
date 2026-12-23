@@ -383,6 +383,15 @@ test("team pages: nobody's head is cut off, on any screen width", async ({ page 
   }
 });
 
+test("buttons are round, on every kind of page (club, 23. 12. 2026)", async ({ page }) => {
+  for (const path of ["/", "/vpis/", "/podpri-nas/", "/ekipe/clani/"]) {
+    await page.goto(path);
+    const radii = await page.locator(".btn").evaluateAll((all) => all.map((el) => parseFloat(getComputedStyle(el).borderRadius)));
+    expect(radii.length, path).toBeGreaterThan(0);
+    expect(Math.min(...radii), path).toBeGreaterThanOrEqual(24);
+  }
+});
+
 test("Igralec tedna (MVP): the name in the heading, one line per match and the season total", async ({ page }) => {
   await page.goto("/");
   const card = page.locator("section[aria-labelledby=igralec-tedna]");

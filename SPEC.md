@@ -747,7 +747,7 @@ Preveri, da paket vsebuje os `wdth`; če je ne, uporabi `@fontsource-variable/ar
 - Glava: črna, 64 px mobilno in 80 px desktop, logo na sredini, meni levo in desno, rumen gumb Vpis. Mobilno: Meni,
   logo, Vpis; meni se odpre čez celo stran.
 - Noga: črna, velik logo in trije stolpci (kontakt, povezave, socialna), nad njimi pas sponzorjev na beli podlagi.
-- Zaobljenost: 0 povsod, okrogle so samo točke časovnice. Brez senc, razen fokusa.
+- Zaobljenost: gumbi so okrogli (`--radius-button`, klub, 23. 12. 2026), vse drugo ima ravne vogale. Brez senc, razen fokusa.
 - Seznami tekem so vrstice, ne kartice. Kartice samo za trenerje in ekipe.
 
 **Mobilno najprej.** Naslovnica in stran selekcije se najprej zgradita za 360 px, stolpci se dodajo šele, ko vsebina postane stisnjena.
