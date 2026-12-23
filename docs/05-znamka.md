@@ -101,7 +101,7 @@ Dresi: na fotografijah 2025/26 rumeni s črnim; starejši beli dresi Insport. [M
 
 | Kanal | Naslov | Opomba |
 |---|---|---|
-| Domena | fbkloka.si | [MANJKA] kdo jo ima; zdaj še stara stran z izmišljenimi igralci |
+| Domena | fbkloka.si | Od 23. 12. 2026 kaže na novo stran (Netlify, DNS pri Cloudflare). Registracija poteče 15. 6. 2027 |
 | E-pošta | info@fbkloka.si, lokafloorball@gmail.com | Gmail prejema sporočila z obrazca |
 | Instagram | @fbk_loka | |
 | TikTok | @fbk.loka | Drugačen zapis kot na Instagramu |
@@ -109,7 +109,7 @@ Dresi: na fotografijah 2025/26 rumeni s črnim; starejši beli dresi Insport. [M
 | YouTube | youtube.com/user/FBKInsport | Staro ime |
 | FloorballFlash | ekipa FBK Loka | Logotip je JPEG |
 | EOS | eos.fbkloka.si | |
-| Nova stran | fbkloka.netlify.app | Do preklopa domene |
+| Nova stran | fbkloka.netlify.app | Prejšnji naslov, še vedno deluje |
 
 Štirje različni zapisi imena v profilih: fbk_loka, fbk.loka, FloorballInsport, FBKInsport.
 

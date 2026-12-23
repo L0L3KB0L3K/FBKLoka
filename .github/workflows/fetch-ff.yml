@@ -14,8 +14,8 @@
 # monthly credits on Netlify Free, so data only changes (and deploys) at these times.
 # GitHub starts scheduled runs late or drops them: on 4., 11. and 18. 10. 2026 the only Sunday run started 2 to 3.5
 # hours late and the old 45-minute window skipped it, so three weekends were never published. So: several cron entries
-# per night (UTC, no summer time), and scripts/ff-gate.ts lets through every run from Sunday 22:00 to Monday 06:00
-# Ljubljana, until the bot has published data in that window (one deploy a night). Tested in tests/ff-gate.test.ts.
+# (UTC, no summer time), and scripts/ff-gate.ts lets through every run from Sunday 22:00 to Monday 18:00 Ljubljana,
+# until the bot has published data in that window (one deploy a weekend). Tested in tests/ff-gate.test.ts.
 # For a change during the week (a moved match): GitHub > Actions > fetch-floorballflash > Run workflow (always runs,
 # never writes a summary). A missed summary by hand: WEEK_END=2026-09-27 npm run week:publish, commit, push.
 #
@@ -28,6 +28,7 @@ on:
     # - cron: "37 20,21 * * 6" # Saturday 22:37 Ljubljana: 20:37 UTC in summer time, 21:37 UTC in winter time
     - cron: "7 20,21,22,23 * * 0" # Sunday 22:07-01:07 Ljubljana in summer, 21:07-00:07 in winter (21:07 is skipped)
     - cron: "7 0,1,2,3 * * 1" # Monday 02:07-05:07 in summer, 01:07-04:07 in winter: retries when GitHub drops a run
+    - cron: "7 6,9,12 * * 1" # Monday 08:07, 11:07, 14:07 in summer, an hour earlier in winter: GitHub dropped the whole night
   workflow_dispatch: {}
 
 permissions:

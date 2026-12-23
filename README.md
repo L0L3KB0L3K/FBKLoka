@@ -1,6 +1,6 @@
 # FBK Loka – spletna stran
 
-Spletna stran floorball kluba FBK Loka iz Škofje Loke: **https://fbkloka.netlify.app** (po selitvi domene fbkloka.si).
+Spletna stran floorball kluba FBK Loka iz Škofje Loke: **https://fbkloka.si** (na Netlify, prej `fbkloka.netlify.app`).
 
 Tekme, rezultati, lestvice in igralec tedna prihajajo sami s FloorballFlash. Novice, treninge, sponzorje, trenerje in
 igralce klub ureja v urejevalniku na `/admin`, brez programiranja.
@@ -28,9 +28,9 @@ brskalniku: majhni skripti samo za filtre, tekmo na naslovnici, skrite strani ek
 
 ## Kako se stran posodablja
 
-- **Podatki s FloorballFlash:** GitHub Action [`fetch-ff.yml`](.github/workflows/fetch-ff.yml) teče v noči z nedelje
-  na ponedeljek (22:00–06:00 po ljubljanskem času, več poskusov, ker GitHub zagone zamika). Zagon prenese podatke,
-  napiše povzetek tedna in commita samo ob spremembi; ko je bot tisto noč objavil, ostali zagoni nič ne naredijo. Tekmovanja so v
+- **Podatki s FloorballFlash:** GitHub Action [`fetch-ff.yml`](.github/workflows/fetch-ff.yml) teče od nedelje
+  22:00 do ponedeljka 18:00 po ljubljanskem času (več poskusov, ker GitHub zagone zamika ali izpusti). Zagon prenese podatke,
+  napiše povzetek tedna in commita samo ob spremembi; ko je bot v tem času objavil, ostali zagoni nič ne naredijo. Tekmovanja so v
   [`src/config/ff.ts`](src/config/ff.ts). Ko se na FloorballFlash pojavi novo tekmovanje z ekipo Loka, zagon pade in
   GitHub pošlje e-pošto.
 - **Urejevalnik `/admin`:** shranjuje na vejo `vsebina`. Nedeljski zagon jo združi v `main` skupaj s podatki, zato je en

@@ -5,7 +5,8 @@ Stanje: 30. 10. 2026. Kar je odkljukano, je vneseno na stran.
 ## Najprej: za vodjo kluba
 
 - [ ] Kdo bo po zagonu urejal novice, treninge in sponzorje (vsaj ena oseba poleg Maja)? Urejevalnik je pripravljen, prijava z Googlom ali e-pošto. E-naslov urednika je viden v javni zgodovini sprememb, zato naj uporablja klubskega.
-- [ ] Domena fbkloka.si: kdo v klubu jo ima? Ta oseba mora ob objavi nastaviti DNS ali domeno prenesti. Odločitev 22. 12. 2026: gostovanje pri Neoservu klub odpove, pošta gre v fbkloka@gmail.com. Pred odpovedjo mora biti DNS drugje, registracija domene pa mora ostati.
+- [x] Domena fbkloka.si: 23. 12. 2026 preklopljena na novo stran (DNS pri Cloudflare, certifikat Let's Encrypt). Odločitev 22. 12. 2026: gostovanje pri Neoservu klub odpove, pošta gre v fbkloka@gmail.com.
+- [ ] Pošta info@fbkloka.si še teče pri Neoservu: pred odpovedjo gostovanja jo preusmeri v Gmail. Gostovanje odpove klub najmanj 14 dni po preklopu (ne pred 6. 1. 2027), registracija domene ostane (poteče 15. 6. 2027). Na koga je registrirana?
 - [ ] Podatki o klubu v nogi: ali še veljata davčna številka 29559588 in matična številka 1677055000? E-mail na strani je fbkloka@gmail.com (22. 12. 2026). Telefonske številke na strani ni, tako je prav (Maj, 26. 10. 2026; številka na stari strani ne drži).
 - [ ] Grafična podoba kluba: logotip je prejet (PDF, 30. 10. 2026) in je na strani. Odprto: točne barve (rumena, črna in morebitne druge) in avtor znaka. Klubski vektor je v glavi, na sliki za deljenje in na naslovnici povzetka tedna. Favicon in profilna slika sta še prerisana žogica (28. 9. 2026): potrdite jo (`docs/znamka/pregled.png`). Vsa vprašanja o znamki: `docs/05-znamka.md`.
 - [ ] Kdo v klubu sprejme preklic privolitve (igralec ali starši) in ga vnese? En vnos v urejevalniku igralca skrije na strani ekipe, v vrstici kapetan in pri MVP; plato in prevoz imata svoj seznam v Sheetu. Koraki: SPEC.md §20.7.
@@ -26,7 +27,7 @@ Stanje: 30. 10. 2026. Kar je odkljukano, je vneseno na stran.
 - [ ] Datoteka logotipa Floorball zveze Slovenije: različica brez napisa, za temno podlago (dovoljenje že imamo).
 - [ ] Plato in prevoz: klubski Google račun za Sheet in Apps Script (navodila `apps-script/ekipa/README.md`), vsaj dva urednika Sheeta.
 - [ ] Preberite 11 novic na /novice (pripravljene iz objav na Instagramu) in opise slik (alt) v datotekah. Popravite, kar ne drži.
-- [ ] Stara stran fbkloka.si pri ekipi prikazuje izmišljene igralce (npr. Žiga Pavlič, Marko Jenko), trenerja "Janez Trener" in "Marko Pomočnik" ter napačne treninge. Do preklopa domene naj jo skrbnik popravi ali skrije.
+- [x] Stara stran fbkloka.si z izmišljenimi igralci in napačnimi treningi: od 23. 12. 2026 je na tem naslovu nova stran.
 - [ ] Sestava članov je z uradnega seznama igralcev IFL na FloorballFlash (23 igralcev, tudi mladoletni). Ali kdo ne želi biti objavljen? Tak igralec se skrije v urejevalniku (Igralci, "Prikazan na strani"). Sestava Švigalic (15) je na strani od 23. 10. 2026. Ko zveza objavi sestave mladih, bodo na straneh ekip tudi oni.
 
 ## Lahko pride kasneje

@@ -14,8 +14,9 @@ const NEWS = new URL("../src/content/novice/", import.meta.url);
 
 const { matches, mvp, teamNames } = loadWeekData();
 const end = process.env.WEEK_END;
-// 12 hours back: a run after midnight (GitHub starts late, until Monday 06:00) still means the week that ended on Sunday.
-const current = weekBounds(end ? new Date(`${end}T12:00:00Z`) : new Date(Date.now() - 12 * 3_600_000));
+// 24 hours back: a run on Monday (GitHub starts late; the gate lets it through until 18:00) still means the week that
+// ended on Sunday, and a run on Sunday night the week of that Saturday.
+const current = weekBounds(end ? new Date(`${end}T12:00:00Z`) : new Date(Date.now() - 24 * 3_600_000));
 const weeks = end ? [current] : [...missedWeeks(current, new Set(readdirSync(NEWS))), current];
 for (const teden of weeks) publish(teden);
 

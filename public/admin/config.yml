@@ -35,8 +35,8 @@ auth:
 # Decap uses it only on localhost; saves then go straight into the files of the local copy.
 local_backend: true
 
-site_url: https://fbkloka.netlify.app
-display_url: https://fbkloka.netlify.app
+site_url: https://fbkloka.si
+display_url: https://fbkloka.si
 logo_url: /favicon.svg
 
 # File names without č, š, ž and spaces: "Zmaga v Erdu" -> "zmaga-v-erdu".

@@ -916,8 +916,8 @@ Pravila: nikoli `transition: all`, vedno naštej lastnosti. Nobena UI animacija 
   GitHub računa; brezplačno do 10 urednikov. Git Gateway z Netlify Identity je opuščen. DecapBridge hrani
   fine-grained žeton samo za ta repozitorij, samo **Contents: Read and write**, brez Workflows, z rokom veljavnosti.
   Nastavljeno 30. 9. 2026 (backend `git-gateway` s PKCE, prijava z Googlom ali e-pošto). Sporočila commitov imajo
-  samo ime urednika, brez prijavnega imena (lahko je e-naslov, repozitorij je javen). Login URL v DecapBridge je
-  zdaj `razvoj--fbkloka.netlify.app/admin/index.html`; ob objavi ga zamenjaj z glavnim naslovom.
+  samo ime urednika, brez prijavnega imena (lahko je e-naslov, repozitorij je javen). Login URL v DecapBridge
+  mora biti isti kot naslov urejevalnika; po objavi z domeno ga nastavi na `https://fbkloka.si/admin/index.html`.
 - Shranjevanje gre na vejo **`vsebina`**, ne na `main`. Nedeljski zagon iz 20.2 jo združi v `main` skupaj s podatki
   in povzetkom: en deploy na teden (20.6). Nujna objava med tednom: ročni zagon workflowa (15 kreditov). Po pushu
   na `main` workflow poravna `vsebina` z `main` (samo fast-forward). Ob sporu pri združitvi urejanja počakajo,
@@ -1350,11 +1350,12 @@ pobriše kodo in posnetek; `npm run verify` in `tests/e2e/ekipa.spec.ts` zelena.
 uspešni, zato ni bilo e-pošte: rezultati in povzetki treh vikendov niso bili objavljeni. Popravek:
 
 - Več vnosov cron na noč: nedelja 20:07–23:07 UTC in ponedeljek 00:07–03:07 UTC (ponovni poskusi, ko GitHub zagon izpusti).
-- Vratca spustijo zagon od nedelje 22:00 do ponedeljka 06:00 (sobota 22:30–06:30), dokler bot v tem oknu še ni objavil
-  podatkov (`LAST_DATA_COMMIT` iz `git log`): največ en deploy na noč.
+- Vratca spustijo zagon od nedelje 22:00 do ponedeljka 18:00 (sobota 22:30–06:30), dokler bot v tem oknu še ni objavil
+  podatkov (`LAST_DATA_COMMIT` iz `git log`): največ en deploy na vikend. Do 23. 12. 2026 je bil konec ob 06:00; dodani
+  so še ponedeljkovi poskusi ob 06:07, 09:07 in 12:07 UTC, če GitHub izpusti vso noč.
 - Vratca zapišejo tudi `window=saturday|sunday|manual`; povzetek, združitev veje `vsebina` in preverjanje novih tekmovanj
   so vezani na okno, ne več na niz cron.
-- Povzetek tedna gleda teden pred 12 urami, zato zagon po polnoči še vedno objavi teden, ki se je končal v nedeljo.
+- Povzetek tedna gleda teden pred 24 urami, zato zagon v ponedeljek še vedno objavi teden, ki se je končal v nedeljo.
 - Zamujeno: podatki prenešeni 23. 10., povzetka 28. 9.–4. 10. in 5.–11. 10. z MVP objavljena za nazaj (12.–18. 10. ni
   bilo tekem).
 
