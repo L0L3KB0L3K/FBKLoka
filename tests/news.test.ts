@@ -77,3 +77,9 @@ test("a post with a last day is the large one through that day, then the next wr
   assert.deepEqual(after.written.map((p) => p.id), ["akcija", "b", "c"]); // it stays in the list
   assert.equal(homeNews(posts, new Date("2027-01-01T10:00:00Z"))?.lead.id, "a");
 });
+
+test("home page: a post whose last day is over is not in the list", () => {
+  const preview = { id: "p", data: { datum: new Date("2026-11-21T00:00:00Z"), veljaDo: new Date("2026-11-21T00:00:00Z") } };
+  const posts = [preview, post("a", "2026-11-20"), post("b", "2026-11-19"), post("c", "2026-11-18")];
+  assert.deepEqual(homeNews(posts, new Date("2026-11-22T12:00:00Z"))?.list.map((p) => p.id), ["b", "c"]);
+});

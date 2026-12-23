@@ -3,7 +3,7 @@
 //   npm run fetch:ig                       posts of the last 14 days (a Sunday that GitHub dropped is caught up)
 //   npm run fetch:ig -- --dry-run          only prints what it would do
 //   IG_SINCE=2026-11-20 npm run fetch:ig   older posts too, from this day on (the last 40 posts at most)
-// Which posts are taken and how the caption becomes a title and a text: src/lib/instagram.ts.
+// Every post is taken except one with the tag #samoig. How the caption becomes a title and a text: src/lib/instagram.ts.
 // A post is copied once: its id stays in the news file (igId), so an edited news post is never overwritten. A deleted
 // one comes back within 14 days; to hide a post, tick "Osnutek" instead.
 // Secrets (GitHub, never in the repo): IG_ACCESS_TOKEN (permission instagram_basic only) and IG_USER_ID. The token goes in
@@ -60,7 +60,6 @@ async function download(url: string): Promise<{ bytes: Buffer; extension: string
 /** One post as a news file. The pictures are saved first, so a news file never points to a missing one. */
 async function save(post: IgPost, day: string): Promise<void> {
   const news = toNews(post.caption ?? "");
-  if (!news) return;
   const slug = newsSlug(day, news.naslov);
   const file = existsSync(new URL(`${slug}.md`, NEWS)) ? `${slug}-${post.id.slice(-4)}` : slug;
   if (dryRun) return console.log(`NEW   ${file}.md: ${news.naslov}`);
@@ -87,6 +86,7 @@ async function save(post: IgPost, day: string): Promise<void> {
     "vir: instagram",
     `instagram: ${text(post.permalink)}`,
     `igId: ${text(post.id)}`,
+    ...(news.kratkotrajna ? [`veljaDo: ${day} # a preview or a reminder: never the large post`] : []),
     ...(post.media_type === "VIDEO" ? ["video: true"] : []),
     ...(gallery.length ? ["galerija:", ...gallery.flatMap(({ src, alt }) => [`  - src: ${src}`, `    alt: ${text(alt)}`])] : []),
     "---",

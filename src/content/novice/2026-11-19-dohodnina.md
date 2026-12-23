@@ -5,6 +5,7 @@ povzetek: "Do 1 % dohodnine lahko namenite klubu, ne da bi vas to stalo en cent.
 naslovnaSlika: ./img/2026-11-19-dohodnina.jpg
 slikaAlt: "Skupinska fotografija igralcev FBK Loka v črno-beli tehniki z besedilom: Nameni 1 % dohodnine klubu FBK Loka. Prejemnik Floorball klub Loka, davčna številka 29559588, rok 31. 12. 2026."
 vir: rocno
+instagram: "https://www.instagram.com/p/Df7gCovAUJa/"
 veljaDo: 2026-12-31 # not the large post after the deadline
 ---
 Vsak, ki v Sloveniji plačuje dohodnino, lahko do 1 % dohodnine nameni društvu po svoji izbiri. Med upravičenci je tudi naš klub, Floorball klub Loka.

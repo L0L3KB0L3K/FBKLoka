@@ -41,14 +41,14 @@ function pickLead<T extends Post>(sorted: T[], now: Date): { lead?: T; next?: T 
 /**
  * Home page: one large post and a short list (23. 12. 2026). The large one is the newest post written by a person: the
  * weekly summaries all have the same cover (the logo). Of the summaries only the newest is listed, so four
- * "Povzetek tedna" in a row do not push out the real news. Null while there are fewer than 3 posts.
+ * "Povzetek tedna" in a row do not push out the real news. A post whose last day is over (a match preview) is only on /novice. Null while there are fewer than 3 posts.
  */
 export function homeNews<T extends Post>(posts: readonly T[], now = new Date()): { lead: T; next?: T; list: T[] } | null {
   if (posts.length < HOME_NEWS_MIN) return null;
   const sorted = newestFirst(posts);
   const { lead = sorted[0] as T, next } = pickLead(sorted, now);
   const summary = sorted.find(isSummary);
-  const list = sorted.filter((post) => post !== lead && (!isSummary(post) || post === summary)).slice(0, HOME_NEWS_LIST);
+  const list = sorted.filter((post) => post !== lead && !isOver(post, now) && (!isSummary(post) || post === summary)).slice(0, HOME_NEWS_LIST);
   return { lead, next, list };
 }
 

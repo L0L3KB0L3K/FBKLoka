@@ -16,20 +16,49 @@ const post = (caption: string, more: Partial<IgPost> = {}): IgPost => ({
 const WIN =
   "ZMAGA! 💛🖤\nKAC Floorball 6:7 FBK Loka po podaljšku (4:2, 2:1, 0:3, 0:1)\nPo dveh tretjinah smo zaostajali 3:6.\nIgralec tekme: Tommi Lehto\n#fbkloka #floorball";
 
-test("which posts go into the news", () => {
-  assert.equal(skipReason(post(WIN)), null);
-  // The younger teams: no club tag, also when the text does not name the team.
-  assert.equal(skipReason(post("DVE TEKMI, DVE ZMAGI ZA FBK LOKO!\n\nFBK LOKA 2:1 VSV\nNa prvi tekmi se je pokazal karakter.")), "brez #fbkloka");
-  assert.equal(skipReason(post("Turnir selekcije U15\nObe tekmi sta bili napeti. #fbkloka")), "mlajša ekipa");
-  assert.equal(skipReason(post("Priprave u-17\nBilo je dobro. #FBKLoka")), "mlajša ekipa");
-  assert.equal(skipReason(post("Zadnji opomnik\nDo četrtka lahko 1 % dohodnine nameniš klubu. #FBKLoka")), "dohodnina (ima svojo novico)");
-  assert.equal(skipReason(post("DAN ZA TEKMO 🟡⚫\nDanes ob 18.00 gostujemo pri KAC Floorball.\n#fbkloka")), "napoved tekme");
-  assert.equal(skipReason(post("Floorball se vrača.\nVabljeni na prvo domačo tekmo ob 17:00.\n#fbkloka")), "napoved tekme");
-  // An invitation at the end of a report does not hide the report.
-  assert.equal(skipReason(post("PRVI NA LESTVICI\nGoli 98:45 in 30 točk. Vabljeni na naslednjo tekmo.\n#fbkloka")), null);
+test("every post goes into the news, all teams; only #samoig stays on Instagram", () => {
+  for (const caption of [WIN, "Turnir selekcije U15\nObe tekmi sta bili napeti.", "DAN ZA TEKMO\nDanes ob 18.00.", "Dohodnina\nŠe 10 dni.", "💛🖤", undefined]) {
+    assert.equal(skipReason(post("", { caption })), null);
+  }
+  assert.equal(skipReason(post("Priprave\nBilo je dobro. #SamoIG")), "oznaka #samoig");
   assert.equal(skipReason(post(WIN, { media_url: undefined })), "brez slike");
-  assert.equal(skipReason(post("💛🖤 #fbkloka")), "brez besedila");
-  assert.equal(skipReason(post("", { caption: undefined })), "brez #fbkloka");
+});
+
+test("previews and tax reminders are short-lived, a report with an invitation is not", () => {
+  const short = (caption: string) => toNews(caption).kratkotrajna;
+  assert.equal(short("DAN ZA TEKMO 🟡⚫\nDanes ob 18.00 gostujemo pri KAC Floorball.\n#fbkloka"), true);
+  assert.equal(short("Floorball se vrača.\nVabljeni na prvo domačo tekmo ob 17:00."), true);
+  assert.equal(short("Zadnji opomnik\nDo četrtka lahko 1 % dohodnine nameniš klubu."), true);
+  assert.equal(short("PRVI NA LESTVICI\nGoli 98:45 in 30 točk. Vabljeni na naslednjo tekmo."), false);
+});
+
+test("team: named once in the first two lines", () => {
+  const team = (caption: string) => toNews(caption).selekcija;
+  assert.equal(team("Prvi turnir U-17 v Poljanah\nBilo je dobro."), "u17");
+  assert.equal(team("Turnir U13 in U17\nDve ekipi."), undefined);
+  assert.equal(team("Švigalice zmagale\nBilo je dobro."), "svigalice");
+  assert.equal(team("Prague games\nNaši fantje U16 so igrali dobro."), undefined);
+  assert.equal(team("Polfinale v Dobrovi\nČlani so zmagali.\nTudi U15 je zmagala."), undefined);
+});
+
+test("account names never reach the site (many players are minors)", () => {
+  const news = toNews(
+    "U19 reprezentanca v Estoniji\nIgrali so dobro. Ponosni smo, da so igrali ana27.ab , _novak2_ in miha.n9 . Zmaga!\nPohvale našemu golmanu janez_ , ki je bil najboljši.\nVeč na fbkloka.si.",
+  );
+  assert.equal(news.besedilo, "Igrali so dobro. Zmaga!\n\nPohvale našemu golmanu, ki je bil najboljši.\n\nVeč na fbkloka.si.");
+});
+
+test("a long first line: its beginning is the title, the whole line stays in the text", () => {
+  const news = toNews("🏒 Prva tekma selekcije U19 je danes potekala v Beljaku, kjer smo spremljali zelo napet obračun do zadnje minute!\nČestitke.");
+  assert.equal(news.naslov, "Prva tekma selekcije U19 je danes potekala v Beljaku");
+  assert.ok(news.besedilo.startsWith("Prva tekma selekcije U19 je danes potekala v Beljaku, kjer smo"));
+  assert.equal(toNews("Vikend paket⚡️….. Za vikend se floorball spet vrača na Poden po enem tednu premora.").naslov, "Vikend paket");
+  assert.equal(toNews("Danes je v Poljanah nad Škofjo Loko potekal turnir v floorballu in videli smo veliko borbenosti").naslov, "Danes je v Poljanah nad Škofjo Loko potekal turnir v floorballu");
+});
+
+test("a caption without words or with one line only", () => {
+  assert.equal(toNews("💛🖤 #fbkloka").naslov, "Utrinek z Instagrama");
+  assert.deepEqual(toNews("Floorball priprave 2026!☀️"), { naslov: "Floorball priprave 2026!", povzetek: "Floorball priprave 2026!", besedilo: "", kratkotrajna: false });
 });
 
 test("a match: the result is the title, the team is Člani, the periods go to the end", () => {
@@ -38,23 +67,24 @@ test("a match: the result is the title, the team is Člani, the periods go to th
     povzetek: "Po dveh tretjinah smo zaostajali 3:6.",
     besedilo: "Po dveh tretjinah smo zaostajali 3:6.\n\nIgralec tekme: Tommi Lehto\n\nPo tretjinah in podaljšku: 4:2, 2:1, 0:3, 0:1.",
     selekcija: "clani",
+    kratkotrajna: false,
   });
-  assert.equal(toNews("REZULTAT NEDELJA\nZMAGA!\nFBK Loka 8:0 Phoenix Fireball (3:0, 1:0, 4:0)\nStrelci: Blaž Tomc 3")?.naslov, "FBK Loka 8:0 Phoenix Fireball");
+  assert.equal(toNews("REZULTAT NEDELJA\nZMAGA!\nFBK Loka 8:0 Phoenix Fireball (3:0, 1:0, 4:0)\nStrelci: Blaž Tomc 3").naslov, "FBK Loka 8:0 Phoenix Fireball");
 });
 
 test("title in capitals: normal letters, names keep theirs, no emoji", () => {
-  assert.equal(toNews("HVALA, TOMMI 💛🖤\n\nTommi, hvala, da si prišel k nam. Vedno si dobrodošel pri nas v Loki.")?.naslov, "Hvala, Tommi");
-  assert.equal(toNews("🇸🇮 8. MESTO NA SVETU 🟡⚫\n\nSlovenija je med osmimi najboljšimi reprezentancami na svetu, prvič v zgodovini.")?.naslov, "8. mesto na svetu");
-  assert.equal(toNews("ZADNJI VIKEND\nDve tekmi, dve zmagi, goli 20:5. 💪\nSobota: FBK Loka 12:5 IBK\nNedelja: FBK Loka 8:0 PHX")?.naslov, "Zadnji vikend: dve tekmi, dve zmagi, goli 20:5");
+  assert.equal(toNews("HVALA, TOMMI 💛🖤\n\nTommi, hvala, da si prišel k nam. Vedno si dobrodošel pri nas v Loki.").naslov, "Hvala, Tommi");
+  assert.equal(toNews("🇸🇮 8. MESTO NA SVETU 🟡⚫\n\nSlovenija je med osmimi najboljšimi reprezentancami na svetu, prvič v zgodovini.").naslov, "8. mesto na svetu");
+  assert.equal(toNews("ZADNJI VIKEND\nDve tekmi, dve zmagi, goli 20:5. 💪\nSobota: FBK Loka 12:5 IBK\nNedelja: FBK Loka 8:0 PHX").naslov, "Zadnji vikend: dve tekmi, dve zmagi, goli 20:5");
 });
 
 test("text: tags and mentions are gone, Markdown and HTML have no effect, links work, lists stay lists", () => {
-  const news = toNews("Naslov objave za preizkus\nBesedilo <script> *zvezdica* a_b.\n- prva\n- druga\nhttps://a.si/x_y\nsportskofjaloka\n#fbkloka #loka");
-  assert.equal(news?.besedilo, "Besedilo \\<script\\> \\*zvezdica\\* a\\_b.\n\n- prva\n- druga\n\n<https://a.si/x_y>");
+  const news = toNews("Naslov objave za preizkus\nBesedilo <script> *zvezdica* [oklepaj].\n- prva\n- druga\nhttps://a.si/x_y\nsportskofjaloka\n#fbkloka #loka");
+  assert.equal(news.besedilo, "Besedilo \\<script\\> \\*zvezdica\\* \\[oklepaj\\].\n\n- prva\n- druga\n\n<https://a.si/x_y>");
 });
 
 test("summary is cut at a sentence or a word", () => {
-  const long = toNews(`Naslov objave za preizkus\n${"Beseda ".repeat(40)}`)?.povzetek ?? "";
+  const long = toNews(`Naslov objave za preizkus\n${"Beseda ".repeat(40)}`).povzetek;
   assert.ok(long.length <= 172 && long.endsWith("Beseda …"), long);
 });
 
