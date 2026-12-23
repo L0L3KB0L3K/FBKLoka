@@ -1,7 +1,9 @@
 # Instagram: povezava s spletno stranjo
 
-Stanje: 23. 12. 2026. **Povezava deluje.** Skripta `scripts/fetch-ig.ts` prebere zadnje objave računa `fbk_loka` in jih
-samo izpiše. Kaj se zapiše na stran in kam, še ni odločeno (SPEC §6).
+Stanje: 23. 12. 2026. **Povezava deluje.** Vsako nedeljo gredo nove objave računa `fbk_loka` med novice (SPEC §6).
+
+**Za tistega, ki objavlja:** na stran gre samo objava z oznako `#fbkloka`. Brez oznake ostane samo na Instagramu. Oznake ne dodajaj
+objavam s fotografijami otrok, dokler klub ne potrdi soglasij staršev za spletno stran.
 
 Ta datoteka ne vsebuje žetonov ali gesel. Žetona nikoli ne piši vanjo, v Git, v klepet, na sliko ali v navadno e-pošto.
 
@@ -21,8 +23,8 @@ torej branje zasebnih sporočil kluba. Stara pot "Instagram Login" za nove aplik
 
 ## Preizkus
 
-Zažene se sam ob spremembi skripte na veji `razvoj` (GitHub > Actions > `instagram-test`). Nič ne zapiše.
-23. 12. 2026: dovoljenji `instagram_basic` in `public_profile`, 151 objav na računu, prebranih 12, slika se prenese.
+GitHub > Actions > `instagram-test` se zažene ob spremembi skripte na veji `razvoj` in samo izpiše, katere objave zadnjih 14 dni bi
+šle med novice. Pravi uvoz je korak "Instagram posts" v `fetch-floorballflash` (nedelja ali ročni zagon na `main`).
 
 ## Če neha delovati
 

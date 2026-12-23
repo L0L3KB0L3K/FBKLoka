@@ -70,7 +70,7 @@ async function save(post: IgPost, day: string): Promise<void> {
     const { bytes, extension } = await download(url);
     const src = `./img/${file}${i ? `-${i + 1}` : ""}.${extension}`;
     // Nobody has described the picture, so the text says only where it is from; the editor can write a better one.
-    images.push({ src, bytes, alt: alt?.trim() || `${i ? `Slika ${i + 1}` : "Slika"} z objave na Instagramu: ${news.naslov}` });
+    images.push({ src, bytes, alt: alt?.trim() || `${i ? `Slika ${i + 1}` : "Slika"} iz objave na Instagramu: ${news.naslov}` });
   }
   for (const { src, bytes } of images) writeFileSync(new URL(src, NEWS), bytes);
 

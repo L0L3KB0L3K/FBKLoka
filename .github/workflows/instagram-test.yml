@@ -1,4 +1,5 @@
-# Read-only test of the Instagram connection (docs/07-instagram-api.md): prints the latest posts, changes nothing.
+# Read-only test of the Instagram connection (docs/07-instagram-api.md): prints which posts of the
+# last 14 days would become news, changes nothing.
 # Runs when the script or this file changes on the branch razvoj. No schedule and no write access.
 name: instagram-test
 
@@ -21,12 +22,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run fetch:ig
+      - run: npm run fetch:ig -- --dry-run
         env:
-          IG_SINCE: "2026-11-20"
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-      - uses: actions/upload-artifact@v7
-        with:
-          name: novice
-          path: src/content/novice

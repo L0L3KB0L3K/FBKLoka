@@ -73,7 +73,7 @@ na javni strani. Vsaka komponenta, ki dobi prazen seznam, vrne `null`.
 | Gostovanje | Netlify (free) | |
 | Obrazci | Netlify Forms | Vpis, kontakt, povpraševanje sponzorjev |
 | Podatki tekem | FloorballFlash GraphQL | Pobira GitHub Action, ne Netlify build (poglavje 5) |
-| Instagram | Meta Graph API | **Faza 2.** Pobira GitHub Action (poglavje 6) |
+| Instagram | Meta Graph API | Objave kluba med novice, ob nedeljah v GitHub Action (poglavje 6) |
 | Interaktivnost | Vanilla TS v `<script>` | Brez React/Vue. JS samo za: datumsko logiko na naslovnici, filter, zavihke, meni. |
 | Razredi | Astro `class:list` | Brez `clsx`. `cva` samo, če gumb dobi več kot dve različici. |
 | Testi | `node:test` (vgrajen v Node) | Brez Vitest/Jest. Samo za normalizacijo FF in datumsko logiko. |
@@ -91,7 +91,7 @@ analitike, piškotkov, zunanjih fontov prek CDN (fonti se gostijo lokalno prek `
 /
 ├─ .github/workflows/
 │  ├─ fetch-ff.yml            # cron: FloorballFlash -> src/data/ff/*.json -> commit ob spremembi
-│  └─ fetch-instagram.yml     # faza 2
+│  └─ instagram-test.yml      # preizkus branja Instagrama
 ├─ public/
 │  ├─ admin/                  # Decap (faza 2)
 │  ├─ fonts/ (če ne prek fontsource)
@@ -106,14 +106,13 @@ analitike, piškotkov, zunanjih fontov prek CDN (fonti se gostijo lokalno prek `
 │  ├─ scan-fbk-loka.ts        # najde tekmovanja, kjer nastopa FBK Loka (enkrat na sezono)
 │  ├─ contrast.mjs            # preveri barvne pare iz 9.2
 │  ├─ check-seo.mjs           # preveri zgrajene strani v dist/
-│  └─ fetch-instagram.ts      # faza 2 (samo feed, brez uvoza novic)
+│  └─ fetch-ig.ts             # objave z Instagrama med novice (§6)
 ├─ src/
 │  ├─ assets/logo/            # logo-light.svg, logo-dark.svg
 │  ├─ components/
 │  ├─ content/                # markdown in yaml, ki ga ureja klub
 │  ├─ data/
 │  │  ├─ ff/                  # generirano, commita ga Action
-│  │  └─ instagram.json       # generirano (faza 2)
 │  ├─ config/ff.ts            # preslikava selekcija -> tekmovanja
 │  ├─ layouts/Base.astro
 │  ├─ lib/                    # date format, helperji, tipi
@@ -450,18 +449,24 @@ query competitionsCurrentSeason($organizerId: Int) {
 
 ---
 
-## 6. Instagram (faza 2)
+## 6. Instagram
 
-- Na naslovnici zadnjih 6 objav `fbk_loka`, vsaka vodi na objavo na Instagramu.
-- Povezava deluje od 23. 12. 2026: sistemski uporabnik v Metinem portfelju, dovoljenje samo `instagram_basic`, žeton brez poteka
-  (`docs/07-instagram-api.md`). `scripts/fetch-ig.ts` objave za zdaj samo prebere in izpiše. TODO: odločitev, kam gredo (naslovnica ali novice).
-- `fetch-instagram.ts` v GitHub Actionu enkrat dnevno:
-  1. prebere zadnjih 6 objav (id, caption, media_type, media_url ali thumbnail_url, permalink, timestamp),
-  2. slike prenese v `public/ig/{id}.jpg` (povezave Meta CDN potečejo),
-  3. zapiše `src/data/instagram.json`,
-  4. ob napaki pusti stare podatke in konča z izhodno kodo 1.
+**Odločitev (Maj, 23. 12. 2026): objave `fbk_loka` gredo med novice.** Povezava: sistemski uporabnik v Metinem portfelju,
+dovoljenje samo `instagram_basic`, žeton brez poteka (`docs/07-instagram-api.md`).
+
+- `npm run fetch:ig` (`scripts/fetch-ig.ts`) teče v nedeljskem in ročnem zagonu `fetch-ff.yml`, pred preverjanjem strani. Novice in
+  rezultati gredo v en commit in en deploy. Napaka Instagrama ne zadrži rezultatov; zagon na koncu pade in GitHub pošlje e-pošto.
+- Zajame objave zadnjih 14 dni. `igId` v novici prepreči drugi uvoz, zato ročno urejene novice ne prepiše. Izbrisana novica v 14
+  dneh pride nazaj: namesto brisanja jo označi kot osnutek.
+- **Gre na stran samo objava z oznako `#fbkloka`** (`skipReason` v `src/lib/instagram.ts`). Izpuščene so mlajše ekipe (U9–U21 v besedilu),
+  dohodnina (ima svojo novico) in napovedi tekem brez izida. Razlog: objave mlajših ekip pogosto ne povedo, katera ekipa je, za
+  fotografije otrok pa rabimo soglasje staršev za stran. TODO: klub potrdi, ali soglasja veljajo tudi za spletno stran.
+- Naslov: pri eni tekmi vrstica z izidom, sicer prva vrstica (velike črke postanejo navadne). Brez emojijev, oznak in omemb.
+- Slike se shranijo v `src/content/novice/img` (povezave Meta potečejo). Opis slike je splošen ("Slika iz objave na Instagramu: …"),
+  urednik ga lahko izboljša v Decap. Plakati se na seznamih obrežejo od vrha, ker je fotografija zgoraj.
 - Skrivnosti: `IG_USER_ID`, `IG_ACCESS_TOKEN` kot GitHub Secrets. Nikoli v repo.
-- **Samodejnega uvoza objav z Instagrama v novice ne gradimo.** Novice piše urednik v Decap. Izjema je tedenski povzetek iz podatkov FloorballFlash (§20.5).
+
+**Narejeno:** `tests/instagram.test.ts` (izbor, naslovi, besedilo, slike) in preizkus `instagram-test` na GitHubu zelena.
 
 ---
 
@@ -631,7 +636,6 @@ Kontakt je dosegljiv z enim klikom z vsake strani (noga).
 | `TrainingTable` | Urnik treningov |
 | `RosterList` | Sestava |
 | `NewsLead`, `NewsTile`, `NewsList` | Novica: velika, s fotografijo v mreži, vrstica brez fotografije |
-| `InstagramGrid` | 6 objav |
 | `SponsorStrip` | Logotipi sponzorjev |
 | `CalendarButton` | "Dodaj v koledar" |
 
@@ -1447,7 +1451,8 @@ isti `setInterval` kot tablo. Ko je rezultat v deployu, vrstica izgine.
 
 ### 20.5 Tedenski povzetek (nedelja, samodejna objava)
 
-**26. 10. 2026:** povzetek ostane, dokler ne deluje kopiranje objav z Instagrama (§6). Potem ga objave z IG nadomestijo.
+**23. 12. 2026:** povzetek ostane tudi ob novicah z Instagrama (§6): med 1. in 16. 12. na Instagramu ni bilo objave, mlajših ekip pa
+uvoz ne zajame. (26. 10. 2026 je bilo predvideno, da ga objave nadomestijo.)
 
 **Odločitev kluba (29. 9. 2026): povzetek se objavi samodejno, brez pregleda, iz fiksne predloge. Brez AI**, ker API
 stane. Samo dejstva: brez ocen ("odlična igra"), napovedi, citatov in lastnosti igralcev.

@@ -1,6 +1,7 @@
 # Fetches FloorballFlash matches and commits src/data/ff only when the data changed (SPEC.md §5.6).
 # The commit triggers a Netlify build; no change means no commit and no build.
-# The Sunday run also writes the weekly summary into src/content/novice (SPEC.md §20.5), in the same commit.
+# The Sunday run also writes the weekly summary (SPEC.md §20.5) and the club's new Instagram posts (SPEC.md §6) into
+# src/content/novice, in the same commit.
 # Club edits from Decap are saved on the branch "vsebina" (SPEC.md §13.4). The Sunday run and a manual run merge it into
 # main first, so edits, results and the summary go out in one push and one deploy; then "vsebina" is brought up to
 # date. A manual run is the way to publish an edit at once (15 credits). On a merge conflict the edits wait (warning).
@@ -74,6 +75,16 @@ jobs:
       - name: Weekly summary (Sunday run only)
         if: steps.gate.outputs.window == 'sunday'
         run: npm run week:publish
+      # Instagram posts of the club as news (SPEC.md §6), Sunday and manual runs. A failure never holds back the results:
+      # the last step reports it.
+      - name: Instagram posts
+        id: instagram
+        if: steps.gate.outputs.run == 'true' && steps.gate.outputs.window != 'saturday'
+        continue-on-error: true
+        run: npm run fetch:ig
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
       # The same check as the Netlify build (netlify.toml), before anything reaches main: a site that would not build
       # fails this run instead, GitHub e-mails the owner, and production stays on the last good deploy. On 1. 11. 2026
       # the run was green but the Netlify build failed, and nobody saw it for a week.
@@ -86,7 +97,7 @@ jobs:
           git config user.name "ff-bot"
           git config user.email "ff-bot@users.noreply.github.com"
           git add src/data/ff src/content/novice
-          git diff --cached --quiet || git commit -m "data: update FloorballFlash (and the weekly summary on Sunday)"
+          git diff --cached --quiet || git commit -m "data: update FloorballFlash (and the weekly summary and Instagram news on Sunday)"
           # One push for the merged edits and the data: one deploy. Nothing new: no push, no deploy.
           if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then git push origin HEAD:main; fi
       - name: Bring branch vsebina up to date
@@ -101,3 +112,9 @@ jobs:
       - name: New FloorballFlash competitions?
         if: steps.gate.outputs.window == 'sunday'
         run: node scripts/scan-fbk-loka.ts --check
+      # The same for Instagram (e.g. the token was revoked, docs/07-instagram-api.md): results are out, GitHub e-mails the owner.
+      - name: Instagram read?
+        if: always() && steps.instagram.outcome == 'failure'
+        run: |
+          echo "::error::Instagram posts were not (all) copied. See the step 'Instagram posts' and docs/07-instagram-api.md."
+          exit 1

@@ -1,6 +1,7 @@
 ---
 // The large post at the top of /novice and on the home page: photo, date, team, title and summary. The photo is above the
 // fold on /novice, so it loads first there (priority). One link, it covers the whole post (cover-link in global.css).
+// A post copied from Instagram (igId) has a poster as the cover: photo on top, text below. It is cropped from the top.
 import { Picture } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import { formatDate } from "../lib/format.ts";
@@ -14,7 +15,7 @@ interface Props {
 }
 
 const { post, teamName, heading: Heading, priority = false } = Astro.props;
-const { naslov, datum, povzetek, naslovnaSlika } = post.data;
+const { naslov, datum, povzetek, naslovnaSlika, igId } = post.data;
 const iso = datum.toISOString();
 ---
 
@@ -25,6 +26,7 @@ const iso = datum.toISOString();
     alt=""
     width={1280}
     height={720}
+    position={igId ? "top" : undefined}
     widths={[480, 800, 1080, 1280]}
     sizes="(min-width: 75rem) 43rem, (min-width: 64rem) 58vw, calc(100vw - 2.5rem)"
     priority={priority}
