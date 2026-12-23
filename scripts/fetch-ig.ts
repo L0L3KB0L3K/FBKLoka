@@ -5,9 +5,12 @@
 //   IG_USER_ID       ID of the Instagram account
 // The token goes in a header, never in a URL, and is never printed: the repository and its logs are public.
 const API = "https://graph.facebook.com/v27.0";
-const POSTS = 12;
+const POSTS = 40;
 
 interface Post {
+  id: string;
+  alt_text?: string;
+  media_product_type?: string;
   caption?: string;
   media_type: "IMAGE" | "VIDEO" | "CAROUSEL_ALBUM";
   permalink: string;
@@ -48,15 +51,15 @@ try {
   console.log(`Account: ${profile.username}, ${profile.media_count} posts`);
 
   const { data: posts } = await read<{ data: Post[] }>(`${account}/media`, {
-    fields: "caption,media_type,permalink,timestamp,media_url,thumbnail_url,children{media_type,media_url}",
+    fields: "id,caption,alt_text,media_type,media_product_type,permalink,timestamp,media_url,thumbnail_url,children{media_type,media_url}",
     limit: String(POSTS),
   });
   console.log(`Read: ${posts.length} posts`);
   for (const post of posts) {
-    const text = (post.caption ?? "").replace(/\s+/g, " ").slice(0, 90);
+    const text = JSON.stringify(post.caption ?? "");
     const picture = post.media_type === "VIDEO" ? post.thumbnail_url : post.media_url;
     const parts = post.children ? ` ×${post.children.data.length}` : "";
-    console.log(`${post.timestamp.slice(0, 10)} | ${post.media_type}${parts} | picture: ${picture ? "yes" : "NO"} | ${text} | ${post.permalink}`);
+    console.log(`${post.timestamp.slice(0, 10)} | ${post.media_type}${parts} | ${post.media_product_type} | alt: ${post.alt_text ? "yes" : "no"} | picture: ${picture ? "yes" : "NO"} | ${text} | ${post.permalink}`);
   }
 
   // One picture is really downloaded (and thrown away), because a link alone does not prove that it works.
