@@ -24,13 +24,14 @@ export type EkipaData = {
   error?: string;
 };
 
-/** What the visitor reads for each reason the server gives (SPEC.md §19.5 table, plus "domaca tekma"). */
+/** What the visitor reads for each reason the server gives (SPEC.md §19.5 table). */
 export const MESSAGES: Record<string, string> = {
   zasedeno: "Nekdo je bil hitrejši. Plato za to tekmo je že zaseden.",
   podvojeno: "Na to tekmo si že prijavljen.",
   "po roku": "Odjava ni več mogoča. Piši skrbniku.",
   "tekma mimo": "Tekma se je že začela.",
   "domaca tekma": "Za domače tekme prevoza ne urejamo.",
+  "v sloveniji": "Za tekme v Sloveniji prevoza ne urejamo.",
 };
 export const MESSAGE_OTHER = "Nekaj ni v redu. Osveži stran in poskusi znova.";
 export const MESSAGE_NOT_SAVED = "Ni shranjeno. Poskusi znova.";
@@ -42,9 +43,9 @@ export function messageFor(razlog: string): string {
   return MESSAGES[razlog] ?? MESSAGE_OTHER;
 }
 
-/** Plato: every upcoming match. Prevoz: away matches only (club decision, 28. 9. 2026). */
+/** Plato: every upcoming match. Prevoz: only matches abroad (club decision, 23. 12. 2026); the server marks the rest null. */
 export function matchesFor(mode: Mode, data: EkipaData): EkipaMatch[] {
-  return mode === "prevoz" ? data.tekme.filter((match) => !match.doma) : data.tekme;
+  return mode === "prevoz" ? data.tekme.filter((match) => match.prevoz !== null) : data.tekme;
 }
 
 /** "sob 3. 10. ob 15:00" */

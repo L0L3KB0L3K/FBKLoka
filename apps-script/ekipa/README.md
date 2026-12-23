@@ -34,13 +34,15 @@ Ko spremeniš kodo v urejevalniku: **Deploy → Manage deployments →** obstoje
 New version → Deploy**. URL ostane isti. **Ne** delaj nove uvedbe (New deployment): ta dobi nov URL, ki ga stran ne pozna
 (29. 9. 2026 je nova uvedba vračala 404).
 
+Po posodobitvi 23. 12. 2026 enkrat zaženi še funkcijo `refreshData`: v zavihek `Tekme` doda stolpec `drzava`.
+
 ## Zavihki v Sheetu
 
 | Zavihek | Stolpci | Kdo piše |
 |---|---|---|
 | `Nastavitve` | `kljuc`, `vrednost` | Skrbnik |
 | `Igralci` | `ime`, `aktiven`, `ffId` | Skript doda nove igralce iz FloorballFlash, skrbnik ureja `aktiven` |
-| `Tekme` | `id`, `zacetek`, `tekmovanje`, `nasprotnik`, `doma`, `prizorisce` | Skript, vsak dan ob 6.00 |
+| `Tekme` | `id`, `zacetek`, `tekmovanje`, `nasprotnik`, `doma`, `prizorisce`, `drzava` | Skript, vsak dan ob 6.00 |
 | `Prijave` | `casovniZig`, `ime`, `tekmaId`, `vloga`, `akcija`, `status`, `razlog` | Skript ob vsakem kliku |
 
 Nastavitve (`setup` jih vpiše sam):
@@ -52,10 +54,11 @@ Nastavitve (`setup` jih vpiše sam):
 | `odjavaRokUr` | `24` | Plato se lahko odjavi najkasneje toliko ur pred tekmo. `0` = do začetka tekme |
 | `skrbnikEmail` | prazno | Kdo dobi e-pošto, če osvežitev ne uspe (prazno = lastnik računa) |
 
-## Pravila (odločitve kluba, 28. 9. 2026)
+## Pravila (odločitve kluba, 28. 9. 2026, prevoz 23. 12. 2026)
 
 - **Plato:** vse tekme članov (IFL in 1. SFL), doma in v gosteh. En igralec na tekmo, kdor prvi izbere, ga ima.
-- **Prevoz:** samo gostujoče tekme. Več voznikov na tekmo, ista oseba enkrat.
+  Tekma, ki šteje za dve tekmovanji (dve številki v zavihku `Tekme`), je na strani enkrat: en plato, en števec.
+- **Prevoz:** samo tekme v tujini (`drzava` ni `SI`). V Sloveniji je vožnja prekratka in ne šteje, tudi v števcu ne. Več voznikov na tekmo, ista oseba enkrat.
 - **Kdo:** samo aktivni igralci iz zavihka `Igralci`, tudi za prevoz.
   Pozor: na uradnem seznamu so tudi mladoletni igralci. Če se tak igralec prijavi kot voznik, skrbnik njegovo vrstico nastavi na `preklicano`.
 - **Števca:** štejejo samo tekme, ki so že bile.

@@ -34,7 +34,7 @@ const data = (tekme: EkipaMatch[]): EkipaData => ({
   pravila: { odjavaRokUr: 24 },
 });
 
-test("plato lists every match, prevoz only away matches", () => {
+test("plato lists every match, prevoz only the ones with drivers", () => {
   const d = data([match(1, true), match(2, false)]);
   assert.deepEqual(
     matchesFor("plato", d).map((m) => m.id),

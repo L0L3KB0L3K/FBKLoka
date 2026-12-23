@@ -1110,12 +1110,16 @@ Ugotovitve iz objav, ki vplivajo na stran:
 ### 19.1 Namen in pravila
 
 - **Plato:** na vsako tekmo prinese hrano ena oseba. Ko je tekma zasedena, je drugi ne morejo vzeti.
-- **Prevoz:** na tekmo lahko vozi več ljudi (več avtov). Ista oseba se na isto tekmo ne more prijaviti dvakrat.
+- **Prevoz:** samo tekme v tujini. Na tekmo lahko vozi več ljudi (več avtov). Ista oseba se na isto tekmo ne more prijaviti dvakrat.
 - **Števca:** kolikokrat je kdo prinesel plato in kolikokrat je vozil. Prikazani so vsi aktivni igralci, tudi z 0.
 - **Velja samo za člansko ekipo**, v tekmovanjih 3 Nations – IFL in 1. SFL. Mladinske selekcije niso vključene.
 - Pri vsaki tekmi je oznaka tekmovanja (`IFL` ali `1. SFL`).
-- **Odločitve kluba (28. 9. 2026):** plato na vseh tekmah, doma in v gosteh; prevoz samo na gostujoče tekme; prijavijo se
+- **Odločitve kluba (28. 9. 2026):** plato na vseh tekmah, doma in v gosteh; prijavijo se
   samo aktivni igralci, tudi kot vozniki; plato se lahko odjavi najkasneje 24 ur pred tekmo (`odjavaRokUr`).
+- **Odločitev 23. 12. 2026:** prevoz samo na tekme v tujini. Vožnja po Sloveniji je prekratka in ne šteje. Država dvorane
+  pride iz FloorballFlash. Če je še ni, tekma ostane na seznamu.
+- **Dvojna tekma** (isti začetek in nasprotnik, šteje za IFL in 1. SFL) je na strani enkrat: en plato, en števec.
+- Netlify Database namesto Sheeta: ne (23. 12. 2026), ker porablja skupne kredite strani.
 
 ### 19.2 Arhitektura
 
@@ -1142,7 +1146,7 @@ flowchart LR
 |---|---|---|
 | `Nastavitve` | `kljuc`, `vrednost`: `competitionIds` (`738` za IFL, 1. SFL TODO: tekmovanje že obstaja, ekipa 3597), `teamNames` (`FBK Loka`), `odjavaRokUr` (npr. `24` ali prazno) | Skrbnik |
 | `Igralci` | `ime`, `aktiven` (TRUE/FALSE). Samo članska sestava. | Skrbnik |
-| `Tekme` | `id` (FF game id), `zacetek` (ISO z zamikom), `tekmovanje`, `nasprotnik`, `doma` (TRUE/FALSE), `prizorisce` | Apps Script, vsak dan |
+| `Tekme` | `id` (FF game id), `zacetek` (ISO z zamikom), `tekmovanje`, `nasprotnik`, `doma` (TRUE/FALSE), `prizorisce`, `drzava` (`SI`, `AT`, `HU`) | Apps Script, vsak dan |
 | `Prijave` | `casovniZig`, `ime`, `tekmaId`, `vloga` (`plato`/`prevoz`), `akcija` (`prijava`/`odjava`), `status`, `razlog` | Apps Script |
 
 - `status`: `OK`, `zavrnjeno`, `preklicano`. Vrstice se nikoli ne brišejo. Števci štejejo samo `OK`.
@@ -1180,6 +1184,8 @@ Projekt je vezan na Sheet. Koda je v repozitoriju, deploy je ročen (kopiraj v u
 | Ime ni aktivni igralec | `zavrnjeno` / `neznano ime` |
 | `tekmaId` ni v `Tekme` | `zavrnjeno` / `neznana tekma` |
 | Tekma se je že začela | `zavrnjeno` / `tekma mimo` |
+| Prevoz za domačo tekmo | `zavrnjeno` / `domaca tekma` |
+| Prevoz za tekmo v Sloveniji | `zavrnjeno` / `v sloveniji` |
 | Prijava, plato, tekma že ima `OK` plato | `zavrnjeno` / `zasedeno` |
 | Prijava, isto ime + tekma + vloga že `OK` | `zavrnjeno` / `podvojeno` |
 | Prijava, sicer | `OK` |
@@ -1266,9 +1272,11 @@ Ime Priimek   0
 | `podvojeno` | "Na to tekmo si že prijavljen." |
 | `po roku` | "Odjava ni več mogoča. Piši skrbniku." |
 | `tekma mimo` | "Tekma se je že začela." |
+| `domaca tekma` | "Za domače tekme prevoza ne urejamo." |
+| `v sloveniji` | "Za tekme v Sloveniji prevoza ne urejamo." |
 | `ni prijave`, `neznano ime`, `neznana tekma` | "Nekaj ni v redu. Osveži stran in poskusi znova." |
 
-- Plato velja za vse tekme, doma in v gosteh (TODO: potrdi, ali samo domače).
+- Plato velja za vse tekme, doma in v gosteh.
 
 Konfiguracija strani:
 

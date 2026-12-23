@@ -9,7 +9,7 @@ var FF_MATCHES_QUERY =
   "    id name teams { id name }" +
   "    phases { name groups { rounds { games {" +
   "      id state home { id } away { id }" +
-  "      venue { name address { city } }" +
+  "      venue { name address { city country } }" +
   "      schedule { date { year month day } time { hour min } timezone }" +
   "    } } } }" +
   "  }" +
@@ -85,6 +85,7 @@ function ffCompetition(competitionId, label, teamNames) {
             nasprotnik: names[home ? game.away.id : game.home.id] || "",
             doma: home,
             prizorisce: venue,
+            drzava: (game.venue && game.venue.address && game.venue.address.country) || "", // "SI", "AT", "HU"
           });
         });
       });

@@ -6,7 +6,7 @@ import { test } from "node:test";
 import vm from "node:vm";
 
 type Row = { row: number; ime: string; tekmaId: number; vloga: string; akcija: string; status: string };
-type Match = { id: number; zacetek: string; tekmovanje: string; nasprotnik: string; doma: boolean; prizorisce: string };
+type Match = { id: number; zacetek: string; tekmovanje: string; nasprotnik: string; doma: boolean; prizorisce: string; drzava: string };
 type Ctx = { players: string[]; matches: Match[]; rows: Row[]; now: number; settings: { odjavaRokUr: number } };
 type Decision = { status: string; razlog: string; cancelRow?: number };
 
@@ -19,7 +19,7 @@ const decideRaw = sandbox.decide as (action: object, ctx: Ctx) => Decision;
 const decide = (action: object, ctx: Ctx) => plain(decideRaw(action, ctx));
 const buildDataRaw = sandbox.buildData as (ctx: Ctx) => {
   igralci: string[];
-  tekme: { id: number; plato: string | null; prevoz: string[] | null }[];
+  tekme: { id: number; tekmovanje: string; plato: string | null; prevoz: string[] | null }[];
   stevci: { plato: { ime: string; n: number }[]; prevoz: { ime: string; n: number }[] };
   pravila: { odjavaRokUr: number };
 };
@@ -27,10 +27,10 @@ const buildData = (ctx: Ctx) => plain(buildDataRaw(ctx));
 const withActionRaw = sandbox.withAction as (ctx: Ctx, action: object, decision: Decision, rowNumber: number) => Ctx;
 
 const NOW = Date.parse("2026-10-01T12:00:00+02:00");
-const HOME = { id: 1, zacetek: "2026-10-10T17:00:00+02:00", tekmovanje: "IFL", nasprotnik: "KAC Floorball", doma: true, prizorisce: "Dvorana Poden" };
-const AWAY = { id: 2, zacetek: "2026-10-03T15:00:00+02:00", tekmovanje: "IFL", nasprotnik: "FBC Dragons", doma: false, prizorisce: "Alterlaa" };
-const SOON = { id: 3, zacetek: "2026-10-02T10:00:00+02:00", tekmovanje: "1. SFL", nasprotnik: "FBC Borovnica", doma: true, prizorisce: "Dvorana Poden" };
-const PAST = { id: 4, zacetek: "2026-09-26T17:00:00+02:00", tekmovanje: "IFL", nasprotnik: "VSV", doma: true, prizorisce: "Dvorana Poden" };
+const HOME = { id: 1, zacetek: "2026-10-10T17:00:00+02:00", tekmovanje: "IFL", nasprotnik: "KAC Floorball", doma: true, prizorisce: "Dvorana Poden", drzava: "SI" };
+const AWAY = { id: 2, zacetek: "2026-10-03T15:00:00+02:00", tekmovanje: "IFL", nasprotnik: "FBC Dragons", doma: false, prizorisce: "Alterlaa", drzava: "AT" };
+const SOON = { id: 3, zacetek: "2026-10-02T10:00:00+02:00", tekmovanje: "1. SFL", nasprotnik: "FBC Borovnica", doma: true, prizorisce: "Dvorana Poden", drzava: "SI" };
+const PAST = { id: 4, zacetek: "2026-09-26T17:00:00+02:00", tekmovanje: "IFL", nasprotnik: "VSV", doma: true, prizorisce: "Dvorana Poden", drzava: "SI" };
 
 const ctx = (rows: Row[] = []): Ctx => ({
   players: ["Ana Novak", "Bor Kos", "Cene Zupan"],
@@ -111,7 +111,7 @@ test("cancelling a plato less than 24 h before the match: zavrnjeno / po roku", 
 });
 
 test("no deadline for drivers, and none for plato when odjavaRokUr is 0", () => {
-  const soonAway = { ...SOON, id: 5, doma: false };
+  const soonAway = { ...SOON, id: 5, doma: false, drzava: "HU" };
   const c = { ...ctx([row(2, "Ana Novak", 5, "prevoz"), row(3, "Ana Novak", SOON.id, "plato")]), matches: [HOME, AWAY, SOON, PAST, soonAway] };
   assert.equal(decide(act("odjava", "prevoz", "Ana Novak", 5), c).status, "OK");
   assert.equal(decide(act("odjava", "plato", "Ana Novak", SOON.id), { ...c, settings: { odjavaRokUr: 0 } }).status, "OK");
@@ -168,4 +168,45 @@ test("answer after an action equals a fresh read of the Sheet, without reading i
   const rejected = plain(withActionRaw(before, late, decideRaw(late, before), 3));
   assert.equal(rejected.rows.at(-1)?.status, "zavrnjeno");
   assert.equal(buildData(rejected).tekme.find((m) => m.id === 1)?.plato, "Ana Novak");
+});
+
+// Borovnica, 9. 1. 2027: one match with two FloorballFlash ids, because it counts for IFL and 1. SFL.
+const TWIN_IFL = { ...HOME, id: 16499, nasprotnik: "FBC Borovnica" };
+const TWIN_SFL = { ...TWIN_IFL, id: 17653, tekmovanje: "1. SFL" };
+const twins = (rows: Row[] = [], now = NOW): Ctx => ({ ...ctx(rows), matches: [TWIN_IFL, TWIN_SFL], now });
+
+test("a match in two competitions is listed once and has one plato, whichever id was used", () => {
+  const rows = [row(2, "Ana Novak", TWIN_SFL.id, "plato")];
+  const { tekme } = buildData(twins(rows));
+  assert.equal(tekme.length, 1);
+  assert.equal(tekme[0]?.tekmovanje, "IFL in 1. SFL");
+  assert.equal(tekme[0]?.plato, "Ana Novak");
+  assert.equal(decide(act("prijava", "plato", "Bor Kos", TWIN_IFL.id), twins(rows)).razlog, "zasedeno");
+  assert.equal(decide(act("prijava", "plato", "Ana Novak", TWIN_IFL.id), twins(rows)).razlog, "podvojeno");
+  // Cancelling from the one listed match finds the sign-up made under the other id.
+  assert.equal(decide(act("odjava", "plato", "Ana Novak", TWIN_IFL.id), twins(rows)).cancelRow, 2);
+});
+
+test("a match in two competitions counts once for a player", () => {
+  const rows = [row(2, "Ana Novak", TWIN_IFL.id, "plato"), row(3, "Ana Novak", TWIN_SFL.id, "plato")];
+  const after = Date.parse(TWIN_IFL.zacetek) + 1000;
+  assert.deepEqual(buildData(twins(rows, after)).stevci.plato[0], { ime: "Ana Novak", n: 1 });
+});
+
+test("two different matches at the same time stay two matches", () => {
+  const other = { ...TWIN_SFL, nasprotnik: "FBK Polanska banda" };
+  assert.equal(buildData({ ...twins(), matches: [TWIN_IFL, other] }).tekme.length, 2);
+});
+
+test("prevoz in Slovenia: no list, no sign-up, no count; plato still works", () => {
+  const dobrova = { ...AWAY, id: 6, nasprotnik: "FBC Borovnica", drzava: "SI" };
+  const c = { ...ctx([row(2, "Ana Novak", 6, "prevoz")]), matches: [dobrova] };
+  assert.equal(decide(act("prijava", "prevoz", "Bor Kos", 6), c).razlog, "v sloveniji");
+  assert.equal(decide(act("prijava", "plato", "Bor Kos", 6), c).status, "OK");
+  assert.equal(buildData(c).tekme[0]?.prevoz, null);
+  const after = { ...c, now: Date.parse(dobrova.zacetek) + 1000 };
+  assert.ok(buildData(after).stevci.prevoz.every((p) => p.n === 0));
+  // Abroad it counts, and a hall without a country stays on the list.
+  assert.equal(buildData({ ...after, matches: [{ ...dobrova, drzava: "HU" }] }).stevci.prevoz[0]?.n, 1);
+  assert.deepEqual(buildData({ ...c, matches: [{ ...dobrova, drzava: "" }] }).tekme[0]?.prevoz, ["Ana Novak"]);
 });

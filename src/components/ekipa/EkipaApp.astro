@@ -23,7 +23,7 @@ const pages = [
 const intro =
   mode === "plato"
     ? "Kdo prinese plato na tekmo članov. Za vsako tekmo en igralec: kdor prvi izbere, jo ima."
-    : "Kdo vozi na gostujoče tekme članov. Na tekmo lahko vozi več igralcev.";
+    : "Kdo vozi na tekme članov v tujini. Na tekmo lahko vozi več igralcev. Tekme v Sloveniji ne štejejo.";
 ---
 
 <div class="page-wrap py-12" data-ekipa data-mode={mode} data-endpoint={endpoint}>
@@ -113,7 +113,7 @@ const intro =
     <h2 class="mt-10">Tekme</h2>
     <ul class="mt-6 grid gap-4 md:grid-cols-2" data-matches></ul>
     <p class="mt-6" data-empty hidden>
-      {mode === "plato" ? "Ni prihodnjih tekem." : "Ni prihodnjih gostujočih tekem."}
+      {mode === "plato" ? "Ni prihodnjih tekem." : "Ni prihodnjih tekem v tujini."}
     </p>
 
     <h2 class="mt-14">{mode === "plato" ? "Kdo je že prinesel plato" : "Kdo je že vozil"}</h2>

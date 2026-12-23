@@ -23,12 +23,16 @@ const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOS
  */
 async function mockBackend(page: Page) {
   const rows: Row[] = [];
+  const twinStart = inDays(10);
   const server = { delayMs: 0, codes: [] as string[] };
   const ctx = () => ({
     players: ["Ana Novak", "Bor Kos"],
     matches: [
-      { id: 1, zacetek: inDays(5), tekmovanje: "IFL", nasprotnik: "KAC Floorball", doma: true, prizorisce: "Dvorana Poden" },
-      { id: 2, zacetek: inDays(8), tekmovanje: "IFL", nasprotnik: "FBC Dragons", doma: false, prizorisce: "Alterlaa, Wien" },
+      { id: 1, zacetek: inDays(5), tekmovanje: "IFL", nasprotnik: "KAC Floorball", doma: true, prizorisce: "Dvorana Poden", drzava: "SI" },
+      { id: 2, zacetek: inDays(8), tekmovanje: "IFL", nasprotnik: "FBC Dragons", doma: false, prizorisce: "Alterlaa, Wien", drzava: "AT" },
+      // Away in Slovenia, one match in two competitions (two ids): one plato, no prevoz.
+      { id: 3, zacetek: twinStart, tekmovanje: "IFL", nasprotnik: "FBC Borovnica", doma: false, prizorisce: "Osnovna šola Dobrova, Dobrova", drzava: "SI" },
+      { id: 4, zacetek: twinStart, tekmovanje: "1. SFL", nasprotnik: "FBC Borovnica", doma: false, prizorisce: "Osnovna šola Dobrova, Dobrova", drzava: "SI" },
     ],
     rows,
     now: Date.now(),
@@ -88,15 +92,23 @@ test("plato: sign up with my name, the match is taken, cancel makes it free agai
   await expect(first.getByText("Prosto")).toBeVisible();
 });
 
-test("prevoz: only away matches, several drivers", async ({ page }) => {
+test("prevoz: only matches abroad, several drivers", async ({ page }) => {
   await mockBackend(page);
   await openWithCode(page, "/ekipa/prevoz/");
   await expect(page.locator("[data-match-id='1']")).toHaveCount(0); // home match: no prevoz
+  await expect(page.locator("[data-match-id='3']")).toHaveCount(0); // away in Slovenia: no prevoz
   const away = page.locator("[data-match-id='2']");
   await away.getByRole("button", { name: "Vozim jaz" }).click();
   await page.getByLabel("Ime in priimek").selectOption("Bor Kos");
   await page.getByRole("button", { name: "Potrdi" }).click();
   await expect(away.getByText("Vozi: Bor Kos")).toBeVisible();
+});
+
+test("plato: a match in two competitions is on the list once", async ({ page }) => {
+  await mockBackend(page);
+  await openWithCode(page, "/ekipa/plato/");
+  await expect(page.locator("[data-match-id]")).toHaveCount(3);
+  await expect(page.locator("[data-match-id='3']").getByText("IFL in 1. SFL")).toBeVisible();
 });
 
 test("axe: plato page with data", async ({ page }) => {

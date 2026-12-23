@@ -10,7 +10,7 @@
 var TABS = {
   Nastavitve: ["kljuc", "vrednost"],
   Igralci: ["ime", "aktiven", "ffId"],
-  Tekme: ["id", "zacetek", "tekmovanje", "nasprotnik", "doma", "prizorisce"],
+  Tekme: ["id", "zacetek", "tekmovanje", "nasprotnik", "doma", "prizorisce", "drzava"],
   Prijave: ["casovniZig", "ime", "tekmaId", "vloga", "akcija", "status", "razlog"],
 };
 
@@ -166,6 +166,7 @@ function readContext() {
         nasprotnik: String(m.nasprotnik),
         doma: m.doma === true || String(m.doma).toUpperCase() === "TRUE",
         prizorisce: String(m.prizorisce),
+        drzava: String(m.drzava || "").trim().toUpperCase(), // empty until the first refresh after 23. 12. 2026
       };
     }),
     rows: readRows("Prijave").map(function (r) {
@@ -232,13 +233,16 @@ function refreshData() {
 
 function upsertMatches(matches) {
   var sheet = tab("Tekme");
+  var width = TABS.Tekme.length;
+  // A Sheet made before 23. 12. 2026 has no "drzava" column; writing the header adds it.
+  sheet.getRange(1, 1, 1, width).setValues([TABS.Tekme]).setFontWeight("bold");
   var existing = {};
   readRows("Tekme").forEach(function (m) {
     existing[Number(m.id)] = m.row;
   });
   matches.forEach(function (m) {
-    var values = [[m.id, m.zacetek, m.tekmovanje, m.nasprotnik, m.doma, m.prizorisce]];
-    if (existing[m.id]) sheet.getRange(existing[m.id], 1, 1, 6).setValues(values);
+    var values = [[m.id, m.zacetek, m.tekmovanje, m.nasprotnik, m.doma, m.prizorisce, m.drzava]];
+    if (existing[m.id]) sheet.getRange(existing[m.id], 1, 1, width).setValues(values);
     else sheet.appendRow(values[0]);
   });
 }
