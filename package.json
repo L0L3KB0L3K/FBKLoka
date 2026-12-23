@@ -17,6 +17,7 @@
     "check:links": "linkinator dist --config linkinator.config.json",
     "check:seo": "node scripts/check-seo.mjs",
     "fetch:ff": "node scripts/fetch-ff.ts && node scripts/fetch-mvp.ts",
+    "fetch:ig": "node scripts/fetch-ig.ts",
     "week:collect": "node scripts/week-collect.ts",
     "week:verify": "node scripts/week-verify.ts",
     "week:publish": "node scripts/week-publish.ts",

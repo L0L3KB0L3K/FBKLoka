@@ -19,7 +19,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      - run: node scripts/fetch-ig.ts
+          cache: npm
+      - run: npm ci
+      - run: npm run fetch:ig
         env:
+          IG_SINCE: "2026-11-20"
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: novice
+          path: src/content/novice
