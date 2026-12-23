@@ -6,22 +6,24 @@ import { Image } from "astro:assets";
 
 interface Props {
   photos: { src: ImageMetadata; alt: string }[];
+  /** Full page width, three per row from 1024 px (team pages). */
+  wide?: boolean;
   class?: string;
 }
 
-const { photos, class: className } = Astro.props;
+const { photos, wide = false, class: className } = Astro.props;
 ---
 
 {
   photos.length > 0 && (
-    <ul class:list={["grid max-w-2xl gap-4 sm:grid-cols-2", className]}>
+    <ul class:list={["grid gap-4 sm:grid-cols-2", wide ? "lg:grid-cols-3" : "max-w-2xl", className]}>
       {photos.map((photo) => (
         <li>
           <Image
             src={photo.src}
             alt={photo.alt}
             widths={[480, 720, 960]}
-            sizes="(min-width: 40rem) 21rem, 100vw"
+            sizes={wide ? "(min-width: 64rem) 24rem, (min-width: 40rem) 50vw, 100vw" : "(min-width: 40rem) 21rem, 100vw"}
             class="block h-auto w-full rounded-card border border-line"
           />
         </li>

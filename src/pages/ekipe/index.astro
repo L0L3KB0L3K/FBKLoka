@@ -1,57 +1,38 @@
 ---
-// /ekipe: all teams in the club's order (SPEC.md §7), as cards in two columns (owner, 28. 9. 2026).
+// /ekipe: all teams in the club's order (SPEC.md §7.2), direction "Dan tekme": photo tiles, the first two teams large.
 // Next match per team: up to 3 upcoming matches are in the HTML and the browser shows the first one that
 // is not over yet (the 3-hour rule of the home page, src/lib/upcoming.ts). Without JS the first one shows.
-import { getCollection, type CollectionEntry } from "astro:content";
+import { getCollection } from "astro:content";
 import TeamCard from "../../components/TeamCard.astro";
-import { FF_CONFIG } from "../../config/ff.ts";
 import Base from "../../layouts/Base.astro";
-import { loadCollection } from "../../lib/content.ts";
 import { allMatches } from "../../lib/match-data.ts";
 import { getTrainings } from "../../lib/trainings.ts";
 
-const teams = (await getCollection("selekcije")).sort((a, b) => a.data.vrstniRed - b.data.vrstniRed);
-const allCoaches = await loadCollection("trenerji");
+const LARGE = 2;
+const teams = (await getCollection("selekcije")).toSorted((a, b) => a.data.vrstniRed - b.data.vrstniRed);
 const trainings = await getTrainings();
 
-const cards = teams.map((team) => {
-  // Coaches in the order the team file lists them; the card names the head coach.
-  const own = team.data.trenerji
-    .map((id) => allCoaches.find((coach) => coach.id === id))
-    .filter((coach): coach is CollectionEntry<"trenerji"> => coach !== undefined);
-  const heads = own.filter((coach) => coach.data.vloga === "Glavni trener");
-  return {
-    team,
-    coaches: (heads.length > 0 ? heads : own).map((coach) => coach.data.ime),
-    trainings: trainings.filter((t) => t.selekcija === team.id),
-    competitions: (FF_CONFIG[team.id] ?? []).filter((c) => c.competitionId !== null).map((c) => c.label),
-    upcoming: allMatches.filter((m) => m.selekcija === team.id && m.stanje === "prihodnja").slice(0, 3),
-  };
-});
+const cards = teams.map((team, index) => ({
+  team,
+  trainings: trainings.filter((t) => t.selekcija === team.id),
+  upcoming: allMatches.filter((m) => m.selekcija === team.id && m.stanje === "prihodnja").slice(0, 3),
+  large: index < LARGE,
+  priority: index === 0,
+}));
 ---
 
 <Base title="Ekipe" description="Selekcije FBK Loka: člani v IFL in 1. SFL, Švigalice ter mladi od U9 do U19.">
   <div class="page-wrap py-12">
     <h1>Ekipe</h1>
-    <ul class="mt-10 grid gap-6 md:grid-cols-2">
+    <ul class="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 lg:mt-8 lg:grid-cols-6 lg:gap-x-6 lg:gap-y-14">
       {cards.map((card) => <TeamCard {...card} />)}
     </ul>
   </div>
 </Base>
 
 <script>
-  // Shows the next match that is not over yet on every card; hides the line when none is left.
   import { currentTime } from "../../lib/clock.ts";
-  import { pick } from "../../lib/upcoming.ts";
+  import { showNextMatches } from "../../lib/match-day.ts";
 
-  const now = currentTime();
-  for (const group of document.querySelectorAll<HTMLElement>("[data-next-match]")) {
-    const items = [...group.querySelectorAll<HTMLElement>("[data-start]")];
-    const { board } = pick(
-      items.map((item) => item.dataset.start ?? ""),
-      now,
-    );
-    items.forEach((item, index) => (item.hidden = index !== board));
-    group.hidden = board === null;
-  }
+  showNextMatches(currentTime());
 </script>

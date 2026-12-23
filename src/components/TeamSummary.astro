@@ -1,6 +1,6 @@
 ---
-// Left column of a team page (SPEC.md §7.2, §8): age, coaches, captain, training times
-// and "Dodaj v koledar". Titles are on the /klub timeline (SPEC.md §7.6). Each item appears only with real content;
+// Facts of a team page in one row under the first screen (SPEC.md §7.2, §8): training times first, because parents look for
+// them, then coaches, captain, age and "Dodaj v koledar". On a phone one below the other. Titles are on the /klub timeline (SPEC.md §7.6). Each item appears only with real content;
 // with no content at all, nothing is rendered (SPEC.md §1).
 import type { CollectionEntry } from "astro:content";
 import { isSet } from "../lib/site.ts";
@@ -20,46 +20,49 @@ interface Props {
 const { team, coaches, trainings, calendarSlug } = Astro.props;
 const { starostniRazpon, kapetan, treningiOpomba } = team.data;
 const hasContent = hasSummary(team, coaches, trainings, Boolean(calendarSlug));
+const hasFacts = hasSummary(team, coaches, trainings, false); // Švigalice have only the calendar
 ---
 
 {
   hasContent && (
-    <aside aria-label={`Povzetek: ${team.data.ime}`} class="rounded-card bg-court p-5">
-      <dl class="space-y-4">
-        {isSet(starostniRazpon) && (
-          <div>
-            <dt class="text-small text-muted">Starost</dt>
-            <dd class="font-semibold">{starostniRazpon}</dd>
-          </div>
-        )}
-        {coaches.length > 0 && (
-          <div>
-            <dt class="text-small text-muted">{coaches.length > 1 ? "Trenerji" : "Trener"}</dt>
-            {coaches.map((coach) => (
-              <dd class="font-semibold">
-                {coach.data.ime} <span class="text-small font-normal text-muted">{coach.data.vloga}</span>
+    <aside aria-label={`Povzetek: ${team.data.ime}`} class="flex flex-col gap-x-14 gap-y-6 lg:flex-row lg:justify-between">
+      {hasFacts && (
+        <dl class="flex flex-wrap gap-x-14 gap-y-6">
+          {(trainings.length > 0 || isSet(treningiOpomba)) && (
+            <div class="max-sm:w-full">
+              <dt class="text-small text-muted">Treningi</dt>
+              <dd>
+                <TrainingTable trainings={trainings} compact />
+                {isSet(treningiOpomba) && <p>{treningiOpomba}</p>}
               </dd>
-            ))}
-          </div>
-        )}
-        {isSet(kapetan) && (
-          <div>
-            <dt class="text-small text-muted">Kapetan</dt>
-            <dd class="font-semibold">{kapetan}</dd>
-          </div>
-        )}
-        {(trainings.length > 0 || isSet(treningiOpomba)) && (
-          <div>
-            <dt class="text-small text-muted">Treningi</dt>
-            <dd>
-              <TrainingTable trainings={trainings} compact />
-              {isSet(treningiOpomba) && <p>{treningiOpomba}</p>}
-            </dd>
-          </div>
-        )}
-      </dl>
+            </div>
+          )}
+          {coaches.length > 0 && (
+            <div class="max-sm:w-full">
+              <dt class="text-small text-muted">{coaches.length > 1 ? "Trenerji" : "Trener"}</dt>
+              {coaches.map((coach) => (
+                <dd class="font-semibold">
+                  {coach.data.ime} <span class="text-small font-normal text-muted">{coach.data.vloga}</span>
+                </dd>
+              ))}
+            </div>
+          )}
+          {isSet(kapetan) && (
+            <div>
+              <dt class="text-small text-muted">Kapetan</dt>
+              <dd class="font-semibold">{kapetan}</dd>
+            </div>
+          )}
+          {isSet(starostniRazpon) && (
+            <div>
+              <dt class="text-small text-muted">Starost</dt>
+              <dd class="font-semibold">{starostniRazpon}</dd>
+            </div>
+          )}
+        </dl>
+      )}
       {calendarSlug && (
-        <div class="mt-6">
+        <div class="lg:w-80 lg:shrink-0">
           <CalendarButton slug={calendarSlug} />
         </div>
       )}

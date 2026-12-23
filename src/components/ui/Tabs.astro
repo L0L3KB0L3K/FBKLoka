@@ -13,14 +13,14 @@ const { label, tabs } = Astro.props;
 ---
 
 <div data-tabs>
-  <ul data-tablist data-label={label} class="-mx-5 flex overflow-x-auto border-b border-line px-5 md:mx-0 md:px-0">
+  <ul data-tablist data-label={label} class="-mx-5 flex gap-x-4 overflow-x-auto px-5 md:mx-0 md:px-0 lg:gap-x-8">
     {
       tabs.map((tab) => (
         <li class="shrink-0">
           <a
             href={`#${tab.id}`}
             data-tab
-            class="-mb-px flex min-h-11 items-center border-b-3 border-transparent px-3 font-semibold whitespace-nowrap no-underline hover:border-muted aria-selected:border-ink"
+            class="choice display text-h3 whitespace-nowrap focus-visible:-outline-offset-2 lg:text-h2"
           >
             {tab.label}
           </a>
@@ -32,7 +32,7 @@ const { label, tabs } = Astro.props;
 </div>
 
 <script>
-  // Upgrades every [data-tabs] block to WAI-ARIA tabs. Nested blocks work: each uses only its own row.
+  // Upgrades every [data-tabs] block to WAI-ARIA tabs.
   for (const root of document.querySelectorAll<HTMLElement>("[data-tabs]")) {
     const list = root.querySelector<HTMLElement>(":scope > [data-tablist]");
     const tabs = list ? [...list.querySelectorAll<HTMLAnchorElement>("[data-tab]")] : [];
@@ -59,7 +59,9 @@ const { label, tabs } = Astro.props;
         tab.tabIndex = selected ? 0 : -1;
         (panels[i] as HTMLElement).hidden = !selected;
       });
-      if (focus) tabs[index].focus();
+      if (!focus) return;
+      tabs[index].focus();
+      tabs[index].scrollIntoView({ block: "nearest", inline: "nearest" }); // the row can be wider than a small phone
     };
 
     tabs.forEach((tab, i) => {

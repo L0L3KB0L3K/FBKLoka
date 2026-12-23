@@ -1,0 +1,94 @@
+---
+// First screen of a team page, direction "Dan tekme" (SPEC.md §7.2): a yellow band with the team name in scoreboard size and
+// the next match. From 1024 px the team photo fills the right half; without a photo the next match moves there.
+// Up to 3 upcoming matches are in the HTML, the browser shows the first one that is not over (src/lib/match-day.ts).
+import type { CollectionEntry } from "astro:content";
+import { Picture } from "astro:assets";
+import { formatDayMonth, formatTime, formatWeekday, plainName } from "../lib/format.ts";
+import { venueText } from "../lib/matches.ts";
+import type { Match } from "../lib/types.ts";
+
+interface Props {
+  team: CollectionEntry<"selekcije">;
+  /** The next few upcoming matches, in time order. */
+  upcoming: Match[];
+}
+
+const { team, upcoming } = Astro.props;
+const { ime, kratekOpis, foto } = team.data;
+---
+
+<div class:list={["bg-ball text-ink", foto && "lg:grid lg:grid-cols-2"]}>
+  <div
+    class:list={[
+      "page-wrap w-full pt-8 pb-6 lg:py-12",
+      foto ? "lg:mr-0 lg:flex lg:max-w-150 lg:flex-col lg:justify-between lg:gap-8" : "lg:grid lg:grid-cols-2 lg:items-end lg:gap-x-6",
+    ]}
+  >
+    <div>
+      <h1 class="text-team">{ime}</h1>
+      <p class="mt-3 max-w-text">{kratekOpis}</p>
+    </div>
+    {
+      upcoming.length > 0 && (
+        <div class="mt-6 border-t-3 border-ink pt-3 lg:mt-0" data-next-match>
+          <p class="font-semibold" data-next-label>
+            Naslednja tekma
+          </p>
+          {upcoming.map((match, index) => (
+            <div class="next" data-start={match.zacetek} hidden={index > 0}>
+              <p class="display text-day whitespace-nowrap">
+                <time datetime={match.zacetek}>{formatDayMonth(match.zacetek)}</time>
+              </p>
+              <div>
+                <p class="font-bold">
+                  {formatWeekday(match.zacetek)} ob {formatTime(match.zacetek)}
+                </p>
+                <p>
+                  {match.doma ? `${match.ekipaLoka} – ${plainName(match.nasprotnik.ime)}` : `${plainName(match.nasprotnik.ime)} – ${match.ekipaLoka}`}
+                </p>
+                {match.prizorisce && <p class="text-small">{venueText(match)}</p>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )
+    }
+  </div>
+  {
+    foto && (
+      <Picture
+        src={foto.src}
+        alt={foto.alt}
+        formats={["avif", "webp"]}
+        widths={[480, 640, 960, 1280, 1440]}
+        sizes="(min-width: 64rem) 50vw, 85vw"
+        quality="high"
+        priority
+        pictureAttributes={{ class: "block lg:relative lg:min-h-120" }}
+        class="block aspect-3/2 w-full object-cover lg:absolute lg:inset-0 lg:aspect-auto lg:h-full"
+      />
+    )
+  }
+</div>
+
+<style>
+  .next {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0 1.25rem;
+    margin-top: 0.5rem;
+  }
+
+  .next[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  import { currentTime } from "../lib/clock.ts";
+  import { showNextMatches } from "../lib/match-day.ts";
+
+  showNextMatches(currentTime());
+</script>

@@ -25,11 +25,12 @@ const teamChoices = [
   { id: "", label: "Vse ekipe" },
   ...teams.filter((team) => games.some((game) => game.selekcija === team.id)).map(({ id, data }) => ({ id, label: data.ime })),
 ];
-// By the hall, not by the home team: a youth tournament in Poljane has a "home" team too.
+// "V gosteh" is every match outside our hall, not only where we are the official guest: a youth tournament in Poljane
+// has a "home" team too. So each match is in exactly one of the two.
 const placeChoices = [
-  { id: "", label: "Vse dvorane" },
+  { id: "", label: "Vse tekme" },
   { id: "poden", label: "Na Podnu" },
-  { id: "drugod", label: "Drugod" },
+  { id: "gosti", label: "V gosteh" },
 ];
 ---
 
@@ -147,7 +148,7 @@ const placeChoices = [
   // button for the rest. Marks the nearest day, and on match day renames the link (SPEC.md §5.8).
   import { currentTime } from "../lib/clock.ts";
   import { plural } from "../lib/format.ts";
-  import { isSameDay, pick } from "../lib/upcoming.ts";
+  import { markMatchDay } from "../lib/match-day.ts";
 
   const FIRST = 12;
   const root = document.querySelector<HTMLElement>("[data-matches]");
@@ -167,18 +168,8 @@ const placeChoices = [
     const firstView = choices[0].dataset.value;
     let all = false;
 
-    const now = currentTime();
     const upcoming = [...root.querySelectorAll<HTMLElement>("[data-view=prihodnje] [data-start]")];
-    const starts = upcoming.map((row) => row.dataset.start ?? "");
-    const { visible } = pick(starts, now);
-    const current = new Set(upcoming.filter((_, i) => visible[i])); // not over yet
-    upcoming.forEach((row, i) => {
-      const label = row.querySelector<HTMLElement>("[data-label]");
-      const over = !visible[i]; // over, but our data does not have the result yet
-      if (!label || !(over || isSameDay(starts[i], now))) return;
-      label.textContent = over ? "Rezultat" : Date.parse(starts[i]) <= now.getTime() ? "V živo" : "Danes";
-      label.dataset.label = "now"; // shown on a phone too
-    });
+    const current = markMatchDay(upcoming, currentTime()); // not over yet
 
     const update = () => {
       for (const choice of choices) {

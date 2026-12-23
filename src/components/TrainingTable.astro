@@ -30,7 +30,7 @@ const DAY_SHORT: Record<string, string> = {
       <ul class="space-y-1">
         {trainings.map((t) => (
           <li>
-            <span class="tabular-nums">{`${DAY_SHORT[t.dan]} ${t.od}–${t.do}`}</span>, {t.dvorana.ime}
+            <span class="font-semibold tabular-nums">{`${DAY_SHORT[t.dan]} ${t.od}–${t.do}`}</span>, {t.dvorana.ime}
             {t.opomba && <span class="block text-small text-muted">{t.opomba}</span>}
           </li>
         ))}

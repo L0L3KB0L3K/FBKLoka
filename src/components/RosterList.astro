@@ -35,17 +35,17 @@ const Title = byTeam ? "h4" : "h3";
     <div class:list={[byTeam && "mt-12 first:mt-0"]}>
       {byTeam && <h3 class="text-h2">{team.ekipa}</h3>}
       {team.groups.map((group) => (
-        <section class:list={["mt-6", !byTeam && "first:mt-0"]}>
+        <section class:list={["mt-8", !byTeam && "first:mt-0"]}>
           <Title>{group.title}</Title>
-          <ul class="mt-2">
+          <ul class="mt-2 grid gap-x-10 border-t-3 border-ink sm:grid-cols-2 lg:grid-cols-3">
             {group.players.map((player) => (
-              <li class="flex gap-4 border-b border-line py-3">
-                <span class="w-8 shrink-0 text-right font-bold tabular-nums">
+              <li class="flex items-center gap-4 border-b border-line py-2">
+                <span class="display w-12 shrink-0 text-score">
                   {player.stevilka !== null && player.stevilka > 0 ? player.stevilka : ""}
                 </span>
-                <span>
+                <span class="font-semibold">
                   {player.ime}
-                  {canShowBirthYear(player.letnik, today) && <span class="text-small text-muted"> letnik {player.letnik}</span>}
+                  {canShowBirthYear(player.letnik, today) && <span class="text-small font-normal text-muted"> letnik {player.letnik}</span>}
                 </span>
               </li>
             ))}

@@ -12,8 +12,8 @@ import TeamLogo from "./TeamLogo.astro";
 
 interface Props {
   matches: Match[];
-  /** Team slug -> team name. */
-  teamNames: Record<string, string>;
+  /** Team slug -> team name. Left out on a team page, where every match is of the same team. */
+  teamNames?: Record<string, string>;
 }
 
 const { matches, teamNames } = Astro.props;
@@ -46,7 +46,7 @@ const outcome = (match: Match) => (isOurs(match) ? "" : scoreForLoka(match).spli
               class="match"
               data-start={match.zacetek}
               data-selekcija={match.selekcija}
-              data-kraj={isAtPoden(match) ? "poden" : "drugod"}
+              data-kraj={isAtPoden(match) ? "poden" : "gosti"}
             >
               <p class="match-time font-bold tabular-nums">
                 <time datetime={match.zacetek}>{formatTime(match.zacetek)}</time>
@@ -67,7 +67,8 @@ const outcome = (match: Match) => (isOurs(match) ? "" : scoreForLoka(match).spli
                   </span>
                 </p>
                 <p class="mt-1 text-small">
-                  <span class="font-semibold">{teamLabel(match, teamNames[match.selekcija] ?? "")}</span>, {match.tekmovanje}
+                  {teamNames && <span class="font-semibold">{teamLabel(match, teamNames[match.selekcija] ?? "")}, </span>}
+                  {match.tekmovanje}
                 </p>
                 {match.prizorisce && (
                   <p class:list={["text-small", isAtPoden(match) ? "font-semibold" : "text-muted"]}>{venueText(match)}</p>

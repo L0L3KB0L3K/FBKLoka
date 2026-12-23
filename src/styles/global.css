@@ -68,6 +68,8 @@
   --text-day--line-height: 0.9;
   --text-date: clamp(7rem, 4.911rem + 9.286vw, 11.875rem); /* date of the main match */
   --text-date--line-height: 0.8;
+  --text-team: clamp(4.5rem, 3rem + 6.667vw, 8rem); /* team name on its page and on a tile without a photo */
+  --text-team--line-height: 0.85;
   --text-shirt: clamp(12rem, 6.429rem + 24.76vw, 25rem); /* shirt number of the player of the week */
   --text-shirt--line-height: 0.76;
 
@@ -120,7 +122,7 @@
   word-spacing: 0.06em;
 }
 
-/* A choice above a list (home page, /tekme, /novice): text with a yellow bar under the selected one, 44 px high.
+/* A choice above a list (home page, /tekme, /novice, tabs on a team page): text with a yellow bar under the selected one, 44 px high.
    Yellow is a shape here, the text stays black. */
 @utility choice {
   display: flex;
@@ -130,7 +132,8 @@
   color: var(--color-muted);
   font-weight: 650;
   text-decoration: none;
-  &[aria-current="true"] {
+  &[aria-current="true"],
+  &[aria-selected="true"] {
     border-bottom-color: var(--color-ball);
     color: var(--color-ink);
   }

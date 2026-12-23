@@ -166,7 +166,7 @@ prikaziSestavo: true
 | `u13` | U13 | SLO DP U13 |
 | `u11` | U11 | SLO DP U11 |
 
-U17 ima dve ekipi v istem tekmovanju (FBK Loka A, FBK Loka B). Na strani selekcije sta dva zavihka.
+U17 ima dve ekipi v istem tekmovanju (FBK Loka A, FBK Loka B). Na strani selekcije so tekme obeh v enem seznamu, z oznako tekmovanja (23. 12. 2026).
 
 ### 4.2 `treningi` (YAML, en zapis na termin)
 
@@ -280,7 +280,7 @@ socialna:
 // src/config/ff.ts
 export type FfCompetition = {
   competitionId: number | null;   // null = še ni znano, selekcija se prikaže brez tekem
-  label: string;                  // prikaz na zavihku, npr. "IFL"
+  label: string;                  // prikaz pri tekmi in lestvici, npr. "IFL"
   teamNames: string[];            // točna imena v FF, npr. ["FBK Loka"] ali ["FBK Loka A"]
 };
 
@@ -440,7 +440,7 @@ query competitionsCurrentSeason($organizerId: Int) {
 - Švigalice igrajo mešano 2. SFL (761) kot "Švigalice Loka". Tedensko preverjanje išče vse ekipe z besedo "Loka".
 - Tekma IFL med slovenskima ekipama (npr. z Borovnico) šteje tudi za 1. SFL in je na FloorballFlash dvakrat, z
   rezultatom samo v enem tekmovanju. Prenos rezultat prepiše dvojnici (`shareTwinResults`), seznami, koledar, MVP in
-  povzetek jo štejejo enkrat (`uniqueGames`, ključ: ekipa, začetek, nasprotnik). Na strani ekipe je v obeh zavihkih.
+  povzetek jo štejejo enkrat (`uniqueGames`, ključ: ekipa, začetek, nasprotnik). Enako na strani ekipe.
 
 ### 5.8 Faza 3: lestvica, statistika, rezultat v živo
 
@@ -523,43 +523,37 @@ Namen: v 3 sekundah pokaže, kdaj je naslednja tekma, in pripelje novega starša
 6. **Igralec tedna** (20.3).
 7. **Sponzorji.** Pas z logotipi v nogi vsake strani, vedno v eni vrsti, ki se počasi vrti (Maj, 23. 12. 2026).
 
-### 7.2 `/ekipe/[slug]`
+### 7.2 `/ekipe` in `/ekipe/[slug]`
 
-**Skupinska fotografija (26. 10. 2026):** polje `foto` (`src`, `alt`) v `src/content/selekcije/<ekipa>.yaml`, pod kratkim
-opisom, 3 : 2, širina največ 42rem. Zdaj člani, U19, U17, U15 in Švigalice (z Instagrama kluba, obrezane v
-`src/assets/foto/ekipe/`); U13, U11 in U9 še nimajo. Brez fotografije se nič ne izriše.
+Smer "Dan tekme" (23. 12. 2026).
 
-```
-┌───────────────────────────────────────────────────────────┐
-│ Člani                                           (naslov)  │
-│ ─────                                                     │
-│ ┌──────────────┐  ┌─────────────────────────────────────┐ │
-│ │ Trener       │  │ [IFL] [1. SFL]      ← tekmovanja    │ │
-│ │ Kapetan      │  │ [Tekme] [Lestvica] [Sestava]        │ │
-│ │ Treningi     │  │                                     │ │
-│ │  pon 19–21   │  │  sob 10. 10.  17:00  doma           │ │
-│ │  sre 20–22   │  │  FBK Loka – KAC Floorball           │ │
-│ │ Naslovi: 8   │  │  ─────────────────────────────      │ │
-│ │ [Dodaj v     │  │  ...                                │ │
-│ │  koledar]    │  │                                     │ │
-│ └──────────────┘  └─────────────────────────────────────┘ │
-└───────────────────────────────────────────────────────────┘
-Mobilno: povzetek nad zavihki, zavihki vodoravno drsni.
-```
+**`/ekipe`** (`TeamCard`): fotografija ekipe z imenom na črnem traku, pod njo samo naslednja tekma in ure treningov.
+Prvi dve ekipi (člani, Švigalice) sta veliki, ostale po tri v vrsti, na telefonu po dve. Ekipa brez fotografije dobi enako
+visoko rumeno ploskev z zelo velikim imenom. Trener, tekmovanja in opis so na strani ekipe. Prej so bile kartice samo z
+besedilom (28. 9. 2026).
 
-- Zavihki tekmovanj samo, če jih je več kot eno.
-- Zavihek **Tekme**: prihodnje zgoraj, spodaj končane (najnovejše prve). Rezultat z vidika FBK Loke.
-- Zavihek **Lestvica**: faza 3.
-- Zavihek **Sestava**: iz `igralci`, samo `aktiven: true`, razvrščeno vratarji, branilci, napadalci.
-- **Dodaj v koledar**: povezava na javni Google Koledar selekcije (TODO: URL-ji koledarjev). Brez URL-ja gumba ni.
-- Zavihki morajo delovati brez JS (privzeto odprt prvi, vsebina ostalih je v HTML). JS samo preklaplja.
+**`/ekipe/[slug]`**, od zgoraj navzdol:
+
+1. `TeamHero`: rumen pas z imenom, kratkim opisom in naslednjo tekmo. Od 1024 px je desno fotografija ekipe, na telefonu pod
+   pasom. Brez fotografije gre naslednja tekma na desno, brez tekme ostaneta ime in opis. Na dan tekme piše "Danes igramo".
+2. `TeamSummary`: treningi, trenerji, kapetan, starost in "Dodajte v koledar" v eni vrsti. Brez podatka se ne izriše.
+3. En nivo zavihkov: **Prihodnje**, **Odigrane**, **Lestvica**, **Sestava**, samo tisti z vsebino. Tekme vseh tekmovanj so v
+   enem seznamu po dnevih (`MatchDays`, enako kot `/tekme`), tekmovanje piše pri vsaki tekmi. Tekma, ki šteje za dve
+   tekmovanji, je navedena enkrat. Prej so bili zavihki v dveh nivojih in ločeni po tekmovanjih.
+4. Fotografije s tekem (`galerija`), po tri v vrsti.
+
+- Fotografija: polje `foto` (`src`, `alt`) v `src/content/selekcije/<ekipa>.yaml`. Zdaj člani, U19, U17, U15 in Švigalice
+  (`src/assets/foto/ekipe/`); U13, U11 in U9 je še nimajo.
+- **Sestava**: iz FloorballFlash in `igralci`, samo `aktiven: true`, razvrščeno vratarji, branilci, napadalci.
+- **Dodajte v koledar**: naročnina na `/koledar/[slug].ics`, samo če ima ekipa tekme.
+- Brez JS so vsi zavihki eden pod drugim, vsak s svojim naslovom. JS samo preklaplja.
 
 ### 7.3 `/tekme`
 
 - Dva pogleda: **Prihodnje** (privzeto) in **Odigrane** (`?pogled=odigrane`, najnovejše prve). Prej je bilo oboje na eni,
   zelo dolgi strani (23. 12. 2026).
-- Izbira ekipe (`?s=u15`) in dvorane (`?kraj=poden` ali `drugod`). Po dvorani, ne po domačinu: mladinski turnir v Poljanah
-  ima tudi "domačo" ekipo. Brez zadetka piše "Za to izbiro ni tekem."
+- Izbira ekipe (`?s=u15`) in dvorane: "Vse tekme", "Na Podnu", "V gosteh" (`?kraj=poden` ali `gosti`). "V gosteh" je vse, kar ni na
+  Podnu (Maj, 23. 12. 2026): mladinski turnir v Poljanah ima tudi "domačo" ekipo, igra pa se drugje. Brez zadetka piše "Za to izbiro ni tekem."
 - Grupirano po dnevih (`MatchDays`): velik datum enkrat, ob njem tekme tega dne. Najbližji dan je na rumeni.
 - Najprej je vidnih približno 12 tekem (celi dnevi), gumb "Pokažite še …" odpre ostale.
 - Vrstica: ura, tekma (domači – gostje), ekipa in tekmovanje, dvorana, na desni velik rezultat z besedo "Zmaga" na rumeni
@@ -617,8 +611,8 @@ Kontakt je dosegljiv z enim klikom z vsake strani (noga).
 | `MatchBoard` | Hero z naslednjo tekmo in odštevanjem |
 | `NextMatches` | Naslednje 4 tekme na naslovnici z izbiro ekipe |
 | `HomeNews`, `ResultsBand` | Novice ter rezultati z lestvico na naslovnici |
-| `MatchRow` | Ena tekma na strani ekipe |
-| `MatchDays` | Tekme po dnevih na `/tekme` |
+| `TeamHero` | Prvi zaslon strani ekipe: ime, naslednja tekma, fotografija |
+| `MatchDays` | Tekme po dnevih na `/tekme` in na strani ekipe |
 | `TeamSummary` | Levi stolpec na strani selekcije |
 | `Tabs` | Dostopni zavihki (ARIA `tablist`), delujejo brez JS |
 | `TrainingTable` | Urnik treningov |
@@ -736,7 +730,7 @@ Preveri, da paket vsebuje os `wdth`; če je ne, uporabi `@fontsource-variable/ar
   logo, Vpis; meni se odpre čez celo stran.
 - Noga: črna, velik logo in trije stolpci (kontakt, povezave, socialna), nad njimi pas sponzorjev na beli podlagi.
 - Zaobljenost: 0 povsod, okrogle so samo točke časovnice. Brez senc, razen fokusa.
-- Seznami tekem so vrstice, ne kartice. Kartice samo za novice in trenerje.
+- Seznami tekem so vrstice, ne kartice. Kartice samo za novice, trenerje in ekipe.
 
 **Mobilno najprej.** Naslovnica in stran selekcije se najprej zgradita za 360 px, stolpci se dodajo šele, ko vsebina postane stisnjena.
 

@@ -1,14 +1,15 @@
 ---
-// /ekipe/[slug]: one team (SPEC.md §7.2). Summary on the left (on top on a phone),
-// tabs on the right: Tekme, Lestvica and Sestava. Tables and roster come from FloorballFlash (SPEC.md §5.8),
-// the roster is completed by src/content/igralci (teamRoster).
-// Tabs appear only when at least two panels have content; empty panels are not rendered.
+// /ekipe/[slug]: one team (SPEC.md §7.2), direction "Dan tekme": yellow first screen with the name, next match and photo,
+// then the facts in one row, then one row of tabs: Prihodnje, Odigrane, Lestvica, Sestava. Matches of all competitions are
+// in one list by day, each with its competition. Tables and roster come from FloorballFlash (SPEC.md §5.8), the roster is
+// completed by src/content/igralci (teamRoster). Empty panels are not rendered.
 import { getCollection, type CollectionEntry } from "astro:content";
+import FfGamesLink from "../../components/FfGamesLink.astro";
 import Gallery from "../../components/Gallery.astro";
-import Photo from "../../components/Photo.astro";
+import MatchDays from "../../components/MatchDays.astro";
 import RosterList from "../../components/RosterList.astro";
 import StandingsTables from "../../components/StandingsTables.astro";
-import TeamMatches from "../../components/TeamMatches.astro";
+import TeamHero from "../../components/TeamHero.astro";
 import TeamSummary from "../../components/TeamSummary.astro";
 import TabPanel from "../../components/ui/TabPanel.astro";
 import Tabs from "../../components/ui/Tabs.astro";
@@ -18,10 +19,9 @@ import { shareImage } from "../../lib/share.ts";
 import { loadCollection } from "../../lib/content.ts";
 import { mergeSameCompetition } from "../../lib/ff.ts";
 import { allMatches, ffRoster, standingsFile } from "../../lib/match-data.ts";
-import { splitByState } from "../../lib/matches.ts";
+import { splitByState, uniqueGames } from "../../lib/matches.ts";
 import { sportsTeam } from "../../lib/jsonld.ts";
 import { isHiddenName, teamRoster } from "../../lib/players.ts";
-import { hasSummary } from "../../lib/teams.ts";
 import { getTrainings } from "../../lib/trainings.ts";
 
 export async function getStaticPaths() {
@@ -60,28 +60,25 @@ const standings = mergeSameCompetition(
     .filter((s) => s.tabele.length > 0),
 );
 
-// Matches per competition, in the order of src/config/ff.ts. Competitions without matches are left out.
-const competitions = (FF_CONFIG[team.id] ?? [])
-  .map(({ label, competitionId, teamId }) => ({
-    id: `${team.id}-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
-    label,
-    // All games of our team in this competition on FloorballFlash.
-    ffUrl: competitionId !== null && teamId !== null ? `${ffCompetitionWeb(competitionId)}/games?team=${teamId}` : null,
-    ...splitByState(allMatches.filter((m) => m.selekcija === team.id && m.tekmovanje === label)),
-  }))
-  .filter((c) => c.prihodnje.length + c.odigrane.length > 0);
+// A game in two competitions, or between U17 A and B, is listed once.
+const matches = allMatches.filter((m) => m.selekcija === team.id);
+const { prihodnje, odigrane } = splitByState(uniqueGames(matches));
+// All games of our team in one competition on FloorballFlash, only for competitions with matches.
+const ffLinks = (FF_CONFIG[team.id] ?? []).flatMap(({ label, competitionId, teamId }) =>
+  competitionId !== null && teamId !== null && matches.some((m) => m.tekmovanje === label)
+    ? [{ label, href: `${ffCompetitionWeb(competitionId)}/games?team=${teamId}` }]
+    : [],
+);
 
-const panels = [
-  competitions.length > 0 && { id: `${team.id}-tekme`, label: "Tekme" },
+const tabs = [
+  prihodnje.length > 0 && { id: `${team.id}-prihodnje`, label: "Prihodnje" },
+  odigrane.length > 0 && { id: `${team.id}-odigrane`, label: "Odigrane" },
   standings.length > 0 && { id: `${team.id}-lestvica`, label: "Lestvica" },
   players.length > 0 && { id: `${team.id}-sestava`, label: "Sestava" },
-].filter((panel): panel is { id: string; label: string } => Boolean(panel));
+].filter((tab): tab is { id: string; label: string } => Boolean(tab));
 
 // The match calendar /koledar/[slug].ics exists only for a team with matches.
-const calendarSlug = allMatches.some((m) => m.selekcija === team.id) ? team.id : undefined;
-
-// Two columns only when both the summary and the panels exist; otherwise one full-width column.
-const twoColumns = panels.length > 0 && hasSummary(team, coaches, trainings, Boolean(calendarSlug));
+const calendarSlug = matches.length > 0 ? team.id : undefined;
 
 const jsonLd = sportsTeam(
   Astro.site as URL,
@@ -91,62 +88,62 @@ const jsonLd = sportsTeam(
 );
 ---
 
-<Base title={`${ime}: tekme, treningi in trenerji`} description={kratekOpis} jsonLd={jsonLd} ogImage={ogImage}>
-  <div class="page-wrap py-12">
-    <h1>{ime}</h1>
-    <p class="mt-6 max-w-text">{kratekOpis}</p>
-    {/* Team photo, narrower than on /klub so the trainings and matches stay close (26. 10. 2026). */}
-    {team.data.foto && <Photo src={team.data.foto.src} alt={team.data.foto.alt} priority class="mt-8 max-w-2xl" />}
+<Base title={`${ime}: tekme, treningi in trenerji`} description={kratekOpis} jsonLd={jsonLd} ogImage={ogImage} courtLines={false}>
+  <TeamHero team={team} upcoming={prihodnje.slice(0, 3)} />
 
-    <div class:list={["mt-10 grid gap-10", twoColumns && "lg:grid-cols-[18rem_1fr] lg:items-start"]}>
-      <TeamSummary team={summaryTeam} coaches={coaches} trainings={trainings} calendarSlug={calendarSlug} />
+  <div class="page-wrap pt-8 pb-12 lg:pt-10">
+    <TeamSummary team={summaryTeam} coaches={coaches} trainings={trainings} calendarSlug={calendarSlug} />
 
-      {
-        panels.length > 1 && (
-          <div class="min-w-0">
-            <Tabs label={ime} tabs={panels}>
-              {competitions.length > 0 && (
-                <TabPanel id={`${team.id}-tekme`} title="Tekme">
-                  <TeamMatches competitions={competitions} />
-                </TabPanel>
-              )}
-              {standings.length > 0 && (
-                <TabPanel id={`${team.id}-lestvica`} title="Lestvica">
-                  <StandingsTables standings={standings} updated={standingsFile.posodobljeno} />
-                </TabPanel>
-              )}
-              {players.length > 0 && (
-                <TabPanel id={`${team.id}-sestava`} title="Sestava">
-                  <RosterList players={players} />
-                </TabPanel>
-              )}
-            </Tabs>
-          </div>
-        )
-      }
-
-      {
-        panels.length === 1 && (
-          <section aria-labelledby={panels[0].id} class="min-w-0">
-            <h2 id={panels[0].id}>{panels[0].label}</h2>
-            <div class="mt-6">
-              {competitions.length > 0 && <TeamMatches competitions={competitions} />}
-              {standings.length > 0 && <StandingsTables standings={standings} updated={standingsFile.posodobljeno} />}
-              {players.length > 0 && <RosterList players={players} />}
-            </div>
-          </section>
-        )
-      }
-    </div>
+    {
+      tabs.length > 0 && (
+        <div class="mt-10 lg:mt-12">
+          <Tabs label={ime} tabs={tabs}>
+            {prihodnje.length > 0 && (
+              <TabPanel id={`${team.id}-prihodnje`} title="Prihodnje tekme">
+                <div data-upcoming>
+                  <MatchDays matches={prihodnje} />
+                </div>
+              </TabPanel>
+            )}
+            {odigrane.length > 0 && (
+              <TabPanel id={`${team.id}-odigrane`} title="Odigrane tekme">
+                <MatchDays matches={odigrane} />
+                {ffLinks.map((link) => <FfGamesLink {...link} />)}
+              </TabPanel>
+            )}
+            {standings.length > 0 && (
+              <TabPanel id={`${team.id}-lestvica`} title="Lestvica">
+                <StandingsTables standings={standings} updated={standingsFile.posodobljeno} />
+              </TabPanel>
+            )}
+            {players.length > 0 && (
+              <TabPanel id={`${team.id}-sestava`} title="Sestava">
+                <RosterList players={players} />
+              </TabPanel>
+            )}
+          </Tabs>
+        </div>
+      )
+    }
 
     {/* Match photos last, so matches and standings stay near the top (audit 30. 10. 2026). */}
     {
       team.data.galerija.length > 0 && (
         <section aria-labelledby="fotografije" class="mt-14">
           <h2 id="fotografije">Fotografije</h2>
-          <Gallery photos={team.data.galerija} class="mt-6" />
+          <Gallery photos={team.data.galerija} wide class="mt-6" />
         </section>
       )
     }
   </div>
 </Base>
+
+<script>
+  // Marks the nearest day and, on match day, renames the link of the match (SPEC.md §5.8).
+  import { currentTime } from "../../lib/clock.ts";
+  import { markMatchDay } from "../../lib/match-day.ts";
+
+  const rows = [...document.querySelectorAll<HTMLElement>("[data-upcoming] [data-start]")];
+  const [nearest] = markMatchDay(rows, currentTime());
+  nearest?.closest("[data-day]")?.toggleAttribute("data-first", true);
+</script>

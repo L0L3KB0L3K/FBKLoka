@@ -6,7 +6,8 @@
 // 5. the sponsor strip scrolls, the button stops it, and it stands still with "reduce motion" (WCAG 2.2.2),
 // 6. on a phone the home page shows the club, "Vpis" and the date of the match at once, the match choice switches the
 //    four matches in place, and league tables show the points,
-// 7. /tekme: upcoming or played, team and hall, a short list with a button for the rest, matches without a result yet,
+// 7. /tekme: upcoming or played, team and hall, a short list with a button for the rest, matches without a result yet;
+//    a team page moves on to the next match by itself, tiles on /ekipe line up,
 // 8. a match that ended gets a line "Odigrano" under the board with a link to the result (SPEC.md §20.4),
 // 9. at 320 CSS px no page scrolls sideways (WCAG 1.4.10; the /treningi table did, audit 30. 10. 2026),
 // 10. the yellow notice strip above the header links to the 1 % dohodnine news while it is active (src/lib/announcement.ts).
@@ -18,6 +19,8 @@ const PAGES = [
   "/",
   "/ekipe/",
   "/ekipe/clani/",
+  "/ekipe/u13/", // no team photo
+  "/ekipe/svigalice/", // no coach and no training times
   "/tekme/",
   "/treningi/",
   "/vpis/",
@@ -176,6 +179,38 @@ test("standings on a phone: the points column is visible without scrolling", asy
       box: el.parentElement!.getBoundingClientRect().right,
     }));
     expect(right).toBeLessThanOrEqual(box);
+  }
+});
+
+test("team page: next match on top, matches of all competitions in one list, one row of tabs", async ({ page }) => {
+  await page.goto("/ekipe/clani/");
+  await expect(page.locator("[data-tablist]")).toHaveCount(1);
+  const list = page.locator("[data-upcoming] [data-start]");
+  const next = page.locator("[data-next-match] [data-start]:visible");
+  test.skip((await list.count()) < 2, "no upcoming matches in the data");
+  const starts = await list.evaluateAll((rows) => rows.map((row) => (row as HTMLElement).dataset.start ?? ""));
+  await expect(next).toHaveCount(1);
+  await expect(next).toHaveAttribute("data-start", starts[0]);
+  await expect(page.locator("[data-day][data-first]")).toHaveCount(1);
+
+  // Match day, then after the match: the next one takes its place.
+  await page.clock.setFixedTime(new Date(Date.parse(starts[0]) + 30 * 60 * 1000));
+  await page.reload();
+  await expect(page.locator("[data-next-label]")).toHaveText("Danes igramo");
+  await expect(list.first()).toContainText("V živo");
+  await page.clock.setFixedTime(new Date(Date.parse(starts[0]) + 4 * 60 * 60 * 1000));
+  await page.reload();
+  await expect(next).toHaveAttribute("data-start", starts[1]);
+  await expect(list.first()).toContainText("Rezultat");
+});
+
+test("teams: every team is a tile with one link, a tile without a photo is as high as its neighbour", async ({ page }) => {
+  await page.goto("/ekipe/");
+  const tiles = page.locator(".team-card .tile");
+  await expect(page.locator(".team-card a")).toHaveCount(await tiles.count());
+  const boxes = await tiles.evaluateAll((all) => all.map((tile) => tile.getBoundingClientRect()).map(({ top, bottom }) => [top, bottom]));
+  for (const [top, bottom] of boxes) {
+    for (const [otherTop, otherBottom] of boxes) if (Math.abs(top - otherTop) < 2) expect(Math.abs(bottom - otherBottom)).toBeLessThan(3);
   }
 });
 
