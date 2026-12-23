@@ -1366,6 +1366,12 @@ pobriše kodo in posnetek; `npm run verify` in `tests/e2e/ekipa.spec.ts` zelena.
 stran rezultati, prestavljene tekme, vnosi urejevalnika in Instagram; povzetek tedna in preverjanje novih tekmovanj ostaneta v
 nedeljo. Brez sprememb ni objave in ne stane nič. GitHub zamuja: novembra in decembra 2026 je zagon začel med 00:15 in 02:55.
 
+**Mail po objavi (Maj, 23. 12. 2026):** `obvestilo.yml` in `scripts/notify-deploy.ts`. Po pushu na `main` in po vsakem
+samodejnem zagonu z objavo čaka do 15 minut, da `/verzija.txt` na fbkloka.si pokaže nov commit, nato pošlje en mail: posodobljeno,
+posodobljeno z napako v enem koraku ali napaka. Brez sprememb ni maila. Pošilja Gmail z geslom za aplikacije (GitHub Secrets
+`MAIL_USER`, `MAIL_APP_PASSWORD`). Netlify ima take maile samo na paketu Pro. Omejitev: če GitHub ne začne nobenega zagona, tudi
+maila ni.
+
 **Izpad in popravek (23. 10. 2026):** 4., 11. in 18. 10. je GitHub edini nedeljski zagon začel 2 do 3,5 ure pozno
 (ob 00:22–01:35 po ljubljanskem času), vratca pa so dovolila le 45 minut. Vsi trije so se končali brez prenosa, kot
 uspešni, zato ni bilo e-pošte: rezultati in povzetki treh vikendov niso bili objavljeni. Popravek:

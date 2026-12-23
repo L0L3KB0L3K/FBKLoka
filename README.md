@@ -33,8 +33,13 @@ brskalniku: majhni skripti samo za filtre, tekmo na naslovnici, skrite strani ek
   napiše povzetek tedna in commita samo ob spremembi; ko je bot v tem času objavil, ostali zagoni nič ne naredijo. Tekmovanja so v
   [`src/config/ff.ts`](src/config/ff.ts). Ko se na FloorballFlash pojavi novo tekmovanje z ekipo Loka, zagon pade in
   GitHub pošlje e-pošto.
-- **Urejevalnik `/admin`:** shranjuje na vejo `vsebina`. Zagon v nedeljo in sredo jo združi v `main` skupaj s podatki, zato je en
-  deploy na teden. Nujna objava med tednom: GitHub → Actions → fetch-floorballflash → Run workflow.
+- **Urejevalnik `/admin`:** shranjuje na vejo `vsebina`. Zagon v nedeljo in sredo jo združi v `main` skupaj s podatki, zato sta
+  največ dva deploya na teden. Nujna objava med tednom: GitHub → Actions → fetch-floorballflash → Run workflow.
+- **Mail po vsaki objavi:** [`obvestilo.yml`](.github/workflows/obvestilo.yml) počaka, da je nova različica res na strani
+  (`/verzija.txt`), nato pošlje mail: posodobljeno ali napaka. Brez sprememb ni maila. Nastavitev (enkrat): v Google računu za
+  obvestila vklopi preverjanje v dveh korakih in ustvari geslo za aplikacije, nato v GitHub → Settings → Secrets and variables →
+  Actions dodaj `MAIL_USER` (naslov) in `MAIL_APP_PASSWORD` (geslo za aplikacije). Preizkus brez objave: Actions → obvestilo →
+  Run workflow. Geslo nikoli v repozitorij ali klepet.
 - **Skriti strani ekipe** `/ekipa/plato/` in `/ekipa/prevoz/`: Google Sheet in Apps Script, navodila v
   [`apps-script/ekipa/README.md`](apps-script/ekipa/README.md).
 

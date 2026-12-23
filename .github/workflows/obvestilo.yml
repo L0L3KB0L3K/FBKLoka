@@ -1,0 +1,42 @@
+# E-mail after every publication of fbkloka.si: updated, or an error (SPEC.md §20.2, scripts/notify-deploy.ts).
+# Starts on a push to main, is called by fetch-ff.yml after its own push, and by hand (Run workflow) as a test e-mail.
+# Secrets: MAIL_USER (Gmail address, sender and recipient) and MAIL_APP_PASSWORD (its app password), set up in README.md.
+name: obvestilo
+
+on:
+  push:
+    branches: [main]
+    # The same list as scripts/netlify-ignore.sh: these files alone do not start a Netlify build.
+    paths-ignore: ["docs/**", SPEC.md, CLAUDE.md, README.md, ".github/**", ".claude/**", "apps-script/**", scripts/netlify-ignore.sh]
+  workflow_call:
+    inputs:
+      sha: { type: string, required: false, default: "" }
+      data-run: { type: string, required: false, default: "" }
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# A newer publication replaces an older one on the site, so only the newest is waited for.
+concurrency:
+  group: obvestilo
+  cancel-in-progress: true
+
+jobs:
+  mail:
+    # A push without a Netlify build has nothing to report.
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip netlify]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/notify-deploy.ts
+        env:
+          EXPECT_SHA: ${{ github.event_name == 'push' && github.sha || inputs.sha }}
+          DATA_RUN: ${{ inputs.data-run }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_APP_PASSWORD: ${{ secrets.MAIL_APP_PASSWORD }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

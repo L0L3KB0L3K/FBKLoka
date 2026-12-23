@@ -49,6 +49,8 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      sha: ${{ steps.push.outputs.sha }} # the published commit; empty when nothing changed
     steps:
       - uses: actions/checkout@v7
         with:
@@ -98,6 +100,7 @@ jobs:
         if: steps.gate.outputs.run == 'true'
         run: npm run verify
       - name: Commit and push if changed
+        id: push
         if: steps.gate.outputs.run == 'true'
         run: |
           git config user.name "ff-bot"
@@ -105,7 +108,10 @@ jobs:
           git add src/data/ff src/content/novice
           git diff --cached --quiet || git commit -m "data: update FloorballFlash, Instagram news (and the weekly summary on Sunday)"
           # One push for the merged edits and the data: one deploy. Nothing new: no push, no deploy.
-          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then git push origin HEAD:main; fi
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            git push origin HEAD:main
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
       - name: Bring branch vsebina up to date
         if: steps.gate.outputs.run == 'true' && steps.gate.outputs.window != 'saturday'
         run: |
@@ -124,3 +130,14 @@ jobs:
         run: |
           echo "::error::Instagram posts were not (all) copied. See the step 'Instagram posts' and docs/07-instagram-api.md."
           exit 1
+
+  # One e-mail to the club: the new version is live, or what went wrong. Nothing published and no error: no e-mail.
+  # A push by this workflow does not start obvestilo.yml by itself (GitHub rule for its own token), so it is called here.
+  notify:
+    needs: fetch
+    if: ${{ !cancelled() && (needs.fetch.outputs.sha != '' || needs.fetch.result != 'success') }}
+    uses: ./.github/workflows/obvestilo.yml
+    with:
+      sha: ${{ needs.fetch.outputs.sha }}
+      data-run: ${{ needs.fetch.result }}
+    secrets: inherit
