@@ -453,15 +453,13 @@ query competitionsCurrentSeason($organizerId: Int) {
 ## 6. Instagram (faza 2)
 
 - Na naslovnici zadnjih 6 objav `fbk_loka`, vsaka vodi na objavo na Instagramu.
-- Izvoz podatkov kaže, da je račun profesionalen (ima statistiko) in da objave prihajajo tudi s Facebooka. Pogoj za API je verjetno izpolnjen. TODO: preveri povezavo s FB stranjo.
-- Pogoj: račun je Business ali Creator, povezan s FB stranjo, Meta aplikacija z dolgoživim žetonom.
-  TODO: preveri trenutni Meta postopek (Instagram API with Instagram Login ali prek Facebook Login).
+- Povezava deluje od 23. 12. 2026: sistemski uporabnik v Metinem portfelju, dovoljenje samo `instagram_basic`, žeton brez poteka
+  (`docs/07-instagram-api.md`). `scripts/fetch-ig.ts` objave za zdaj samo prebere in izpiše. TODO: odločitev, kam gredo (naslovnica ali novice).
 - `fetch-instagram.ts` v GitHub Actionu enkrat dnevno:
   1. prebere zadnjih 6 objav (id, caption, media_type, media_url ali thumbnail_url, permalink, timestamp),
   2. slike prenese v `public/ig/{id}.jpg` (povezave Meta CDN potečejo),
   3. zapiše `src/data/instagram.json`,
-  4. osveži žeton, preden poteče (velja 60 dni),
-  5. ob napaki pusti stare podatke in konča z izhodno kodo 1.
+  4. ob napaki pusti stare podatke in konča z izhodno kodo 1.
 - Skrivnosti: `IG_USER_ID`, `IG_ACCESS_TOKEN` kot GitHub Secrets. Nikoli v repo.
 - **Samodejnega uvoza objav z Instagrama v novice ne gradimo.** Novice piše urednik v Decap. Izjema je tedenski povzetek iz podatkov FloorballFlash (§20.5).
 
