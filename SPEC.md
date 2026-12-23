@@ -236,7 +236,7 @@ Besedilo novice.
 | Zbirka | Vsebina |
 |---|---|
 | `sponzorji` | ime, logo (SVG ali PNG), povezava, raven (glavni / zlati / podporni) |
-| `zgodovina` | leto, dogodek, neobvezna fotka, neobvezna `opomba`, `vrsta` (dogodek, ustanovitev, ime, naslovi), `klub` (ime po ustanovitvi ali preimenovanju), `sezona` (pri naslovih, npr. 2024/25). Vnos z opombo, ki vsebuje `TODO`, se ne prikaže. |
+| `zgodovina` | leto, dogodek, neobvezna fotka, neobvezna `opomba`, `vrsta` (dogodek, ustanovitev, ime, naslovi), `klub` (ime po ustanovitvi ali preimenovanju), `sezona` (pri naslovih, npr. 2024/25), `prvaki` (člani so to sezono državni prvaki). Vnos z opombo, ki vsebuje `TODO`, se ne prikaže. |
 | `dokumenti` | naslov, kategorija (pravila, obrazci, klubski), povezava ALI lokalna datoteka |
 | `strani` | Markdown za `/klub`, `/kodeks`, `/zasebnost`, `/podpri-nas` |
 | `nastavitve` | ena YAML datoteka: kontakt, e-mail, telefon, socialna omrežja, EOS povezave, povezava na plato/prevoz |
@@ -598,7 +598,8 @@ ime in zadnje štiri sezone z naslovi. Vsi naslovi so na `/zgodovina`. Naslovi n
 
 ### 7.7 `/kontakt`
 
-Splošni kontakt, odgovorne osebe po selekcijah, obrazec (ime, e-mail, zadeva, sporočilo), socialna omrežja.
+Smer "Dan tekme" (23. 12. 2026): na rumenem pasu e-mail, naslov, socialna omrežja in obrazec (ime, e-mail, zadeva, sporočilo), ob
+njem povezave na vpis, sponzorstvo in EOS. Pod pasom glavni trenerji po selekcijah. Davčna in matična številka sta v nogi.
 Kontakt je dosegljiv z enim klikom z vsake strani (noga).
 
 ### 7.8 Faza 2 in 3
@@ -619,7 +620,9 @@ Kontakt je dosegljiv z enim klikom z vsake strani (noga).
   Sponzorji so samo v pasu na dnu vsake strani. Povezava v nogi in "Postanite sponzor" ob pasu, ne v glavnem meniju.
   Odprto: sponzorski paketi in cene.
 - `/kodeks`: kdo vodi katero ekipo, pravila ravnanja do otrok, kontakt za prijavo težav.
-- `/zgodovina`: navpična časovnica z vsemi vnosi zbirke `zgodovina`, tudi z vrsto `dogodek`.
+- `/zgodovina` (smer "Dan tekme", 23. 12. 2026): vsi vnosi zbirke `zgodovina`, tudi z vrsto `dogodek`, razdeljeni na obdobja po
+  imenu kluba (`eras`). Na rumenem pasu število članskih naslovov državnih prvakov, sešteto iz `prvaki: true`. Te sezone so
+  rumene. Fotografije niso obrezane.
 - `/igralci/[slug]`: fotka, ime, številka, pozicija, statistika po tekmovanjih.
 
 ---

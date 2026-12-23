@@ -118,6 +118,25 @@ test("history timeline: plain events too, unconfirmed hidden, titles first in th
   );
 });
 
+test("history periods: one per club name, each lasts until the next, events before the first club stand alone", async () => {
+  const { eras } = await import("../src/lib/timeline.ts");
+  const input: TimelineEntry[] = [
+    { leto: 1991, vrsta: "dogodek", dogodek: "Prvič." },
+    { leto: 2000, vrsta: "ustanovitev", klub: "Spiders", dogodek: "Ustanovitev." },
+    { leto: 2001, vrsta: "naslovi", sezona: "2000/01", dogodek: "DP." },
+    { leto: 2024, vrsta: "ime", klub: "FBK Loka", dogodek: "Novo ime." },
+  ];
+  assert.deepEqual(
+    eras(input).map((era) => [era.club?.klub ?? null, era.until, era.entries.length]),
+    [
+      [null, 2000, 1],
+      ["Spiders", 2024, 1],
+      ["FBK Loka", null, 0],
+    ],
+  );
+  assert.deepEqual(eras([]), []);
+});
+
 test("clean page paths for canonical URLs and the menu", async () => {
   const { cleanPath } = await import("../src/lib/paths.ts");
   assert.equal(cleanPath("/index.html"), "/");

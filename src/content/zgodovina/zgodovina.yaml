@@ -11,6 +11,7 @@
 # - ustanovitev, ime: "klub" je ime kluba od takrat naprej.
 # - naslovi: "sezona" je npr. "2024/25", "leto" pa njeno drugo leto (2025). Mladinska 1. mesta pred 2018/19 so samo
 #   iz članka o klubu na Wikipediji, ki ne loči državnega prvenstva od turnirja, zato piše "1. mesto" in ne "državni prvak".
+# - prvaki: true = člani so to sezono državni prvaki. Stran /zgodovina jih sešteje (velika številka) in sezono označi rumeno.
 
 dogodki:
   - leto: 1991
@@ -25,6 +26,7 @@ dogodki:
   - leto: 2001
     vrsta: naslovi
     sezona: "2000/01"
+    prvaki: true
     dogodek: "Člani so prvi državni prvaki v zgodovini slovenskega floorballa (mali floorball)."
     # Wikipedija, tabela državnih prvakov; Slovenske novice ("prvi državni prvak pa je bila 2001. ekipa Loka Spiders").
     # Mednarodna liga in pokal sta bila le v članku o klubu, brez vira: odstranjena (odločitev kluba 29. 9. 2026).
@@ -32,30 +34,35 @@ dogodki:
   - leto: 2002
     vrsta: naslovi
     sezona: "2001/02"
+    prvaki: true
     dogodek: "Člani so državni prvaki (mali floorball)."
     # Wikipedija, tabela državnih prvakov.
 
   - leto: 2003
     vrsta: naslovi
     sezona: "2002/03"
+    prvaki: true
     dogodek: "Člani so državni prvaki."
     # Wikipedija, tabela državnih prvakov (prvenstvo v malem in velikem floorballu).
 
   - leto: 2005
     vrsta: naslovi
     sezona: "2004/05"
+    prvaki: true
     dogodek: "Člani so državni prvaki."
     # Wikipedija, tabela državnih prvakov: finale proti FBK Jesenice, 3:0 v zmagah.
 
   - leto: 2006
     vrsta: naslovi
     sezona: "2005/06"
+    prvaki: true
     dogodek: "Člani so državni prvaki."
     # IFF arhiv, "FBC Loka Spiders Dewalt is Slovenian Champion", 2. 5. 2006 (finale proti Thunder Jesenice 2:1 v zmagah).
 
   - leto: 2007
     vrsta: naslovi
     sezona: "2006/07"
+    prvaki: true
     dogodek: "Člani so državni prvaki."
     # Foto: Gorazdov arhiv, datum v fotoaparatu 21. 4. 2007; da je to naslov 2006/07, klub še ni potrdil.
     foto:
@@ -71,12 +78,14 @@ dogodki:
   - leto: 2008
     vrsta: naslovi
     sezona: "2007/08"
+    prvaki: true
     dogodek: "Člani in članice so državni prvaki. Članice osvojijo še mednarodno ligo."
     # Člani: Wikipedija, tabela (finale proti Borovnici 2:0). Članice: samo članek o klubu na Wikipediji.
 
   - leto: 2009
     vrsta: naslovi
     sezona: "2008/09"
+    prvaki: true
     dogodek: "Člani so državni prvaki. U15: 1. mesto."
     # Člani: Wikipedija, tabela (finale proti Zelencem 2:0); IFF arhiv, 8. 4. 2009, naslov članka
     # "Insport Škofja Loka and FBC Borovnica are Slovenian champions" (besedilo ni več dostopno). U15: članek o klubu.
@@ -84,6 +93,7 @@ dogodki:
   - leto: 2011
     vrsta: naslovi
     sezona: "2010/11"
+    prvaki: true
     dogodek: "Člani so državni prvaki. U19, U13 in U11: 1. mesto."
     # Foto: Gorazdov arhiv (prvaki2.jpg), datum v fotoaparatu 16. 4. 2011.
     foto:
@@ -94,6 +104,7 @@ dogodki:
   - leto: 2012
     vrsta: naslovi
     sezona: "2011/12"
+    prvaki: true
     dogodek: "Člani so državni prvaki. U19, U13 in U11: 1. mesto."
     # Foto: Gorazdov arhiv, datum v fotoaparatu 12. 5. 2012; da je to naslov 2011/12, klub še ni potrdil.
     foto:
@@ -110,6 +121,7 @@ dogodki:
   - leto: 2014
     vrsta: naslovi
     sezona: "2013/14"
+    prvaki: true
     dogodek: "Člani so državni prvaki, druga ekipa osvoji 1. SFL, takrat drugo ligo. U15, U13, U11 in U9: 1. mesto."
     # Člani: Wikipedija, tabela (finale proti Borovnici 5:3). Druga ekipa in mladi: članek o klubu.
 
@@ -131,11 +143,10 @@ dogodki:
   - leto: 2017
     vrsta: naslovi
     sezona: "2016/17"
+    prvaki: true
     dogodek: "Člani so državni prvaki. U19 in U16: 1. mesto."
-    # Foto: Gorazdov arhiv, datum v fotoaparatu 22. 4. 2017; da je to naslov 2016/17, klub še ni potrdil.
-    foto:
-      src: ../../assets/foto/zgodovina/2017-naslov.jpg
-      alt: "Člani FBK Insport z medaljami na igrišču, za njimi gledalci na tribuni."
+    # Brez fotografije (23. 12. 2026): na 2017-naslov.jpg (Gorazdov arhiv, 22. 4. 2017) so medalje srebrne in ekipa zelo mlada,
+    # zato to verjetno ni naslov članov. Slika ostane v mapi, dokler klub ne pove, kaj je na njej (docs/04-odprto-pri-klubu.md).
     # Člani: Wikipedija, tabela (finale proti Polanski bandi 2:1 v zmagah). Mladi: članek o klubu.
 
   - leto: 2018
@@ -144,6 +155,7 @@ dogodki:
   - leto: 2019
     vrsta: naslovi
     sezona: "2018/19"
+    prvaki: true
     dogodek: "Člani osvojijo IFL in so državni prvaki. Finale državnega prvenstva je bilo na Podnu."
     # IFF arhiv, "Polanska Banda and Insport champions in Slovenia", 24. 4. 2019 (finale 13. 4. 2019 na Podnu, 3:0,
     # oba naslova). FloorballFlash: finale IFL 6460.
@@ -154,6 +166,7 @@ dogodki:
   - leto: 2020
     vrsta: naslovi
     sezona: "2019/20"
+    prvaki: true
     dogodek: "Člani ubranijo naslov državnih prvakov in naslov v IFL, kjer je zaradi epidemije štel redni del. Ekipa Outsport osvoji 2. SFL. U19 in U16 sta državna prvaka."
     # IFF arhiv, "Insport Škofja Loka defends title in Slovenia", 6. 10. 2020 (tudi IFL: redni del šteje kot končni vrstni red).
     # FloorballFlash: DP 7401, 7402; 2. SFL 8024, 8027; U16 8036, 8039; U19 1. v rednem delu (tekmovanje 394).
@@ -164,12 +177,14 @@ dogodki:
   - leto: 2022
     vrsta: naslovi
     sezona: "2021/22"
+    prvaki: true
     dogodek: "Člani osvojijo IFL in so državni prvaki, druga ekipa je tretja. U19 je državni prvak."
     # FloorballFlash: IFL 9449; DP 9531, 9532 (druga ekipa 9530, 9533); U19 1. od 2 (tekmovanje 479).
 
   - leto: 2023
     vrsta: naslovi
     sezona: "2022/23"
+    prvaki: true
     dogodek: "Člani osvojijo IFL in so državni prvaki. V finalu na Podnu prva ekipa premaga drugo z 10:3. Švigalice osvojijo 2. SFL. U19 je državni prvak."
     # Foto: Gorazdov arhiv, datum v fotoaparatu 25. 3. 2023 (finale na Podnu).
     foto:
@@ -180,6 +195,7 @@ dogodki:
   - leto: 2024
     vrsta: naslovi
     sezona: "2023/24"
+    prvaki: true
     dogodek: "Člani osvojijo IFL in so državni prvaki. Švigalice osvojijo 2. SFL."
     # Foto: Gorazdov arhiv, datum v fotoaparatu 10. 3. 2024; da je to IFL 2023/24, klub še ni potrdil.
     foto:
@@ -202,6 +218,7 @@ dogodki:
   - leto: 2025
     vrsta: naslovi
     sezona: "2024/25"
+    prvaki: true
     dogodek: "Člani šestič zapored osvojijo IFL in šestič zapored postanejo državni prvaki. Švigalice osvojijo 2. SFL. U15 je državni prvak."
     # FloorballFlash: IFL 14288; DP 14251; 2. SFL 14247; U15 14268. Facebook Floorball Insport, 23. 3. 2025. Potrdil klub.
 
@@ -216,6 +233,9 @@ dogodki:
 
   - leto: 2026
     dogodek: "Člani so drugi v državnem prvenstvu po finalu proti Borovnici in peti v IFL. U15 osvoji srebro."
+    foto:
+      src: ../../assets/foto/clani-finale-2026-postava.jpg
+      alt: "Člani FBK Loka v vrsti pred finalom državnega prvenstva 2026."
 
   - leto: 2026
     dogodek: "Sedem igralcev kluba igra za reprezentanco U19."

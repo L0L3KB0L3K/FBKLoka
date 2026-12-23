@@ -37,6 +37,8 @@ Stanje: 30. 10. 2026. Kar je odkljukano, je vneseno na stran.
 - [x] Leto preimenovanja v FBK Loka: 2024 (FloorballFlash: sezona 2023/24 še Insport, 2024/25 že Loka).
 - [ ] TRR s stare strani (SI56 0430 2000 1376 802, OTP banka): ali ga objavimo na strani Podpri nas? Ali je klub upravičenec do donacije dela dohodnine?
 - [ ] Zgodovina: ali se je prvi klub imenoval FBK ali FBC Loka Spiders? Viri niso enotni.
+- [ ] Zgodovina: ali je 18 naslovov državnih prvakov za člane (2001–2025) prava številka? Velika številka na vrhu strani, sešteta iz časovnice. IFF je aprila 2019 pisal o 14. naslovu kluba, po časovnici jih je do takrat 13. Razlika je morda naslov članic 2007/08.
+- [ ] Zgodovina: kaj je na fotografiji `2017-naslov.jpg` (22. 4. 2017)? Medalje so srebrne, ekipa mlada. Zdaj ni na strani.
 
 ## Že vneseno
 

@@ -1,35 +1,175 @@
 ---
-// /zgodovina (SPEC.md §7.8, phase 3): every confirmed entry of the zgodovina collection on one vertical timeline,
-// oldest first, also the plain events that /klub leaves out, with a photo where an entry has one. No JS.
-// Linked from the timeline on /klub. The next step for a visitor: send an old photo or a correction (/kontakt).
-import ClubTimeline from "../components/ClubTimeline.astro";
+// /zgodovina (SPEC.md §7.8), direction "Dan tekme" (23. 12. 2026): the yellow band with the number of national titles and the
+// three club names as links, then one section per name (src/lib/timeline.ts eras): photos and all confirmed entries, oldest
+// first. A yellow season = the senior team won the national title; the text says it too. No JS.
+// The next step for a visitor: send an old photo or a correction (/kontakt).
+import { Picture } from "astro:assets";
+import Button from "../components/ui/Button.astro";
 import Base from "../layouts/Base.astro";
 import { loadCollection } from "../lib/content.ts";
+import { plural } from "../lib/format.ts";
 import { shareImage } from "../lib/share.ts";
-import { historyTimeline } from "../lib/timeline.ts";
+import { eras, historyTimeline } from "../lib/timeline.ts";
 
 const entries = historyTimeline((await loadCollection("zgodovina")).map((entry) => entry.data));
-// Shared links show the newest photo of the timeline.
-const photo = [...entries].reverse().find((entry) => entry.foto)?.foto;
-const ogImage = photo ? await shareImage(photo.src, photo.alt, Astro.site as URL) : undefined;
+const champions = entries.filter((entry) => entry.prvaki);
+// The number itself is drawn large, so only the word is taken from plural().
+const titleWord = plural(champions.length, ["naslov", "naslova", "naslovi", "naslovov"]).split(" ")[1];
+
+// The photo in the band is not repeated in its section. 2010/11: the cup in front, every face visible.
+const cover = entries.find((entry) => entry.sezona === "2010/11")?.foto;
+const ogImage = cover ? await shareImage(cover.src, cover.alt, Astro.site as URL) : undefined;
+
+const sections = eras(entries).map((era, i) => ({
+  ...era,
+  id: `obdobje-${i}`,
+  years: era.club && (era.until ? `${era.club.leto}–${era.until}` : `od ${era.club.leto}`),
+  photos: era.entries.flatMap(({ foto, sezona, leto }) => (foto && foto !== cover ? [{ ...foto, when: sezona ?? String(leto) }] : [])),
+}));
+const clubs = sections.filter((era) => era.club);
+
+// Two photos in a row have the same height and are not cropped: each takes the width its shape needs. Written out, because
+// Tailwind finds only whole class names.
+const shape = ({ width, height }: { width: number; height: number }) => {
+  const ratio = width / height;
+  if (ratio > 1.8) return { box: "sm:flex-[20]", image: "aspect-20/9" };
+  return ratio < 1.42 ? { box: "sm:flex-[12]", image: "aspect-4/3" } : { box: "sm:flex-[13.5]", image: "aspect-3/2" };
+};
+// Rows of two; with an odd number the widest photo comes first and takes a whole row.
+const rows = <T extends { src: { width: number; height: number } }>(photos: T[]) => {
+  const ratio = (photo: T) => photo.src.width / photo.src.height;
+  const wide = photos.length % 2 ? photos.reduce((a, b) => (ratio(b) > ratio(a) ? b : a)) : null;
+  const rest = photos.filter((photo) => photo !== wide);
+  return [...(wide ? [[wide]] : []), ...rest.flatMap((_, i) => (i % 2 ? [] : [rest.slice(i, i + 2)]))];
+};
 ---
 
 <Base
   title="Zgodovina floorballa v Škofji Loki"
   description="Zgodovina floorballa v Škofji Loki od leta 1991: FBK Loka Spiders, FBK Insport in FBK Loka, ustanovitve, imena in naslovi po sezonah."
   ogImage={ogImage}
+  courtLines={false}
 >
-  <div class="page-wrap py-12">
-    <h1>Zgodovina</h1>
-    <p class="mt-6 max-w-text">
-      Floorball se v Škofji Loki igra od leta 1991. Klub je bil ustanovljen leta 2000 kot FBK Loka Spiders, leta 2007
-      so igralci ustanovili FBK Insport Škofja Loka, od sezone 2024/25 klub nastopa kot FBK Loka.
-    </p>
+  <div class="bg-ball text-ink">
+    <div class="page-wrap grid items-center gap-x-10 gap-y-8 pt-8 pb-10 lg:grid-cols-[1fr_1.3fr] lg:py-14">
+      <div>
+        <h1>Zgodovina</h1>
+        <p class="mt-3 max-w-text text-lead">Floorball se v Škofji Loki igra od leta 1991, od leta 2000 pod tremi imeni.</p>
+        {
+          champions.length > 0 && (
+            <p class="mt-6 flex items-end gap-4">
+              <span class="display text-date">{champions.length}</span>
+              <span class="max-w-[14em] text-lead font-bold">
+                {titleWord} državnih prvakov za člane iz Škofje Loke, od {champions[0]?.leto} do {champions.at(-1)?.leto}
+              </span>
+            </p>
+          )
+        }
+        <ul class="mt-6 border-t-3 border-ink">
+          {
+            clubs.map((era) => (
+              <li class="border-b border-ink">
+                <a href={`#${era.id}`} class="flex min-h-12 items-center gap-4 font-bold no-underline hover:underline">
+                  <span class="w-26 shrink-0 tabular-nums">{era.years}</span>{" "}
+                  {era.club?.klub}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      {
+        cover && (
+          <Picture
+            src={cover.src}
+            alt={cover.alt}
+            formats={["avif", "webp"]}
+            widths={[480, 640, 960, 1280, 1600]}
+            sizes="(min-width: 75rem) 40rem, (min-width: 64rem) 55vw, 100vw"
+            quality="high"
+            priority
+            class="block h-auto w-full"
+          />
+        )
+      }
+    </div>
+  </div>
 
-    <ClubTimeline entries={entries} photos class="mt-12 max-w-2xl" />
+  <div class="page-wrap pb-16 lg:pb-22">
+    {
+      sections.map((era) => {
+        // One photo stands beside the list, more of them are above it in rows of two.
+        const beside = era.photos.length === 1;
+        return (
+          <section id={era.id} aria-labelledby={era.club ? `${era.id}-ime` : undefined} aria-label={era.club ? undefined : "Pred prvim klubom"} class={era.club ? "pt-14 lg:pt-20" : "pt-10"}>
+            {era.club && (
+              <>
+                <p class="display text-teams">
+                  <span class="bg-ball px-2">{era.years}</span>
+                </p>
+                <h2 id={`${era.id}-ime`} class="mt-3 text-h1">
+                  {era.club.klub}
+                </h2>
+                <p class="mt-3 max-w-text text-lead">{era.club.dogodek}</p>
+              </>
+            )}
+            {!beside &&
+              rows(era.photos).map((row) => (
+                <div class="mt-6 flex flex-col gap-6 sm:flex-row">
+                  {row.map((photo) => (
+                    <figure class={shape(photo.src).box}>
+                      <Picture
+                        src={photo.src}
+                        alt={photo.alt}
+                        formats={["avif", "webp"]}
+                        widths={[480, 640, 960, 1280, 1600]}
+                        sizes={row.length === 1 ? "(min-width: 75rem) 71rem, 100vw" : "(min-width: 75rem) 42rem, (min-width: 40rem) 60vw, 100vw"}
+                        class:list={["block w-full object-cover", shape(photo.src).image]}
+                      />
+                      <figcaption class="mt-2 text-small text-muted">{photo.when}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              ))}
+            <div class:list={["mt-6", beside && "grid gap-x-10 gap-y-6 lg:grid-cols-2"]}>
+              <ol class:list={["border-t-3 border-ink", !beside && era.entries.length > 1 && "gap-x-10 lg:columns-2"]}>
+                {era.entries.map((entry) => (
+                  <li class="grid break-inside-avoid grid-cols-[5rem_1fr] items-baseline gap-x-4 sm:grid-cols-[6.5rem_1fr] border-b border-line py-3">
+                    <p class="display text-h3">
+                      <span class:list={[entry.prvaki && "bg-ball px-1.5"]}>{entry.sezona ?? entry.leto}</span>
+                    </p>
+                    <p>{entry.dogodek}</p>
+                  </li>
+                ))}
+              </ol>
+              {beside && (
+                <figure class="max-lg:order-first">
+                  <Picture
+                    src={era.photos[0]!.src}
+                    alt={era.photos[0]!.alt}
+                    formats={["avif", "webp"]}
+                    widths={[480, 640, 960, 1280]}
+                    sizes="(min-width: 75rem) 35rem, (min-width: 64rem) 50vw, 100vw"
+                    class="block h-auto w-full"
+                  />
+                  <figcaption class="mt-2 text-small text-muted">{era.photos[0]!.when}</figcaption>
+                </figure>
+              )}
+            </div>
+            {!era.club && (
+              <p class="mt-3 text-small">
+                <span class="bg-ball px-1.5 font-semibold">Rumena sezona</span> pomeni, da so bili člani državni prvaki.
+              </p>
+            )}
+          </section>
+        );
+      })
+    }
 
-    <p class="mt-14 max-w-xl">
-      Imate staro fotografijo ali popravek? Pišite nam na strani <a href="/kontakt/">Kontakt</a>.
-    </p>
+    <section aria-labelledby="stara-fotografija" class="mt-16 border-t-3 border-ink pt-6 lg:mt-22">
+      <h2 id="stara-fotografija">Imate staro fotografijo?</h2>
+      <p class="mt-3 max-w-text text-lead">Pošljite nam jo ali nas opozorite na napako.</p>
+      <Button href="/kontakt/" variant="on-paper" arrow class="mt-5">Pišite nam</Button>
+    </section>
   </div>
 </Base>

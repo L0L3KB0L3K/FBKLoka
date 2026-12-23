@@ -1,14 +1,18 @@
 ---
-// /kontakt (SPEC.md §7.7): club contact, the person responsible for each team, a form and social links.
+// /kontakt (SPEC.md §7.7), direction "Dan tekme" (23. 12. 2026): the e-mail address and the form are on the yellow band at the top,
+// on a phone too, with the pages people often look for here. Then the head coach of each team. Tax and registration number are
+// in the footer of every page.
 // Contact is one click away from every page (footer). Values that are still "TODO" are not shown.
 import Field from "../components/forms/Field.astro";
 import NetlifyForm from "../components/forms/NetlifyForm.astro";
+import ArrowLink from "../components/ArrowLink.astro";
+import NewTabIcon from "../components/NewTabIcon.astro";
 import Base from "../layouts/Base.astro";
 import { loadCollection } from "../lib/content.ts";
 import { joinSl } from "../lib/schedule.ts";
 import { getSettings, isSet, socialLinks } from "../lib/site.ts";
 
-const { naslov, email, telefon, davcna, maticna, socialna } = await getSettings();
+const { naslov, email, telefon, socialna, eos } = await getSettings();
 const teams = (await loadCollection("selekcije")).sort((a, b) => a.data.vrstniRed - b.data.vrstniRed);
 
 // Head coaches with the teams they lead, in team order (SPEC.md §7.7 "odgovorne osebe po selekcijah").
@@ -23,108 +27,64 @@ const heads = (await loadCollection("trenerji"))
   .sort((a, b) => a.order - b.order);
 
 const social = socialLinks(socialna);
+// The seat of the club is in a hall, so its map link shows the way to both.
+const seat = (await loadCollection("dvorane")).find((hall) => hall.data.naslov === naslov)?.data;
 ---
 
-<Base title="Kontakt" description="Kontakt floorball kluba FBK Loka iz Škofje Loke: trenerji po selekcijah in obrazec za sporočilo.">
-  <div class="page-wrap py-12">
-    <h1>Kontakt</h1>
-
-    <div class="mt-10 grid gap-12 lg:grid-cols-2">
-      <div class="space-y-12">
-        <section aria-labelledby="klub">
-          <h2 id="klub">FBK Loka</h2>
-          <dl class="mt-6 space-y-4">
-            {
-              isSet(naslov) && (
-                <div>
-                  <dt class="text-small text-muted">Naslov</dt>
-                  <dd>{naslov}</dd>
-                </div>
-              )
-            }
-            {
-              isSet(email) && (
-                <div>
-                  <dt class="text-small text-muted">E-mail</dt>
-                  <dd>
-                    <a href={`mailto:${email}`} class="inline-flex min-h-11 items-center">
-                      {email}
-                    </a>
-                  </dd>
-                </div>
-              )
-            }
-            {
-              isSet(telefon) && (
-                <div>
-                  <dt class="text-small text-muted">Telefon</dt>
-                  <dd>
-                    <a href={`tel:${telefon.replace(/\s/g, "")}`} class="inline-flex min-h-11 items-center">
-                      {telefon}
-                    </a>
-                  </dd>
-                </div>
-              )
-            }
-            {
-              isSet(davcna) && (
-                <div>
-                  <dt class="text-small text-muted">Davčna številka</dt>
-                  <dd>{davcna}</dd>
-                </div>
-              )
-            }
-            {
-              isSet(maticna) && (
-                <div>
-                  <dt class="text-small text-muted">Matična številka</dt>
-                  <dd>{maticna}</dd>
-                </div>
-              )
-            }
-          </dl>
-          {
-            social.length > 0 && (
-              <ul class="mt-6 flex flex-wrap gap-2">
-                {social.map(({ href, label }) => (
-                  <li>
-                    <a href={href} class="inline-flex min-h-11 items-center rounded-button border border-input-border px-5 font-semibold no-underline hover:border-ink hover:bg-court">
-                      {label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )
-          }
-        </section>
-
+<Base
+  title="Kontakt"
+  description="Kontakt floorball kluba FBK Loka iz Škofje Loke: trenerji po selekcijah in obrazec za sporočilo."
+  courtLines={false}
+>
+  <div class="bg-ball text-ink">
+    <div class="page-wrap grid gap-x-10 gap-y-8 pt-8 pb-10 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:py-14">
+      <div>
+        <h1>Kontakt</h1>
         {
-          heads.length > 0 && (
-            <section aria-labelledby="trenerji">
-              <h2 id="trenerji">
-                Trenerji po selekcijah
-              </h2>
-              <ul class="mt-6 border-t border-line">
-                {heads.map((coach) => (
-                  <li class="border-b border-line py-4">
-                    <p class="font-semibold">{coach.ime}</p>
-                    <p class="text-small text-muted">{joinSl(coach.teams)}</p>
-                    {isSet(coach.email) && (
-                      <a href={`mailto:${coach.email}`} class="inline-flex min-h-11 items-center">
-                        {coach.email}
-                      </a>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </section>
+          isSet(email) && (
+            <p class="mt-4">
+              <a href={`mailto:${email}`} class="display inline-flex min-h-11 items-center text-h2">
+                {email}
+              </a>
+            </p>
+          )
+        }
+        {
+          isSet(telefon) && (
+            <p>
+              <a href={`tel:${telefon.replace(/\s/g, "")}`} class="display inline-flex min-h-11 items-center text-h2">
+                {telefon}
+              </a>
+            </p>
+          )
+        }
+        {
+          isSet(naslov) && (
+            <p class="mt-3 text-lead">
+              FBK Loka
+              <br />
+              {seat ? <a href={seat.zemljevid} class="inline-flex min-h-11 items-center">{`${seat.ime}, ${naslov}`}</a> : naslov}
+            </p>
+          )
+        }
+        {
+          social.length > 0 && (
+            <ul class="mt-6 flex flex-wrap gap-2">
+              {social.map(({ href, label }) => (
+                <li>
+                  <a href={href} class="inline-flex min-h-11 items-center rounded-button border border-ink px-5 font-semibold no-underline hover:bg-ink hover:text-paper">
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           )
         }
       </div>
 
-      <section aria-labelledby="pisite-nam" class="max-w-xl rounded-card bg-court p-6 md:p-8">
+      <section aria-labelledby="pisite-nam" class="self-start bg-paper p-5 sm:p-6 md:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <h2 id="pisite-nam">Pišite nam</h2>
-        <p class="mt-4 text-muted">Odgovorimo po e-pošti.</p>
+        <p class="mt-3">Odgovorimo po e-pošti.</p>
         <div class="mt-6">
           <NetlifyForm name="kontakt" submitLabel="Pošljite sporočilo">
             <Field id="kontakt-ime" name="ime" label="Ime in priimek" autocomplete="name" required error="Vpišite svoje ime." />
@@ -151,6 +111,54 @@ const social = socialLinks(socialna);
           </NetlifyForm>
         </div>
       </section>
+
+      <section aria-labelledby="hitre-poti" class="lg:self-end">
+        <h2 id="hitre-poti" class="text-h3">Morda iščete</h2>
+        <ul class="mt-3 border-t-3 border-ink">
+          <li class="border-b border-ink py-2">
+            <ArrowLink href="/vpis/">Vpis otroka in prvi trening</ArrowLink>
+          </li>
+          <li class="border-b border-ink py-2">
+            <ArrowLink href="/podpri-nas/">Sponzorstvo</ArrowLink>
+          </li>
+          {
+            isSet(eos.portal) && (
+              <li class="border-b border-ink py-2">
+                <a href={eos.portal} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 font-bold no-underline hover:underline">
+                  Aplikacija EOS za starše in člane
+                  <NewTabIcon />
+                </a>
+              </li>
+            )
+          }
+        </ul>
+      </section>
     </div>
+  </div>
+
+  <div class="page-wrap pb-16 lg:pb-22">
+    {
+      heads.length > 0 && (
+        <section aria-labelledby="trenerji" class="mt-14 lg:mt-20">
+          <h2 id="trenerji" class="text-h1">
+            Trenerji po ekipah
+          </h2>
+          <p class="mt-3 max-w-text">Pišete trenerju? Uporabite e-mail ali obrazec zgoraj in napišite, za katero ekipo gre.</p>
+          <ul class="mt-6 grid gap-x-10 border-t-3 border-ink sm:grid-cols-2 lg:grid-cols-3">
+            {heads.map((coach) => (
+              <li class="border-b border-line py-5">
+                <h3>{joinSl(coach.teams)}</h3>
+                <p class="mt-1">{coach.ime}</p>
+                {isSet(coach.email) && (
+                  <a href={`mailto:${coach.email}`} class="inline-flex min-h-11 items-center">
+                    {coach.email}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
   </div>
 </Base>

@@ -22,6 +22,23 @@ export function historyTimeline<T extends TimelineEntry>(entries: T[]): T[] {
     .sort((a, b) => a.leto - b.leto || titlesFirst(a) - titlesFirst(b));
 }
 
+/** One period of the history under one club name. The first one has no club when there are events from before the first club. */
+export type Era<T> = { club: T | null; until: number | null; entries: T[] };
+
+/** Splits the sorted timeline into periods: each founding or new name starts one, which lasts until the next. */
+export function eras<T extends TimelineEntry>(entries: T[]): Era<T>[] {
+  const list: Era<T>[] = [];
+  for (const entry of entries) {
+    const last = list.at(-1);
+    if (entry.vrsta === "ustanovitev" || entry.vrsta === "ime") {
+      if (last) last.until = entry.leto;
+      list.push({ club: entry, until: null, entries: [] });
+    } else if (last) last.entries.push(entry);
+    else list.push({ club: null, until: null, entries: [entry] });
+  }
+  return list;
+}
+
 /** Seasons with titles in the short timeline on /klub. */
 const LAST_SEASONS = 4;
 

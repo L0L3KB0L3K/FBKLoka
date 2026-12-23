@@ -196,6 +196,7 @@ const zgodovina = defineCollection({
         vrsta: z.enum(["dogodek", "ustanovitev", "ime", "naslovi"]).default("dogodek"),
         klub: z.string().min(1).optional(), // club name from a founding or a name change on, e.g. "FBK Loka"
         sezona: z.string().regex(/^\d{4}\/\d{2}$/).optional(), // titles: "2024/25", leto is its second year
+        prvaki: z.boolean().default(false), // the senior team won the national title that season; counted on /zgodovina
       })
       .refine((entry) => (entry.vrsta !== "ustanovitev" && entry.vrsta !== "ime") || entry.klub, {
         message: "ustanovitev and ime need klub (the club name)",
