@@ -1,7 +1,7 @@
 ---
-// /kontakt (SPEC.md §7.7), direction "Dan tekme" (23. 12. 2026): the e-mail address and the form are on the yellow band at the top,
-// on a phone too, with the pages people often look for here. Then the head coach of each team. Tax and registration number are
-// in the footer of every page.
+// /kontakt (SPEC.md §7.7), direction "Dan tekme" (23. 12. 2026): the e-mail address and the form are at the top, on a phone too,
+// with the pages people often look for here. Only the form is yellow (Maj, 23. 12. 2026: a whole yellow band was too much).
+// Then the head coach of each team. Tax and registration number are in the footer of every page.
 // Contact is one click away from every page (footer). Values that are still "TODO" are not shown.
 import Field from "../components/forms/Field.astro";
 import NetlifyForm from "../components/forms/NetlifyForm.astro";
@@ -36,8 +36,8 @@ const seat = (await loadCollection("dvorane")).find((hall) => hall.data.naslov =
   description="Kontakt floorball kluba FBK Loka iz Škofje Loke: trenerji po selekcijah in obrazec za sporočilo."
   courtLines={false}
 >
-  <div class="bg-ball text-ink">
-    <div class="page-wrap grid gap-x-10 gap-y-8 pt-8 pb-10 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:py-14">
+  <div class="page-wrap pt-12 pb-16 lg:pb-22">
+    <div class="grid gap-x-10 gap-y-10 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
       <div>
         <h1>Kontakt</h1>
         {
@@ -72,7 +72,7 @@ const seat = (await loadCollection("dvorane")).find((hall) => hall.data.naslov =
             <ul class="mt-6 flex flex-wrap gap-2">
               {social.map(({ href, label }) => (
                 <li>
-                  <a href={href} class="inline-flex min-h-11 items-center rounded-button border border-ink px-5 font-semibold no-underline hover:bg-ink hover:text-paper">
+                  <a href={href} class="inline-flex min-h-11 items-center rounded-button border border-input-border px-5 font-semibold no-underline hover:bg-ink hover:text-paper">
                     {label}
                   </a>
                 </li>
@@ -82,7 +82,7 @@ const seat = (await loadCollection("dvorane")).find((hall) => hall.data.naslov =
         }
       </div>
 
-      <section aria-labelledby="pisite-nam" class="self-start bg-paper p-5 sm:p-6 md:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      <section aria-labelledby="pisite-nam" class="self-start bg-ball p-5 text-ink sm:p-6 md:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <h2 id="pisite-nam">Pišite nam</h2>
         <p class="mt-3">Odgovorimo po e-pošti.</p>
         <div class="mt-6">
@@ -115,15 +115,15 @@ const seat = (await loadCollection("dvorane")).find((hall) => hall.data.naslov =
       <section aria-labelledby="hitre-poti" class="lg:self-end">
         <h2 id="hitre-poti" class="text-h3">Morda iščete</h2>
         <ul class="mt-3 border-t-3 border-ink">
-          <li class="border-b border-ink py-2">
+          <li class="border-b border-line py-2">
             <ArrowLink href="/vpis/">Vpis otroka in prvi trening</ArrowLink>
           </li>
-          <li class="border-b border-ink py-2">
+          <li class="border-b border-line py-2">
             <ArrowLink href="/podpri-nas/">Sponzorstvo</ArrowLink>
           </li>
           {
             isSet(eos.portal) && (
-              <li class="border-b border-ink py-2">
+              <li class="border-b border-line py-2">
                 <a href={eos.portal} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2 font-bold no-underline hover:underline">
                   Aplikacija EOS za starše in člane
                   <NewTabIcon />
@@ -134,16 +134,14 @@ const seat = (await loadCollection("dvorane")).find((hall) => hall.data.naslov =
         </ul>
       </section>
     </div>
-  </div>
 
-  <div class="page-wrap pb-16 lg:pb-22">
     {
       heads.length > 0 && (
-        <section aria-labelledby="trenerji" class="mt-14 lg:mt-20">
+        <section aria-labelledby="trenerji" class="mt-16 lg:mt-22">
           <h2 id="trenerji" class="text-h1">
-            Trenerji po ekipah
+            Trenerji po selekcijah
           </h2>
-          <p class="mt-3 max-w-text">Pišete trenerju? Uporabite e-mail ali obrazec zgoraj in napišite, za katero ekipo gre.</p>
+          <p class="mt-3 max-w-text">Pišete trenerju? Uporabite e-mail ali obrazec zgoraj in napišite, za katero selekcijo gre.</p>
           <ul class="mt-6 grid gap-x-10 border-t-3 border-ink sm:grid-cols-2 lg:grid-cols-3">
             {heads.map((coach) => (
               <li class="border-b border-line py-5">

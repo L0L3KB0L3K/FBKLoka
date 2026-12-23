@@ -598,8 +598,8 @@ ime in zadnje štiri sezone z naslovi. Vsi naslovi so na `/zgodovina`. Naslovi n
 
 ### 7.7 `/kontakt`
 
-Smer "Dan tekme" (23. 12. 2026): na rumenem pasu e-mail, naslov, socialna omrežja in obrazec (ime, e-mail, zadeva, sporočilo), ob
-njem povezave na vpis, sponzorstvo in EOS. Pod pasom glavni trenerji po selekcijah. Davčna in matična številka sta v nogi.
+Smer "Dan tekme" (23. 12. 2026): e-mail, naslov, socialna omrežja in obrazec (ime, e-mail, zadeva, sporočilo) so na vrhu, ob njih
+povezave na vpis, sponzorstvo in EOS. Rumen je samo obrazec (Maj: cel rumen pas je bil preveč). Pod njimi glavni trenerji po selekcijah. Davčna in matična številka sta v nogi.
 Kontakt je dosegljiv z enim klikom z vsake strani (noga).
 
 ### 7.8 Faza 2 in 3

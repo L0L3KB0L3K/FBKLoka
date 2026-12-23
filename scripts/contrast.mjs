@@ -21,6 +21,10 @@ const REQUIRED = [
   ["input-border", "court", 3],
   ["error", "paper", 4.5], // form error messages
   ["error", "court", 4.5],
+  // The yellow form on /kontakt: secondary text, field borders and errors.
+  ["muted", "ball", 4.5],
+  ["input-border", "ball", 3],
+  ["error", "ball", 4.5],
 ];
 
 // Listed for the record: yellow is never used as text on light backgrounds.
