@@ -1,7 +1,7 @@
 // Tests for news order and the home page rule (SPEC.md §7.1).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { homeNews, newestFirst, published } from "../src/lib/news.ts";
+import { homeNews, newestFirst, published, splitNews, summaryTeams } from "../src/lib/news.ts";
 
 const post = (id: string, day: string) => ({ id, data: { datum: new Date(`${day}T00:00:00Z`) } });
 
@@ -41,4 +41,26 @@ test("drafts: osnutek true is left out, false or missing is shown", () => {
     published(posts).map((p) => p.id),
     ["b", "c"],
   );
+});
+
+test("/novice: the newest written post is large, summaries have their own list", () => {
+  const summary = { ...post("s", "2026-12-13"), data: { datum: new Date("2026-12-13T00:00:00Z"), vir: "samodejno" } };
+  const { lead, written, summaries } = splitNews([post("a", "2026-01-01"), summary, post("b", "2026-02-01")]);
+  assert.equal(lead?.id, "b");
+  assert.deepEqual(written.map((p) => p.id), ["a"]);
+  assert.deepEqual(summaries.map((p) => p.id), ["s"]);
+  assert.equal(splitNews([summary]).lead, undefined);
+});
+
+test("teams of a weekly summary: only those that played, not the next week and not opponents", () => {
+  const teams = [
+    { id: "clani", ime: "Člani" },
+    { id: "u17", ime: "U17" },
+    { id: "u15", ime: "U15" },
+  ];
+  const body =
+    "Ekipa U17 je v soboto premagala ekipo FBC Borovnica U15 s 5:3.\n\nČlani so v nedeljo izgubili.\n\n" +
+    "Igralec tedna je Ime Priimek.\n\n## Naslednji teden\n\nEkipa U15 igra v soboto.";
+  assert.deepEqual(summaryTeams(body, teams), ["u17", "clani"]);
+  assert.deepEqual(summaryTeams("", teams), []);
 });

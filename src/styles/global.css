@@ -122,6 +122,29 @@
   word-spacing: 0.06em;
 }
 
+/* One link that covers its whole row or tile, so a click anywhere opens it and a screen reader hears it once. The parent needs
+   "group relative". The focus ring goes around the parent. */
+@utility cover-link {
+  text-decoration: none;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  &:focus-visible {
+    outline: none;
+  }
+  &:focus-visible::after {
+    outline: 2px solid var(--focus-ring, var(--color-ink));
+    outline-offset: 4px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .group:hover & {
+      text-decoration: underline;
+    }
+  }
+}
+
 /* A choice above a list (home page, /tekme, /novice, tabs on a team page): text with a yellow bar under the selected one, 44 px high.
    Yellow is a shape here, the text stays black. */
 @utility choice {

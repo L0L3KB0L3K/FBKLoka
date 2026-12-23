@@ -1,0 +1,38 @@
+---
+// A written post in the list on /novice (SPEC.md §7.8): photo, date, team, title. No box and no summary: the photo and the
+// title are enough to choose. Phone: a small photo on the left, so more posts fit on the screen.
+// One link, it covers the whole tile (cover-link in global.css). The photo is decorative here (alt=""), the post has its alt.
+import { Picture } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { formatDate } from "../lib/format.ts";
+
+interface Props {
+  post: CollectionEntry<"novice">;
+  teamName?: string;
+}
+
+const { post, teamName } = Astro.props;
+const { naslov, datum, naslovnaSlika, selekcija } = post.data;
+const iso = datum.toISOString();
+---
+
+<li class="group relative grid grid-cols-[8.5rem_1fr] items-start gap-4 sm:block" data-ekipe={selekcija ?? ""}>
+  <Picture
+    formats={["avif", "webp"]}
+    src={naslovnaSlika}
+    alt=""
+    width={720}
+    height={480}
+    widths={[272, 408, 720]}
+    sizes="(min-width: 75rem) 22rem, (min-width: 64rem) 30vw, (min-width: 40rem) 46vw, 136px"
+    class="block aspect-3/2 w-full object-cover object-[50%_40%]"
+  />
+  <div class="sm:mt-3">
+    <p class="text-small text-muted">
+      <time datetime={iso.slice(0, 10)}>{formatDate(iso)}</time>{teamName && `, ${teamName}`}
+    </p>
+    <h3 class="mt-1">
+      <a href={`/novice/${post.id}/`} class="cover-link">{naslov.replaceAll("FBK Loka", "FBK\u00a0Loka")}</a>
+    </h3>
+  </div>
+</li>

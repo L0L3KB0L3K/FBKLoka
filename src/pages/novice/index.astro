@@ -1,39 +1,235 @@
 ---
-// /novice (SPEC.md §7.8): all posts, newest first, as cards. Filter by team (?s=u15), the same as on /tekme.
-// Without JS every post is shown. A post without a team (e.g. U16 at a tournament) shows only under "Vse".
-import NewsCard from "../../components/NewsCard.astro";
-import TeamFilter from "../../components/TeamFilter.astro";
+// /novice (SPEC.md §7.8), direction "Dan tekme": the newest written post large, next to it the weekly summaries as a short
+// list (dates and teams), under them the other written posts with photos. Which post goes where: splitNews().
+// Filter by team (?s=u15), like on /tekme: every choice is a real link, the script hides the rest without a reload.
+// A summary shows under every team that played that week. Without JS everything is shown.
+import NewsLead from "../../components/NewsLead.astro";
+import NewsTile from "../../components/NewsTile.astro";
 import Base from "../../layouts/Base.astro";
 import { loadCollection } from "../../lib/content.ts";
-import { newestFirst, published } from "../../lib/news.ts";
+import { published, splitNews, summaryTeams } from "../../lib/news.ts";
+import { joinSl } from "../../lib/schedule.ts";
 
-const teams = (await loadCollection("selekcije")).sort((a, b) => a.data.vrstniRed - b.data.vrstniRed);
-const teamNames: Record<string, string> = Object.fromEntries(teams.map((team) => [team.id, team.data.ime]));
-const posts = newestFirst(published(await loadCollection("novice")));
-
-// The filter lists only teams that have posts.
-const filterTeams = teams
-  .filter((team) => posts.some((post) => post.data.selekcija === team.id))
+const teams = (await loadCollection("selekcije"))
+  .toSorted((a, b) => a.data.vrstniRed - b.data.vrstniRed)
   .map((team) => ({ id: team.id, ime: team.data.ime }));
+const teamNames: Record<string, string> = Object.fromEntries(teams.map((team) => [team.id, team.ime]));
+
+const { lead, written, summaries } = splitNews(published(await loadCollection("novice")));
+const weeks = summaries.map((post) => ({
+  id: post.id,
+  /** "7.–13. 12.": the list title already says "Povzetki tedna". */
+  dates: post.data.naslov.replace(/^Povzetek tedna /, ""),
+  teams: summaryTeams(post.body ?? "", teams),
+}));
+
+// The filter lists only teams that have a post or a summary.
+const used = new Set([...[lead, ...written].map((post) => post?.data.selekcija), ...weeks.flatMap((week) => week.teams)]);
+const filterTeams = teams.filter((team) => used.has(team.id));
 ---
 
 <Base title="Novice" description="Novice floorball kluba FBK Loka: rezultati, turnirji, naslovi in dogodki vseh selekcij.">
-  <div class="page-wrap py-12">
+  <div class="page-wrap pt-12 pb-16 lg:pb-22" data-news>
     <h1>Novice</h1>
 
     {
-      posts.length > 0 ? (
-        <>
-          <TeamFilter teams={filterTeams} path="/novice/" />
-          <ul class="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {posts.map((post) => (
-              <NewsCard post={post} teamName={post.data.selekcija ? teamNames[post.data.selekcija] : undefined} />
+      filterTeams.length > 1 && (
+        <nav aria-label="Izberite selekcijo" class="mt-6">
+          <ul class="flex flex-wrap gap-x-5">
+            <li>
+              <a href="/novice/" data-team="" aria-current="true" class="choice">
+                Vse selekcije
+              </a>
+            </li>
+            {filterTeams.map((team) => (
+              <li>
+                <a href={`/novice/?s=${team.id}`} data-team={team.id} class="choice">
+                  {team.ime}
+                </a>
+              </li>
             ))}
           </ul>
-        </>
-      ) : (
-        <p class="mt-6">Novic še ni.</p>
+        </nav>
       )
     }
+
+    {!lead && weeks.length === 0 && <p class="mt-6">Novic še ni.</p>}
+
+    <div class="news mt-6 lg:mt-8">
+      {
+        lead && (
+          <div class="news-lead" data-ekipe={lead.data.selekcija ?? ""}>
+            <NewsLead post={lead} teamName={lead.data.selekcija && teamNames[lead.data.selekcija]} heading="h2" priority />
+          </div>
+        )
+      }
+      {
+        weeks.length > 0 && (
+          <section class="news-weeks" aria-labelledby="povzetki" data-group>
+            <h2 id="povzetki" class="text-h3">
+              Povzetki tedna
+            </h2>
+            <ul class="mt-3 border-t-3 border-ink">
+              {weeks.map((week) => (
+                <li class="group relative border-b border-line py-4" data-ekipe={week.teams.join(" ")}>
+                  <h3 class="tabular-nums">
+                    <a href={`/novice/${week.id}/`} class="cover-link">
+                      <span class="sr-only">Povzetek tedna </span>
+                      {week.dates}
+                    </a>
+                  </h3>
+                  {week.teams.length > 0 && <p class="mt-1 text-small text-muted">{joinSl(week.teams.map((id) => teamNames[id]))}</p>}
+                </li>
+              ))}
+            </ul>
+            <button type="button" class="news-more min-h-11 items-center font-bold" data-more>
+              Pokažite vse povzetke
+            </button>
+          </section>
+        )
+      }
+      {
+        written.length > 0 && (
+          <section class="news-rest" aria-labelledby="vec-novic" data-group>
+            <h2 id="vec-novic">Več novic</h2>
+            <ul class="news-tiles mt-5 lg:mt-6">
+              {written.map((post) => (
+                <NewsTile post={post} teamName={post.data.selekcija && teamNames[post.data.selekcija]} />
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
   </div>
 </Base>
+
+<style>
+  .news {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .news-tiles {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  /* Looks like the arrow links under the other lists, but stays on the page. */
+  .news-more {
+    display: none;
+    margin-top: 1rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (width >= 40rem) {
+    .news-tiles {
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem 2rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .news {
+      grid-template: "lead weeks" "rest rest" / 1.7fr 1fr;
+      gap: 4rem 2.5rem;
+    }
+
+    .news-lead {
+      grid-area: lead;
+    }
+
+    .news-weeks {
+      grid-area: weeks;
+    }
+
+    .news-rest {
+      grid-area: rest;
+    }
+
+    .news-tiles {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    /* A team without the large post: its posts take that place, next to the summaries. */
+    .news:has(.news-lead[hidden]) {
+      grid-template: "rest weeks" / 1.7fr 1fr;
+    }
+
+    .news:has(.news-lead[hidden]) .news-tiles {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* A team with summaries only. */
+    .news:has(.news-lead[hidden]):has(.news-rest[hidden]) {
+      grid-template: "weeks" / minmax(0, 40rem);
+    }
+  }
+
+  /* The first four summaries, the button shows the rest. In CSS, so the page does not jump when the script starts. */
+  @media (scripting: enabled) {
+    .news-weeks:not([data-all]) li:nth-child(n + 5 of :not([hidden])) {
+      display: none;
+    }
+
+    .news-weeks:not([data-all]):has(li:nth-child(5 of :not([hidden]))) .news-more {
+      display: inline-flex;
+    }
+
+    /* Until the script has read ?s= the lists keep their space but stay unseen; after 3 s they show in any case. */
+    [data-news]:not([data-ready]) .news {
+      visibility: hidden;
+      animation: show 0s 3s forwards;
+    }
+
+    @keyframes show {
+      to {
+        visibility: visible;
+      }
+    }
+  }
+</style>
+
+<script>
+  // Marks the chosen team and hides posts of other teams. The address keeps the choice, so a filtered list can be shared.
+  const root = document.querySelector<HTMLElement>("[data-news]");
+
+  if (root) {
+    const choices = [...root.querySelectorAll<HTMLAnchorElement>("[data-team]")];
+    const weeks = root.querySelector<HTMLElement>(".news-weeks");
+    const wanted = new URLSearchParams(location.search).get("s") ?? "";
+
+    const apply = (team: string) => {
+      for (const choice of choices) {
+        if (choice.dataset.team === team) choice.setAttribute("aria-current", "true");
+        else choice.removeAttribute("aria-current");
+      }
+      for (const item of root.querySelectorAll<HTMLElement>("[data-ekipe]")) {
+        item.hidden = team !== "" && !item.dataset.ekipe?.split(" ").includes(team);
+      }
+      for (const group of root.querySelectorAll<HTMLElement>("[data-group]")) {
+        group.hidden = !group.querySelector("[data-ekipe]:not([hidden])");
+      }
+      weeks?.removeAttribute("data-all");
+    };
+
+    for (const choice of choices) {
+      choice.addEventListener("click", (event) => {
+        event.preventDefault();
+        const team = choice.dataset.team ?? "";
+        history.replaceState(null, "", team ? `?s=${team}` : location.pathname);
+        apply(team);
+      });
+    }
+
+    // The button disappears, so the focus goes to the first summary it brought.
+    weeks?.querySelector("[data-more]")?.addEventListener("click", () => {
+      weeks.dataset.all = "";
+      weeks.querySelectorAll<HTMLAnchorElement>("li:not([hidden]) a")[4]?.focus();
+    });
+
+    apply(choices.some((choice) => choice.dataset.team === wanted) ? wanted : "");
+    root.dataset.ready = "";
+  }
+</script>

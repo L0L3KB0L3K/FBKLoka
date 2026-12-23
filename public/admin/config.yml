@@ -88,8 +88,8 @@ collections:
         label: Naslovna slika
         widget: image
         hint: >-
-          Ležeča, vsaj 1200 px široka. Na kartici se obreže na razmerje 4:3, zato naj bo pomembno na sredini. Otroci
-          samo s privolitvijo staršev.
+          Ležeča, vsaj 1200 px široka. Na seznamu se obreže na razmerje 3:2, najnovejša na 16:9, zato naj bo pomembno
+          na sredini. Otroci samo s privolitvijo staršev.
       - name: slikaAlt
         label: Opis slike
         widget: string

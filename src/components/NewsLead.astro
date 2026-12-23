@@ -1,0 +1,40 @@
+---
+// The large post at the top of /novice and on the home page: photo, date, team, title and summary. The photo is above the
+// fold on /novice, so it loads first there (priority). One link, it covers the whole post (cover-link in global.css).
+import { Picture } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { formatDate } from "../lib/format.ts";
+
+interface Props {
+  post: CollectionEntry<"novice">;
+  teamName?: string;
+  /** "h2" on /novice, "h3" under the section title on the home page. */
+  heading: "h2" | "h3";
+  priority?: boolean;
+}
+
+const { post, teamName, heading: Heading, priority = false } = Astro.props;
+const { naslov, datum, povzetek, naslovnaSlika } = post.data;
+const iso = datum.toISOString();
+---
+
+<article class="group relative">
+  <Picture
+    formats={["avif", "webp"]}
+    src={naslovnaSlika}
+    alt=""
+    width={1280}
+    height={720}
+    widths={[480, 800, 1080, 1280]}
+    sizes="(min-width: 75rem) 43rem, (min-width: 64rem) 58vw, calc(100vw - 2.5rem)"
+    priority={priority}
+    class="block aspect-video w-full object-cover object-[50%_40%]"
+  />
+  <p class="mt-4 text-small text-muted">
+    <time datetime={iso.slice(0, 10)}>{formatDate(iso)}</time>{teamName && `, ${teamName}`}
+  </p>
+  <Heading class="mt-1 text-h2">
+    <a href={`/novice/${post.id}/`} class="cover-link">{naslov.replaceAll("FBK Loka", "FBK\u00a0Loka")}</a>
+  </Heading>
+  <p class="mt-3 max-w-text">{povzetek}</p>
+</article>

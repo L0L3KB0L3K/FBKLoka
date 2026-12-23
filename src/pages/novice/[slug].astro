@@ -1,20 +1,21 @@
 ---
-// /novice/[slug] (SPEC.md §7.8): title, date, team, cover, text and a link back to all news.
+// /novice/[slug] (SPEC.md §7.8): date, team, title, cover and text; next to them (phone: below) more news.
 // The URL is the file name, e.g. /novice/2026-04-12-u17-drzavni-prvaki/ (Decap's default slug also starts with the date).
 // The cover is shown whole (no crop, height capped) and is the share image as a 1200×630 crop.
 // An Instagram post (SPEC.md §6) adds more photos under the text and a link to the post; a video links right under
 // its thumbnail, so nobody waits for a photo to play.
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import ArrowLink from "../../components/ArrowLink.astro";
 import Gallery from "../../components/Gallery.astro";
+import NewsList from "../../components/NewsList.astro";
 import NewTabIcon from "../../components/NewTabIcon.astro";
 import Base from "../../layouts/Base.astro";
 import { shareImage } from "../../lib/share.ts";
 import { loadCollection } from "../../lib/content.ts";
 import { formatDate } from "../../lib/format.ts";
 import { newsArticle } from "../../lib/jsonld.ts";
-import { published } from "../../lib/news.ts";
+import { homeNews, newestFirst, published } from "../../lib/news.ts";
 
 export async function getStaticPaths() {
   const posts = published(await getCollection("novice")); // a draft gets no page
@@ -28,7 +29,12 @@ interface Props {
 const { post } = Astro.props;
 const { naslov, datum, povzetek, naslovnaSlika, slikaAlt, selekcija, galerija, instagram, video } = post.data;
 const { Content } = await render(post);
-const team = selekcija ? (await loadCollection("selekcije")).find((entry) => entry.id === selekcija) : undefined;
+const teams = await loadCollection("selekcije");
+const teamNames: Record<string, string> = Object.fromEntries(teams.map((entry) => [entry.id, entry.data.ime]));
+const team = teams.find((entry) => entry.id === selekcija);
+const isSummary = post.data.vir === "samodejno";
+const news = homeNews(published(await loadCollection("novice")).filter((other) => other.id !== post.id));
+const more = news ? newestFirst([news.lead, ...news.list]) : [];
 const iso = datum.toISOString();
 
 // Share image for Facebook, WhatsApp and search: the cover as a 1.91:1 crop (src/lib/share.ts).
@@ -37,54 +43,79 @@ const jsonLd = newsArticle(Astro.site as URL, new URL(Astro.url.pathname, Astro.
 ---
 
 <Base title={naslov} description={povzetek} ogImage={ogImage} jsonLd={jsonLd}>
-  <article class="page-wrap py-12">
-    <h1 class="max-w-[30ch]">{naslov}</h1>
-    <p class="mt-6 text-small text-muted">
-      <time datetime={iso.slice(0, 10)}>{formatDate(iso)}</time>
-      {team && <span> · <a href={`/ekipe/${team.id}/`}>{team.data.ime}</a></span>}
-    </p>
+  <div class="page-wrap grid gap-x-10 gap-y-14 pt-12 pb-16 lg:grid-cols-[1.7fr_1fr] lg:pb-22">
+    <article class="min-w-0">
+      <p class="text-lead text-muted">
+        <time datetime={iso.slice(0, 10)}>{formatDate(iso)}</time>{team && ", "}{team && <a href={`/ekipe/${team.id}/`}>{team.data.ime}</a>}
+      </p>
+      <h1 class="mt-2">{naslov.replaceAll("FBK Loka", "FBK\u00a0Loka")}</h1>
 
-    {/* Top of the page, so it loads first (priority), never lazy. */}
-    <Image
-      src={naslovnaSlika}
-      alt={slikaAlt}
-      widths={[640, 960, 1280]}
-      sizes="(min-width: 48rem) 42rem, 100vw"
-      priority
-      class="mt-8 block h-auto max-h-[36rem] w-auto max-w-full rounded-card border border-line"
-    />
+      {/* Top of the page, so it loads first (priority), never lazy. A summary has only the logo, so it starts with the text. */}
+      {
+        !isSummary && (
+          <Picture
+            formats={["avif", "webp"]}
+            src={naslovnaSlika}
+            alt={slikaAlt}
+            widths={[480, 800, 1080, 1440]}
+            sizes="(min-width: 75rem) 43rem, (min-width: 64rem) 58vw, calc(100vw - 2.5rem)"
+            priority
+            class="mt-6 block h-auto max-h-[44rem] w-auto max-w-full lg:mt-8"
+          />
+        )
+      }
 
+      {
+        instagram && video && (
+          <p class="mt-4">
+            <a href={instagram} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 font-semibold">
+              Poglejte video na Instagramu
+              <NewTabIcon class="inline size-4" />
+            </a>
+          </p>
+        )
+      }
+
+      <div class="mt-6 prose lg:mt-8">
+        <Content />
+      </div>
+
+      {
+        isSummary && (
+          <p class="mt-6">
+            <ArrowLink href="/tekme/?pogled=odigrane">Vsi rezultati</ArrowLink>
+          </p>
+        )
+      }
+
+      {/* Same width as the cover; the photos are below the text. */}
+      <Gallery photos={galerija} class="mt-8" />
+
+      {
+        instagram && !video && (
+          <p class="mt-8">
+            <a href={instagram} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 font-semibold">
+              Objava na Instagramu
+              <NewTabIcon class="inline size-4" />
+            </a>
+          </p>
+        )
+      }
+    </article>
+
+    {/* What to read next: the same choice as on the home page, without this post. */}
     {
-      instagram && video && (
-        <p class="mt-4">
-          <a href={instagram} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 font-semibold">
-            Poglejte video na Instagramu
-            <NewTabIcon class="inline size-4" />
-          </a>
-        </p>
+      more.length > 0 && (
+        <aside aria-labelledby="vec-novic">
+          <h2 id="vec-novic" class="text-h3">Več novic</h2>
+          <div class="mt-3">
+            <NewsList posts={more} teamNames={teamNames} />
+          </div>
+          <p class="mt-4">
+            <ArrowLink href="/novice/">Vse novice</ArrowLink>
+          </p>
+        </aside>
       )
     }
-
-    <div class="mt-8 prose">
-      <Content />
-    </div>
-
-    {/* Same width as the cover; the photos are below the text. */}
-    <Gallery photos={galerija} class="mt-8" />
-
-    {
-      instagram && !video && (
-        <p class="mt-8">
-          <a href={instagram} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 font-semibold">
-            Objava na Instagramu
-            <NewTabIcon class="inline size-4" />
-          </a>
-        </p>
-      )
-    }
-
-    <p class="mt-12">
-      <ArrowLink href="/novice/">Vse novice</ArrowLink>
-    </p>
-  </article>
+  </div>
 </Base>

@@ -1,10 +1,10 @@
 ---
 // News on the home page, direction "Dan tekme" (Maj, 23. 12. 2026): one large post with a photo and up to four as a
-// short list. Which posts: homeNews() in src/lib/news.ts. Each post has one link; it covers the whole post.
+// short list. Which posts: homeNews() in src/lib/news.ts.
 import type { CollectionEntry } from "astro:content";
-import { Image } from "astro:assets";
-import { formatDate } from "../lib/format.ts";
 import ArrowLink from "./ArrowLink.astro";
+import NewsLead from "./NewsLead.astro";
+import NewsList from "./NewsList.astro";
 
 interface Props {
   lead: CollectionEntry<"novice">;
@@ -13,87 +13,17 @@ interface Props {
 }
 
 const { lead, list, teamNames } = Astro.props;
-const meta = ({ data }: CollectionEntry<"novice">) => ({
-  iso: data.datum.toISOString().slice(0, 10),
-  text: formatDate(data.datum.toISOString()),
-  team: data.selekcija ? teamNames[data.selekcija] : undefined,
-});
-// The club name stays on one line.
-const title = ({ data }: CollectionEntry<"novice">) => data.naslov.replaceAll("FBK Loka", "FBK\u00a0Loka");
-const leadMeta = meta(lead);
 ---
 
 <section aria-labelledby="novice" class="page-wrap py-16 lg:py-22">
   <h2 id="novice" class="text-h1">Novice</h2>
   <div class="mt-6 grid gap-x-10 gap-y-8 lg:mt-8 lg:grid-cols-[1.7fr_1fr]">
-    <article class="post relative">
-      <Image
-        src={lead.data.naslovnaSlika}
-        alt=""
-        width={1280}
-        height={720}
-        widths={[400, 800, 1280]}
-        sizes="(min-width: 75rem) 43rem, (min-width: 64rem) 58vw, 100vw"
-        class="block aspect-video w-full object-cover object-[50%_40%]"
-      />
-      <p class="mt-4 text-small text-muted">
-        <time datetime={leadMeta.iso}>{leadMeta.text}</time>{leadMeta.team && `, ${leadMeta.team}`}
-      </p>
-      <h3 class="mt-1 text-h2">
-        <a href={`/novice/${lead.id}/`} class="post-link">{title(lead)}</a>
-      </h3>
-      <p class="mt-3 max-w-text">{lead.data.povzetek}</p>
-    </article>
-
+    <NewsLead post={lead} teamName={lead.data.selekcija && teamNames[lead.data.selekcija]} heading="h3" />
     <div>
-      <ul class="border-t-3 border-ink">
-        {
-          list.map((post) => {
-            const { iso, text, team } = meta(post);
-            return (
-              <li class="post relative border-b border-line py-4">
-                <p class="text-small text-muted">
-                  <time datetime={iso}>{text}</time>
-                  {team && `, ${team}`}
-                </p>
-                <h3 class="mt-1">
-                  <a href={`/novice/${post.id}/`} class="post-link">{title(post)}</a>
-                </h3>
-              </li>
-            );
-          })
-        }
-      </ul>
+      <NewsList posts={list} teamNames={teamNames} />
       <p class="mt-4">
         <ArrowLink href="/novice/">Vse novice</ArrowLink>
       </p>
     </div>
   </div>
 </section>
-
-<style>
-  .post-link {
-    text-decoration: none;
-  }
-
-  .post-link::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-
-  .post-link:focus-visible {
-    outline: none;
-  }
-
-  .post-link:focus-visible::after {
-    outline: 2px solid var(--color-ink);
-    outline-offset: 4px;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .post:hover .post-link {
-      text-decoration: underline;
-    }
-  }
-</style>

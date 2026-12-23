@@ -596,7 +596,14 @@ Kontakt je dosegljiv z enim klikom z vsake strani (noga).
 
 ### 7.8 Faza 2 in 3
 
-- `/novice`: seznam, filter po selekciji. `/novice/[slug]`: naslov, datum, slika, besedilo, povezava nazaj.
+- `/novice` (smer "Dan tekme", 23. 12. 2026): najnovejša ročno napisana novica velika (`NewsLead`), ob njej "Povzetki tedna"
+  kot kratek seznam (datumi in ekipe, ki so igrale; prvi štirje, gumb pokaže vse), pod njima ostale novice s fotografijami
+  (`NewsTile`, na telefonu majhna slika levo). Razdelitev: `splitNews`. Povzetki imajo vsi isto sliko z logotipom, zato na
+  seznamu nimajo slike.
+- Filter po selekciji (`?s=u15`). Povzetek se pokaže pri vsaki ekipi, ki je tisti teden igrala (`summaryTeams` bere začetke
+  odstavkov predloge iz §20.5).
+- `/novice/[slug]`: datum, ekipa, naslov, slika, besedilo; ob njem (telefon: pod njim) "Več novic". Povzetek tedna nima slike,
+  ima pa povezavo "Vsi rezultati".
 - `/dokumenti`: kategorije, povezave na vire pri FZS in IFF. Lokalno samo klubski dokumenti.
 - `/podpri-nas` (zgrajena 1. 10. 2026): dosežki (člani, nato mladi), več kot rezultat (prostovoljci, družina, najprej
   šola, piknik, priprave, Prague Games), stroški članov v IFL, kaj ponujamo (bande, dresi, Instagram in Facebook, logotip
@@ -624,7 +631,7 @@ Kontakt je dosegljiv z enim klikom z vsake strani (noga).
 | `Tabs` | Dostopni zavihki (ARIA `tablist`), delujejo brez JS |
 | `TrainingTable` | Urnik treningov |
 | `RosterList` | Sestava |
-| `NewsCard` | Novica v seznamu |
+| `NewsLead`, `NewsTile`, `NewsList` | Novica: velika, s fotografijo v mreži, vrstica brez fotografije |
 | `InstagramGrid` | 6 objav |
 | `SponsorStrip` | Logotipi sponzorjev |
 | `CalendarButton` | "Dodaj v koledar" |
@@ -737,7 +744,7 @@ Preveri, da paket vsebuje os `wdth`; če je ne, uporabi `@fontsource-variable/ar
   logo, Vpis; meni se odpre čez celo stran.
 - Noga: črna, velik logo in trije stolpci (kontakt, povezave, socialna), nad njimi pas sponzorjev na beli podlagi.
 - Zaobljenost: 0 povsod, okrogle so samo točke časovnice. Brez senc, razen fokusa.
-- Seznami tekem so vrstice, ne kartice. Kartice samo za novice, trenerje in ekipe.
+- Seznami tekem so vrstice, ne kartice. Kartice samo za trenerje in ekipe.
 
 **Mobilno najprej.** Naslovnica in stran selekcije se najprej zgradita za 360 px, stolpci se dodajo šele, ko vsebina postane stisnjena.
 

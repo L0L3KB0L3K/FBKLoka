@@ -19,7 +19,7 @@ Fiksni elementi znamke: klubski logotip (vektor iz PDF kluba, 30. 10. 2026), rum
 
 - Vzorec 2 (skoraj črna + en živ poudarek): razlog iz briefa je klubski logotip in dresi (črna, rumena).
   Prepoznavnost nosijo še vzorec lukenj žogice na tabli, prave fotografije s Podna in široka Archivo.
-- Vzorec 3 (enake kartice povsod): ne. Kartice samo za novice, trenerje in ekipe.
+- Vzorec 3 (enake kartice povsod): ne. Kartice samo za trenerje in ekipe.
 - Vzorec 5 (pojavljanje ob pomikanju): ne.
 - Vzorec 4 (`→` na povezavah): samo pri povezavah, ki vodijo naprej ("Vse tekme", "Vse novice", "Vsa zgodovina",
   "Kdaj in kje so treningi", "Vpišite otroka") in na kartici ekipe. Razlog: puščica pove "pojdi naprej", ni okras.
@@ -57,7 +57,7 @@ Pravila v SPEC §9.6: samo kjer potrdi dejanje, največ 250 ms za UI, `prefers-r
 ## Komponente s stanji
 
 `Button` (hover, active `scale(0.97)`, focus-visible), `Field` in `NetlifyForm` (napaka z besedilom, oddaja),
-mobilni meni (`<dialog>`, Escape, fokus se vrne), `Tabs`, `TeamFilter`, `ArrowLink`, `Gallery` (mirna mreža).
+mobilni meni (`<dialog>`, Escape, fokus se vrne), `Tabs`, `ArrowLink`, `Gallery` (mirna mreža).
 
 ## Odprto
 

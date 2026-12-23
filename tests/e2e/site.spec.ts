@@ -91,19 +91,35 @@ test("mobile menu: Enter opens, Escape closes, focus returns to the button", asy
   await expect(button).toBeFocused();
 });
 
-test("news filter: ?s=u17 shows only U17 posts, Vse shows all again", async ({ page }) => {
-  await page.goto("/novice/?s=u17");
-  const cards = page.locator("[data-selekcija]");
-  const total = await cards.count();
-  const visible = page.locator("[data-selekcija]:visible");
+test("news filter: ?s=u17 shows only news with U17, Vse shows all again", async ({ page }) => {
+  await page.goto("/novice/");
+  const visible = page.locator("[data-ekipe]:visible");
   await expect(visible.first()).toBeVisible();
-  for (const value of await visible.evaluateAll((items) => items.map((item) => item.getAttribute("data-selekcija")))) {
-    expect(value).toBe("u17");
+  const total = await visible.count();
+  await page.goto("/novice/?s=u17");
+  await expect(visible.first()).toBeVisible();
+  for (const value of await visible.evaluateAll((items) => items.map((item) => item.getAttribute("data-ekipe")))) {
+    expect(value?.split(" ")).toContain("u17");
   }
   await expect(page.getByRole("link", { name: "U17", exact: true })).toHaveAttribute("aria-current", "true");
   await page.getByRole("link", { name: "Vse selekcije", exact: true }).click();
   await expect(visible).toHaveCount(total);
   expect(new URL(page.url()).search).toBe("");
+});
+
+test("news: four weekly summaries, the button shows the rest and moves the focus to the next one", async ({ page }) => {
+  await page.goto("/novice/");
+  const weeks = page.getByRole("region", { name: "Povzetki tedna" });
+  const total = await weeks.locator("li").count();
+  test.skip(total < 5, "fewer than five summaries");
+  await expect(weeks.locator("li:visible")).toHaveCount(4);
+  await weeks.getByRole("button", { name: "Pokažite vse povzetke" }).click();
+  await expect(weeks.locator("li:visible")).toHaveCount(total);
+  await expect(weeks.locator("li").nth(4).getByRole("link")).toBeFocused();
+  await expect(weeks.getByRole("button")).toBeHidden();
+  // The ring is drawn by ::after around the whole row.
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => getComputedStyle(document.activeElement as Element, "::after").outlineStyle)).toBe("solid");
 });
 
 test("sponsors: the button stops the scrolling, reduced motion keeps them still", async ({ page }) => {

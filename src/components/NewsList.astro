@@ -1,0 +1,32 @@
+---
+// Short list of posts without photos: date, team, title. Next to the large post on the home page and next to a post on
+// /novice/[slug]. One link per post, it covers the whole row (cover-link in global.css).
+import type { CollectionEntry } from "astro:content";
+import { formatDate } from "../lib/format.ts";
+
+interface Props {
+  posts: CollectionEntry<"novice">[];
+  teamNames: Record<string, string>;
+}
+
+const { posts, teamNames } = Astro.props;
+---
+
+<ul class="border-t-3 border-ink">
+  {
+    posts.map(({ id, data }) => {
+      const iso = data.datum.toISOString();
+      return (
+        <li class="group relative border-b border-line py-4">
+          <p class="text-small text-muted">
+            <time datetime={iso.slice(0, 10)}>{formatDate(iso)}</time>
+            {data.selekcija && `, ${teamNames[data.selekcija]}`}
+          </p>
+          <h3 class="mt-1">
+            <a href={`/novice/${id}/`} class="cover-link">{data.naslov.replaceAll("FBK Loka", "FBK\u00a0Loka")}</a>
+          </h3>
+        </li>
+      );
+    })
+  }
+</ul>
