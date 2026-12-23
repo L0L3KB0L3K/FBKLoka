@@ -105,8 +105,8 @@ test("file name", () => {
 test("the guide for the people who post (docs/08) shows the titles the site really makes", () => {
   const guide = readFileSync(new URL("../docs/08-objave-na-instagramu.md", import.meta.url), "utf8");
   const examples = [...guide.matchAll(/\(naslov na strani: »(.+?)«\)\n\n```text\n([\s\S]+?)\n```/g)];
-  assert.equal(examples.length, 4);
+  assert.equal(examples.length, 6);
   for (const [, title, caption] of examples) assert.equal(toNews(caption as string).naslov, title);
-  assert.deepEqual(examples.map(([, , caption]) => toNews(caption as string).selekcija), ["clani", "u19", "u15", undefined]);
-  assert.deepEqual(examples.map(([, , caption]) => toNews(caption as string).kratkotrajna), [false, false, false, true]);
+  assert.deepEqual(examples.map(([, , caption]) => toNews(caption as string).selekcija), ["clani", "u19", "u15", undefined, undefined, undefined]);
+  assert.deepEqual(examples.map(([, , caption]) => toNews(caption as string).kratkotrajna), [false, false, false, true, false, false]);
 });

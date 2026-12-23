@@ -1,6 +1,9 @@
 # Kako napisati objavo na Instagramu, da bo na strani pravilna
 
-Vsaka nova objava `fbk_loka` gre v nedeljo zvečer sama med novice na fbkloka.si, tudi objave mlajših ekip.
+Lepša različica za klub, s predlogi plakatov in preizkusom besedila, je ločena stran (povezavo ima Maj).
+Pravila v njej so narejena iz `src/lib/instagram.ts`. Če se pravila spremenijo, jo je treba osvežiti.
+
+Vsaka nova objava `fbk_loka` gre v nedeljo po 22. uri sama med novice na fbkloka.si, tudi objave mlajših ekip.
 **Prva vrstica objave postane naslov novice.** Zato je najpomembnejša.
 
 ## Pet pravil
@@ -45,6 +48,24 @@ Vabljeni v soboto, 9. 1., ob 20.00 v dvorano Poden.
 #fbkloka
 ```
 
+**Dve tekmi v vikendu** (naslov na strani: »Domači vikend: dve zmagi članov, goli 20:5«)
+
+```text
+Domači vikend: dve zmagi članov, goli 20:5
+Po 11 tekmah smo prvi na lestvici lige 3 Nations.
+Sobota: FBK Loka 12:5 IBK Cartoon Heroes
+Nedelja: FBK Loka 8:0 Phoenix Fireball
+#fbkloka
+```
+
+**Zahvala** (naslov na strani: »Hvala, Tommi«)
+
+```text
+Hvala, Tommi 💛
+Sobotna zmaga v Celovcu je bila zadnja tekma Tommija Lehta v dresu Loke.
+#fbkloka
+```
+
 ## Kako ne
 
 | Prva vrstica | Težava | Bolje |
@@ -56,7 +77,8 @@ Vabljeni v soboto, 9. 1., ob 20.00 v dvorano Poden.
 ## Slike
 
 - **Prva slika je naslovna.** Na seznamu se obreže na ležečo, zato naj bodo obrazi v zgornji polovici, ne čisto ob robu.
-- Pri plakatu naj bo fotografija zgoraj in besedilo spodaj, kot do zdaj. Izid napiši tudi v besedilo objave, ne samo na plakat.
+- Plakat je velik 1080 × 1350 px. V zgornjih 720 px sta samo fotografija in logotip, obrazi v zgornjih 600 px. Besedilo se začne
+  pod 720 px, sicer ga seznam novic odreže. Črke so visoke vsaj 36 px. Izid napiši tudi v besedilo objave, ne samo na plakat.
 - Pri videu se pokaže naslovna sličica in povezava na Instagram. Izberi lepo sličico.
 - **Otroci:** objavi samo, če imamo soglasje staršev za Instagram in za spletno stran.
 
