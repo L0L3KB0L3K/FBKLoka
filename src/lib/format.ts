@@ -1,5 +1,5 @@
 // Date and time formatting in Europe/Ljubljana (SPEC.md §10):
-// "sob 10. 10.", "17:00", "sobota, 10. oktober 2026", "7. april 2025", weeks "5.–11. oktober".
+// "sob 10. 10.", "17:00", "sobota, 10. oktober 2026", "7. april 2025".
 // Uses Intl with an explicit time zone, so the result does not depend on the server's zone.
 const TIME_ZONE = "Europe/Ljubljana";
 const DAY_SHORT = ["ned", "pon", "tor", "sre", "čet", "pet", "sob"];
@@ -79,19 +79,8 @@ export function plainName(name: string): string {
   return name.replace(/\p{Extended_Pictographic}\uFE0F?/gu, "").trim();
 }
 
-/** Monday of the Ljubljana week the instant falls in, as "YYYY-MM-DD". */
-export function weekStart(iso: string): string {
+/** "2027-01-09": the calendar day in Ljubljana. */
+export function isoDay(iso: string): string {
   const p = partsInLjubljana(iso);
-  const daysSinceMonday = (p.weekday + 6) % 7;
-  const monday = new Date(Date.UTC(p.year, p.month - 1, p.day - daysSinceMonday));
-  return monday.toISOString().slice(0, 10);
-}
-
-/** Week heading from its Monday: "5.–11. oktober" or "28. september – 4. oktober". */
-export function formatWeek(monday: string): string {
-  const start = new Date(`${monday}T00:00:00Z`);
-  const end = new Date(start.getTime() + 6 * 86_400_000);
-  const [d1, m1] = [start.getUTCDate(), start.getUTCMonth()];
-  const [d2, m2] = [end.getUTCDate(), end.getUTCMonth()];
-  return m1 === m2 ? `${d1}.–${d2}. ${MONTHS[m2]}` : `${d1}. ${MONTHS[m1]} – ${d2}. ${MONTHS[m2]}`;
+  return `${p.year}-${pad(p.month)}-${pad(p.day)}`;
 }

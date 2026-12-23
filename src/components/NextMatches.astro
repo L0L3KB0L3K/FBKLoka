@@ -24,7 +24,7 @@ const SHOWN = 4;
 
 const names = Object.fromEntries(teams.map((team) => [team.id, team.ime]));
 const choices = [
-  { id: "poden", label: "Na Podnu", href: "/tekme/?kraj=doma", list: matches.filter(isAtPoden) },
+  { id: "poden", label: "Na Podnu", href: "/tekme/?kraj=poden", list: matches.filter(isAtPoden) },
   { id: "vse", label: "Vse", href: "/tekme/", list: matches },
   ...teams.map(({ id, ime }) => ({
     id,
@@ -93,22 +93,6 @@ const first = choices[0]?.list.slice(0, SHOWN) ?? [];
 }
 
 <style>
-  /* Choices: text with a yellow bar under the selected one (yellow as a shape, the text stays black). */
-  .choice {
-    display: flex;
-    min-height: 2.75rem;
-    align-items: center;
-    border-block: 4px solid transparent;
-    color: var(--color-muted);
-    font-weight: 650;
-    text-decoration: none;
-  }
-
-  .choice[aria-current="true"] {
-    border-bottom-color: var(--color-ball);
-    color: var(--color-ink);
-  }
-
   /* The row scrolls sideways, so the ring is drawn inside: outside it would be cut off. */
   .choice:focus-visible {
     outline-offset: -2px;
@@ -156,10 +140,6 @@ const first = choices[0]?.list.slice(0, SHOWN) ?? [];
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .choice:hover {
-      color: var(--color-ink);
-    }
-
     .match:not([data-first]):hover {
       background-color: var(--color-court);
     }

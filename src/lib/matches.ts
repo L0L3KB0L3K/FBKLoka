@@ -1,5 +1,5 @@
 // Helpers for match lists (SPEC.md §7.2, §7.3). Pure functions, tested in tests/matches.test.ts.
-import { weekStart } from "./format.ts";
+import { isoDay } from "./format.ts";
 import type { Match, Standings } from "./types.ts";
 
 /** The same game in two competitions: an IFL game between two Slovenian teams also counts for 1. SFL. */
@@ -92,14 +92,14 @@ export function splitByState(matches: Match[]) {
   };
 }
 
-/** Consecutive groups by Ljubljana week (Monday), in the order of the input. */
-export function groupByWeek(matches: Match[]): { monday: string; matches: Match[] }[] {
-  const groups: { monday: string; matches: Match[] }[] = [];
+/** Consecutive groups by Ljubljana day ("2027-01-09"), in the order of the input. */
+export function groupByDay(matches: Match[]): { date: string; matches: [Match, ...Match[]] }[] {
+  const groups: { date: string; matches: [Match, ...Match[]] }[] = [];
   for (const match of matches) {
-    const monday = weekStart(match.zacetek);
+    const date = isoDay(match.zacetek);
     const last = groups.at(-1);
-    if (last?.monday === monday) last.matches.push(match);
-    else groups.push({ monday, matches: [match] });
+    if (last?.date === date) last.matches.push(match);
+    else groups.push({ date, matches: [match] });
   }
   return groups;
 }

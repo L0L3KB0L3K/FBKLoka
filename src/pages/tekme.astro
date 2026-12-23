@@ -1,49 +1,238 @@
 ---
-// /tekme: all matches of all teams (SPEC.md §7.3).
-// Upcoming on top, played below (newest first), grouped by week. One filter: team (?s=u15).
-// Without JS every match is shown; the filter script hides rows of other teams or of the other venue (TeamFilter).
+// /tekme: all matches of all teams (SPEC.md §7.3), direction "Dan tekme".
+// Two views, upcoming and played, so nobody scrolls past 48 matches to reach a result. Under them the team and the place.
+// The address keeps the choice (?pogled=odigrane&s=u15&kraj=poden), so a filtered list can be shared.
+// Without JS both lists are on the page with their headings, and the two views are links to them.
 import { getCollection } from "astro:content";
-import MatchList from "../components/MatchList.astro";
-import TeamFilter from "../components/TeamFilter.astro";
+import MatchDays from "../components/MatchDays.astro";
 import Base from "../layouts/Base.astro";
-import { allMatches } from "../lib/match-data.ts";
 import { sportsEvents } from "../lib/jsonld.ts";
+import { allMatches } from "../lib/match-data.ts";
 import { splitByState, uniqueGames } from "../lib/matches.ts";
 
-const teams = (await getCollection("selekcije")).sort((a, b) => a.data.vrstniRed - b.data.vrstniRed);
+const teams = (await getCollection("selekcije")).toSorted((a, b) => a.data.vrstniRed - b.data.vrstniRed);
 const teamNames = Object.fromEntries(teams.map((team) => [team.id, team.data.ime]));
 const games = uniqueGames(allMatches);
 const { prihodnje, odigrane } = splitByState(games);
-const jsonLd = sportsEvents(prihodnje);
 
-// The filter lists only teams with matches.
-const filterTeams = teams
-  .filter((team) => games.some((game) => game.selekcija === team.id))
-  .map((team) => ({ id: team.id, ime: team.data.ime }));
+const views = [
+  { id: "prihodnje", label: "Prihodnje", list: prihodnje },
+  { id: "odigrane", label: "Odigrane", list: odigrane },
+].filter((view) => view.list.length > 0);
+
+// Only teams with matches.
+const teamChoices = [
+  { id: "", label: "Vse ekipe" },
+  ...teams.filter((team) => games.some((game) => game.selekcija === team.id)).map(({ id, data }) => ({ id, label: data.ime })),
+];
+// By the hall, not by the home team: a youth tournament in Poljane has a "home" team too.
+const placeChoices = [
+  { id: "", label: "Vse dvorane" },
+  { id: "poden", label: "Na Podnu" },
+  { id: "drugod", label: "Drugod" },
+];
 ---
 
-<Base title="Tekme" jsonLd={jsonLd} description="Razpored in rezultati tekem vseh selekcij FBK Loka, od članov v IFL do mladih.">
-  <div class="page-wrap py-12">
+<Base title="Tekme" jsonLd={sportsEvents(prihodnje)} description="Razpored in rezultati tekem vseh selekcij FBK Loka, od članov v IFL do mladih.">
+  <div class="page-wrap py-12" data-matches>
     <h1>Tekme</h1>
 
-    <TeamFilter teams={filterTeams} path="/tekme/" groups="[data-week], [data-match-section]" venue />
-
     {
-      prihodnje.length > 0 && (
-        <section aria-labelledby="prihodnje" class="mt-10" data-match-section>
-          <h2 id="prihodnje">Prihodnje tekme</h2>
-          <MatchList matches={prihodnje} teamNames={teamNames} />
-        </section>
+      views.length > 0 && (
+        <div data-filters>
+          <nav aria-label="Prihodnje ali odigrane tekme" class="mt-6">
+            <ul class="flex gap-x-8">
+              {views.map((view, index) => (
+                <li>
+                  <a href={`#${view.id}`} data-key="pogled" data-value={view.id} aria-current={index === 0 ? "true" : undefined} class="choice display text-h2">
+                    {view.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div class="mt-4 mb-6 flex flex-wrap justify-between gap-x-12">
+            <nav aria-label="Izberite ekipo">
+              <ul class="flex flex-wrap gap-x-5">
+                {teamChoices.map(({ id, label }) => (
+                  <li>
+                    <a href={id ? `/tekme/?s=${id}` : "/tekme/"} data-key="s" data-value={id} aria-current={id ? undefined : "true"} class="choice">
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <nav aria-label="Izberite dvorano">
+              <ul class="flex flex-wrap gap-x-5">
+                {placeChoices.map(({ id, label }) => (
+                  <li>
+                    <a href={id ? `/tekme/?kraj=${id}` : "/tekme/"} data-key="kraj" data-value={id} aria-current={id ? undefined : "true"} class="choice">
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+        </div>
       )
     }
 
+    <p role="status" class="sr-only" data-status></p>
     {
-      odigrane.length > 0 && (
-        <section aria-labelledby="odigrane" class="mt-14" data-match-section>
-          <h2 id="odigrane">Odigrane tekme</h2>
-          <MatchList matches={odigrane} teamNames={teamNames} />
+      views.map((view) => (
+        <section aria-labelledby={view.id} data-view={view.id}>
+          <h2 id={view.id} class="view-title">
+            {view.label} tekme
+          </h2>
+          <MatchDays matches={view.list} teamNames={teamNames} />
         </section>
-      )
+      ))
     }
+    <button type="button" class="more" data-more hidden></button>
   </div>
 </Base>
+
+<style>
+  /* With JS the chosen view above already says which list this is; the heading stays for screen readers. */
+  @media (scripting: enabled) {
+    .view-title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* The lists wait for the script, so a link to a filtered list does not jump while loading. If the script fails,
+       they show on their own after 3 seconds. */
+    [data-matches]:not([data-ready]) [data-view] {
+      visibility: hidden;
+      animation: show-list 0s 3s forwards;
+    }
+  }
+
+  @keyframes show-list {
+    to {
+      visibility: visible;
+    }
+  }
+
+  @media (scripting: none) {
+    .view-title {
+      margin-block: 2.5rem 1rem;
+    }
+  }
+
+  .more {
+    min-height: 3rem;
+    width: 100%;
+    border-top: 3px solid var(--color-ink);
+    border-bottom: 3px solid var(--color-ink);
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .more:hover {
+      background-color: var(--color-court);
+    }
+  }
+</style>
+
+<script>
+  // Shows one view, one team and one place at a time. A long list opens with the first days (about 12 matches) and a
+  // button for the rest. Marks the nearest day, and on match day renames the link (SPEC.md §5.8).
+  import { currentTime } from "../lib/clock.ts";
+  import { plural } from "../lib/format.ts";
+  import { isSameDay, pick } from "../lib/upcoming.ts";
+
+  const FIRST = 12;
+  const root = document.querySelector<HTMLElement>("[data-matches]");
+  const status = root?.querySelector<HTMLElement>("[data-status]");
+  const more = root?.querySelector<HTMLButtonElement>("[data-more]");
+  const choices = [...(root?.querySelectorAll<HTMLAnchorElement>("[data-key]") ?? [])];
+
+  if (root && status && more && choices.length > 0) {
+    const params = new URLSearchParams(location.search);
+    /** The value from the address if there is such a choice, otherwise the first choice. */
+    const read = (key: string) => {
+      const values = choices.filter((choice) => choice.dataset.key === key).map((choice) => choice.dataset.value ?? "");
+      const wanted = params.get(key) ?? "";
+      return values.includes(wanted) ? wanted : (values[0] ?? "");
+    };
+    const state: Record<string, string> = { pogled: read("pogled"), s: read("s"), kraj: read("kraj") };
+    const firstView = choices[0].dataset.value;
+    let all = false;
+
+    const now = currentTime();
+    const upcoming = [...root.querySelectorAll<HTMLElement>("[data-view=prihodnje] [data-start]")];
+    const starts = upcoming.map((row) => row.dataset.start ?? "");
+    const { visible } = pick(starts, now);
+    const current = new Set(upcoming.filter((_, i) => visible[i])); // not over yet
+    upcoming.forEach((row, i) => {
+      const label = row.querySelector<HTMLElement>("[data-label]");
+      const over = !visible[i]; // over, but our data does not have the result yet
+      if (!label || !(over || isSameDay(starts[i], now))) return;
+      label.textContent = over ? "Rezultat" : Date.parse(starts[i]) <= now.getTime() ? "V živo" : "Danes";
+      label.dataset.label = "now"; // shown on a phone too
+    });
+
+    const update = () => {
+      for (const choice of choices) {
+        if (choice.dataset.value === state[choice.dataset.key ?? ""]) choice.setAttribute("aria-current", "true");
+        else choice.removeAttribute("aria-current");
+      }
+      let total = 0;
+      let hidden = 0;
+      for (const view of root.querySelectorAll<HTMLElement>("[data-view]")) {
+        view.hidden = view.dataset.view !== state.pogled;
+        if (view.hidden) continue;
+        let first = true;
+        for (const day of view.querySelectorAll<HTMLElement>("[data-day]")) {
+          const rows = [...day.querySelectorAll<HTMLElement>("[data-start]")];
+          for (const row of rows) {
+            row.hidden = (state.s !== "" && row.dataset.selekcija !== state.s) || (state.kraj !== "" && row.dataset.kraj !== state.kraj);
+          }
+          const shown = rows.filter((row) => !row.hidden);
+          const late = !all && total >= FIRST;
+          day.hidden = shown.length === 0 || late;
+          total += shown.length;
+          if (late) hidden += shown.length;
+          const nearest = first && shown.some((row) => current.has(row));
+          day.toggleAttribute("data-first", nearest);
+          if (nearest) first = false;
+        }
+      }
+      status.textContent = total === 0 ? "Za to izbiro ni tekem." : plural(total, ["tekma", "tekmi", "tekme", "tekem"]);
+      status.classList.toggle("sr-only", total > 0);
+      more.hidden = hidden === 0;
+      more.textContent = `Pokažite še ${plural(hidden, ["tekmo", "tekmi", "tekme", "tekem"])}`;
+    };
+
+    for (const choice of choices) {
+      choice.addEventListener("click", (event) => {
+        event.preventDefault();
+        state[choice.dataset.key ?? ""] = choice.dataset.value ?? "";
+        all = false;
+        const next = new URLSearchParams(Object.entries(state).filter(([, value]) => value !== "" && value !== firstView));
+        history.replaceState(null, "", next.size > 0 ? `?${next}` : location.pathname);
+        update();
+      });
+    }
+
+    // The button disappears, so the focus goes to the first match it brought.
+    more.addEventListener("click", () => {
+      const before = new Set(root.querySelectorAll("[data-day]:not([hidden])"));
+      all = true;
+      update();
+      const next = [...root.querySelectorAll<HTMLElement>("[data-view]:not([hidden]) [data-day]:not([hidden])")].find((day) => !before.has(day));
+      next?.querySelector<HTMLElement>("[data-start]:not([hidden]) a")?.focus();
+    });
+
+    update();
+    root.dataset.ready = "";
+  }
+</script>

@@ -5,7 +5,8 @@
 //
 // The logos scroll slowly in a loop, as on the old club site (owner, 28. 9. 2026; kept by Maj, 30. 10. 2026). This is more motion
 // than SPEC.md §9.6 allows, so it follows WCAG 2.2.2: a button stops it, hover and keyboard focus pause it,
-// and with "reduce motion" or without JS the logos stand still and wrap. The second copy of the list only
+// and with "reduce motion" or without JS the logos stand still in the same single row, which then scrolls by hand
+// (Maj, 23. 12. 2026: one row, never wrapped). The second copy of the list only
 // makes the loop seamless: hidden from screen readers and from the keyboard (inert).
 import { Image } from "astro:assets";
 import { loadSponsors } from "../lib/sponsors.ts";
@@ -32,11 +33,11 @@ const logoClass = "h-12 w-28 object-contain sm:h-16 sm:w-32";
             <span class="sr-only"> pomikanje logotipov</span>
           </button>
         </div>
-        <div class="sponsor-viewport mt-4">
+        <div class="sponsor-viewport mt-4" role="group" aria-label="Logotipi sponzorjev" tabindex="0" data-sponsors-viewport>
           <div class="sponsor-track">
             {[false, true].map((copy) => (
               <ul
-                class="sponsor-list flex flex-wrap items-center gap-x-8 gap-y-4"
+                class="sponsor-list flex items-center gap-x-8"
                 aria-hidden={copy ? "true" : undefined}
                 inert={copy}
                 hidden={copy}
@@ -63,6 +64,10 @@ const logoClass = "h-12 w-28 object-contain sm:h-16 sm:w-32";
 }
 
 <style>
+  .sponsor-viewport {
+    overflow-x: auto;
+  }
+
   /* Only with JS and without "reduce motion" (the script sets data-marquee). One row, both copies side by side;
      moving by half the track lands on the start of the copy, so the loop has no jump. */
   [data-marquee] .sponsor-viewport {
@@ -77,7 +82,6 @@ const logoClass = "h-12 w-28 object-contain sm:h-16 sm:w-32";
 
   /* padding = gap-x-8, so the space after the last logo equals the space between logos. */
   [data-marquee] .sponsor-list {
-    flex-wrap: nowrap;
     padding-right: calc(var(--spacing) * 8);
   }
 
@@ -112,6 +116,7 @@ const logoClass = "h-12 w-28 object-contain sm:h-16 sm:w-32";
     copy.hidden = false;
     toggle.hidden = false;
     section.dataset.marquee = "on";
+    section.querySelector("[data-sponsors-viewport]")?.removeAttribute("tabindex"); // nothing to scroll by hand
 
     toggle.addEventListener("click", () => {
       const paused = section.dataset.marquee === "paused";

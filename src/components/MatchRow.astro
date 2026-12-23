@@ -1,48 +1,37 @@
 ---
-// One match as a row, not a card (SPEC.md §7.3, §9.5). Mobile first, three short lines:
-//   sob 10. 10. 17:00                13:6 / Podrobnosti
+// One match as a row on a team page (SPEC.md §7.2, §9.5); /tekme and the home page have their own lists.
+// Mobile first, three short lines:
+//   sob 10. 10. 17:00             Zmaga 13:6 / Podrobnosti
 //   FBK Loka – KAC Floorball
-//   Člani IFL   Dvorana Poden, Škofja Loka
-// On desktop: date | teams + details | result.
-// variant "vse":   general list. Result home:away, label = team + competition.
-// variant "ekipa": team page. Result from the club's side ("Zmaga 13:6"), label = doma / v gosteh.
+//   doma   Dvorana Poden, Škofja Loka
+// On desktop: date | teams + details | result. The result is from the club's side.
 // On match day the link of an upcoming game reads "V živo na FloorballFlash" (SPEC.md §5.8).
 // "Today" depends on the visitor's clock, so the script below decides it, not the build.
 // The whole row opens the match on FloorballFlash (the link's ::after covers the row) and turns grey
-// under the mouse, so it reads as one clickable item. data-kraj feeds the "Doma / V gosteh" filter.
+// under the mouse, so it reads as one clickable item.
 // FloorballFlash opens in a new tab, marked for sight and screen readers (NewTabIcon).
 import { formatDayShort, formatTime } from "../lib/format.ts";
-import { scoreForLoka, scoreHomeAway } from "../lib/matches.ts";
+import { scoreForLoka, venueText } from "../lib/matches.ts";
 import type { Match } from "../lib/types.ts";
 import NewTabIcon from "./NewTabIcon.astro";
 import TeamLogo from "./TeamLogo.astro";
 
 interface Props {
   match: Match;
-  variant: "vse" | "ekipa";
-  /** Team name for the label in the general list, e.g. "Člani". */
-  selekcijaIme?: string;
 }
 
-const { match, variant, selekcijaIme = "" } = Astro.props;
+const { match } = Astro.props;
 const ours = { ime: match.ekipaLoka, logo: null };
 const theirs = match.nasprotnik;
 const [home, away] = match.doma ? [ours, theirs] : [theirs, ours];
 
-// Venue with the town, unless the venue name already contains it ("Alterlaa, Wien").
-const venue = match.prizorisce
-  ? [match.prizorisce.ime, match.prizorisce.ime.includes(match.prizorisce.kraj) ? "" : match.prizorisce.kraj]
-      .filter(Boolean)
-      .join(", ")
-  : "";
+const venue = venueText(match);
 const finished = match.stanje === "koncana";
-const score = variant === "vse" ? scoreHomeAway(match) : scoreForLoka(match);
+const score = scoreForLoka(match);
 ---
 
 <li
   class="match-row relative -mx-3 grid grid-cols-[1fr_auto] items-center gap-x-4 rounded-field px-3 py-3 md:grid-cols-[9rem_1fr_auto]"
-  data-selekcija={match.selekcija}
-  data-kraj={match.doma ? "doma" : "gosti"}
   data-start={match.zacetek}
 >
   <p class="font-bold tabular-nums">
@@ -77,15 +66,7 @@ const score = variant === "vse" ? scoreHomeAway(match) : scoreForLoka(match);
       <span class="inline-flex items-center gap-2"><TeamLogo file={away.logo} />{away.ime}</span>
     </p>
     <p class="flex flex-wrap gap-x-4 text-small text-muted">
-      {
-        variant === "vse" ? (
-          <span>
-            <span class="font-semibold text-ink">{selekcijaIme}</span> {match.tekmovanje}
-          </span>
-        ) : (
-          <span class="font-semibold text-ink">{match.doma ? "doma" : "v gosteh"}</span>
-        )
-      }
+      <span class="font-semibold text-ink">{match.doma ? "doma" : "v gosteh"}</span>
       {venue && <span>{venue}</span>}
     </p>
   </div>

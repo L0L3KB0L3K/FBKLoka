@@ -1,0 +1,231 @@
+---
+// Matches grouped by day, direction "Dan tekme" (SPEC.md §7.3): the big date once, then all matches of that day.
+// Phone: the date is a line above the matches. From 1024 px: a column on the left that stays in view on a long day.
+// The nearest day is on yellow (data-first, set by the page script, because the build does not know today's date).
+// Result: home:away, like the order of the teams. "Zmaga" is on yellow; the word says it too, so colour is not the only
+// sign. A match between two of our own teams has no such word. The whole row opens the match on FloorballFlash.
+import { formatDayMonth, formatTime, formatWeekday, plainName } from "../lib/format.ts";
+import { groupByDay, isAtPoden, scoreForLoka, scoreHomeAway, teamLabel, venueText } from "../lib/matches.ts";
+import type { Match } from "../lib/types.ts";
+import NewTabIcon from "./NewTabIcon.astro";
+import TeamLogo from "./TeamLogo.astro";
+
+interface Props {
+  matches: Match[];
+  /** Team slug -> team name. */
+  teamNames: Record<string, string>;
+}
+
+const { matches, teamNames } = Astro.props;
+
+const isOurs = (match: Match) => match.nasprotnik.ime.startsWith("FBK Loka");
+const sides = (match: Match) => {
+  const ours = { ime: match.ekipaLoka, logo: null };
+  // Our own logo is drawn for a dark background, so a match of U17 A and B has no logos.
+  const theirs = { ime: plainName(match.nasprotnik.ime), logo: isOurs(match) ? null : match.nasprotnik.logo };
+  return match.doma ? [ours, theirs] : [theirs, ours];
+};
+const outcome = (match: Match) => (isOurs(match) ? "" : scoreForLoka(match).split(" ")[0]);
+---
+
+{
+  groupByDay(matches).map((day) => (
+    <section class="day" data-day>
+      <h3 class="day-date">
+        <time datetime={day.date} class="day-sticky">
+          <span class="text-lead font-semibold [font-stretch:100%]">{formatWeekday(day.matches[0].zacetek)}</span>
+          <span class="display text-day whitespace-nowrap">{formatDayMonth(day.matches[0].zacetek)}</span>
+        </time>
+      </h3>
+      <ul>
+        {day.matches.map((match) => {
+          const [home, away] = sides(match);
+          const word = outcome(match);
+          return (
+            <li
+              class="match"
+              data-start={match.zacetek}
+              data-selekcija={match.selekcija}
+              data-kraj={isAtPoden(match) ? "poden" : "drugod"}
+            >
+              <p class="match-time font-bold tabular-nums">
+                <time datetime={match.zacetek}>{formatTime(match.zacetek)}</time>
+              </p>
+              <div class="match-main">
+                <p class="match-teams font-bold">
+                  <span class="inline-flex items-start gap-2 lg:items-center">
+                    {home.logo ? <TeamLogo file={home.logo} /> : <span class="size-6 lg:hidden" />}
+                    {home.ime}
+                  </span>
+                  <span class="match-dash" aria-hidden="true">
+                    –
+                  </span>
+                  <span class="sr-only"> proti </span>
+                  <span class="inline-flex items-start gap-2 lg:items-center">
+                    {away.logo ? <TeamLogo file={away.logo} /> : <span class="size-6 lg:hidden" />}
+                    {away.ime}
+                  </span>
+                </p>
+                <p class="mt-1 text-small">
+                  <span class="font-semibold">{teamLabel(match, teamNames[match.selekcija] ?? "")}</span>, {match.tekmovanje}
+                </p>
+                {match.prizorisce && (
+                  <p class:list={["text-small", isAtPoden(match) ? "font-semibold" : "text-muted"]}>{venueText(match)}</p>
+                )}
+              </div>
+              <p class="match-end">
+                <a href={match.ffUrl} target="_blank" rel="noopener" class="match-link">
+                  {match.stanje === "koncana" ? (
+                    <Fragment>
+                      <span class="display text-score">{scoreHomeAway(match)}</span>
+                      <span class="sr-only">, podrobnosti na FloorballFlash</span>
+                    </Fragment>
+                  ) : (
+                    <Fragment>
+                      <span class="match-label font-semibold" data-label>
+                        Podrobnosti
+                      </span>
+                      <span class="sr-only"> na FloorballFlash</span>
+                    </Fragment>
+                  )}
+                  <NewTabIcon class="size-4" />
+                </a>
+                {word && <span class:list={["text-small", word === "Zmaga" ? "bg-ball px-2 font-bold" : "text-muted"]}>{word}</span>}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))
+}
+
+<style>
+  .day {
+    border-top: 3px solid var(--color-ink);
+  }
+
+  .day-sticky {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 0 0.75rem;
+    padding: 1rem 0.75rem 0.75rem;
+  }
+
+  .day[data-first] .day-date {
+    background-color: var(--color-ball);
+  }
+
+  /* Phone: time | teams, competition and hall under each other | result. */
+  .match {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.25rem 1fr auto;
+    gap: 0 0.75rem;
+    padding: 1rem 0.75rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .match-teams {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .match-dash {
+    display: none;
+  }
+
+  .match-end {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+  }
+
+  /* Phone: only the icon, the word would leave no room for the teams. On match day the script shows it ("Danes", "V živo"). */
+  .match-label:not([data-label="now"]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .match-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    text-decoration: none;
+  }
+
+  /* The ::after covers the row: one click target, one link for screen readers. */
+  .match-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .match-link:focus-visible {
+    outline: none;
+  }
+
+  .match-link:focus-visible::after {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -4px;
+  }
+
+  @media (width >= 64rem) {
+    .day {
+      display: grid;
+      grid-template-columns: 15rem 1fr;
+    }
+
+    .day-sticky {
+      position: sticky;
+      top: 5rem; /* under the header */
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 1.25rem 1.25rem 1.5rem;
+    }
+
+    .match {
+      grid-template-columns: 4rem 1fr auto;
+      align-items: center;
+      gap: 0 1.5rem;
+      padding: 1rem 1.25rem;
+    }
+
+    .match:first-child {
+      border-top: 0;
+    }
+
+    .match-teams {
+      flex-flow: row wrap;
+      gap: 0 0.5rem;
+      font-size: var(--text-lead);
+    }
+
+    .match-dash {
+      display: inline;
+    }
+
+    .match-label:not([data-label="now"]) {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .match:hover {
+      background-color: var(--color-court);
+    }
+
+    .match:hover .match-link {
+      text-decoration: underline;
+    }
+  }
+</style>

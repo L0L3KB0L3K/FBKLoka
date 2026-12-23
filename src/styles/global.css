@@ -120,6 +120,27 @@
   word-spacing: 0.06em;
 }
 
+/* A choice above a list (home page, /tekme, /novice): text with a yellow bar under the selected one, 44 px high.
+   Yellow is a shape here, the text stays black. */
+@utility choice {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border-block: 4px solid transparent;
+  color: var(--color-muted);
+  font-weight: 650;
+  text-decoration: none;
+  &[aria-current="true"] {
+    border-bottom-color: var(--color-ball);
+    color: var(--color-ink);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--color-ink);
+    }
+  }
+}
+
 /* Rendered Markdown (pages from src/content/strani): readable line length, spacing, lists. */
 @utility prose {
   max-width: 70ch;

@@ -521,7 +521,7 @@ Namen: v 3 sekundah pokaže, kdaj je naslednja tekma, in pripelje novega starša
 4. **Novice** (`HomeNews`). Velika je zadnja ročno napisana novica; med ostalimi je največ en povzetek tedna.
 5. **Zadnji rezultati in lestvica** (`ResultsBand`), na črni podlagi.
 6. **Igralec tedna** (20.3).
-7. **Sponzorji.** Pas z logotipi v nogi vsake strani, ne samo na naslovnici.
+7. **Sponzorji.** Pas z logotipi v nogi vsake strani, vedno v eni vrsti, ki se počasi vrti (Maj, 23. 12. 2026).
 
 ### 7.2 `/ekipe/[slug]`
 
@@ -556,9 +556,15 @@ Mobilno: povzetek nad zavihki, zavihki vodoravno drsni.
 
 ### 7.3 `/tekme`
 
-- Dve sekciji: **Prihodnje** (zgoraj) in **Odigrane** (najnovejše prve). Znotraj grupirano po tednih.
-- En filter: selekcija (`?s=u15`). Brez JS so prikazane vse tekme.
-- Vrstica: datum, ura, selekcija, tekma (domači – gostje), dvorana, rezultat ali "Podrobnosti" (FF povezava).
+- Dva pogleda: **Prihodnje** (privzeto) in **Odigrane** (`?pogled=odigrane`, najnovejše prve). Prej je bilo oboje na eni,
+  zelo dolgi strani (23. 12. 2026).
+- Izbira ekipe (`?s=u15`) in dvorane (`?kraj=poden` ali `drugod`). Po dvorani, ne po domačinu: mladinski turnir v Poljanah
+  ima tudi "domačo" ekipo. Brez zadetka piše "Za to izbiro ni tekem."
+- Grupirano po dnevih (`MatchDays`): velik datum enkrat, ob njem tekme tega dne. Najbližji dan je na rumeni.
+- Najprej je vidnih približno 12 tekem (celi dnevi), gumb "Pokažite še …" odpre ostale.
+- Vrstica: ura, tekma (domači – gostje), ekipa in tekmovanje, dvorana, na desni velik rezultat z besedo "Zmaga" na rumeni
+  ali povezava na FloorballFlash. Na dan tekme piše "Danes", od začetka "V živo", po 3 urah brez podatka "Rezultat".
+- Brez JS sta oba seznama na strani, vsak s svojim naslovom.
 
 ### 7.4 `/treningi`
 
@@ -611,8 +617,8 @@ Kontakt je dosegljiv z enim klikom z vsake strani (noga).
 | `MatchBoard` | Hero z naslednjo tekmo in odštevanjem |
 | `NextMatches` | Naslednje 4 tekme na naslovnici z izbiro ekipe |
 | `HomeNews`, `ResultsBand` | Novice ter rezultati z lestvico na naslovnici |
-| `MatchRow` | Ena tekma v seznamu |
-| `MatchList` | Seznam tekem z grupiranjem |
+| `MatchRow` | Ena tekma na strani ekipe |
+| `MatchDays` | Tekme po dnevih na `/tekme` |
 | `TeamSummary` | Levi stolpec na strani selekcije |
 | `Tabs` | Dostopni zavihki (ARIA `tablist`), delujejo brez JS |
 | `TrainingTable` | Urnik treningov |

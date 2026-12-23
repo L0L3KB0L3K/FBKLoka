@@ -51,7 +51,7 @@ Pravila v SPEC §9.6: samo kjer potrdi dejanje, največ 250 ms za UI, `prefers-r
 
 | Element | Gibanje |
 |---|---|
-| Trak sponzorjev | Počasna zanka 35 s, gumb za ustavitev, ustavi se pod miško in fokusom, brez z "reduce motion" (odločitev kluba 28. 9., Maj jo je potrdil 30. 10. 2026) |
+| Trak sponzorjev | Počasna zanka 35 s, gumb za ustavitev, vedno ena vrsta, ustavi se pod miško in fokusom, z "reduce motion" miruje (odločitev kluba 28. 9., Maj jo je potrdil 30. 10. 2026) |
 | Mobilni meni, gumbi, povezave, kartice novic | `--ease-out`, `--dur-*` tokeni |
 
 ## Komponente s stanji

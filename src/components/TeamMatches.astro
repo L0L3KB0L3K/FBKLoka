@@ -34,7 +34,7 @@ const ListHeading = nested ? "h4" : "h3";
             <section>
               <ListHeading>Prihodnje</ListHeading>
               <ul class="mt-2">
-                {c.prihodnje.map((match) => <MatchRow match={match} variant="ekipa" />)}
+                {c.prihodnje.map((match) => <MatchRow match={match} />)}
               </ul>
             </section>
           )}
@@ -42,7 +42,7 @@ const ListHeading = nested ? "h4" : "h3";
             <section class="mt-10">
               <ListHeading>Odigrane</ListHeading>
               <ul class="mt-2">
-                {c.odigrane.map((match) => <MatchRow match={match} variant="ekipa" />)}
+                {c.odigrane.map((match) => <MatchRow match={match} />)}
               </ul>
             </section>
           )}
@@ -57,7 +57,7 @@ const ListHeading = nested ? "h4" : "h3";
           <section>
             <ListHeading>Prihodnje</ListHeading>
             <ul class="mt-2">
-              {c.prihodnje.map((match) => <MatchRow match={match} variant="ekipa" />)}
+              {c.prihodnje.map((match) => <MatchRow match={match} />)}
             </ul>
           </section>
         )}
@@ -65,7 +65,7 @@ const ListHeading = nested ? "h4" : "h3";
           <section class="mt-10">
             <ListHeading>Odigrane</ListHeading>
             <ul class="mt-2">
-              {c.odigrane.map((match) => <MatchRow match={match} variant="ekipa" />)}
+              {c.odigrane.map((match) => <MatchRow match={match} />)}
             </ul>
           </section>
         )}

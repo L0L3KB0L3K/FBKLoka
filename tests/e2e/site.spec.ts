@@ -6,7 +6,7 @@
 // 5. the sponsor strip scrolls, the button stops it, and it stands still with "reduce motion" (WCAG 2.2.2),
 // 6. on a phone the home page shows the club, "Vpis" and the date of the match at once, the match choice switches the
 //    four matches in place, and league tables show the points,
-// 7. the "Doma / V gosteh" filter on /tekme shows only matches of that venue,
+// 7. /tekme: upcoming or played, team and hall, a short list with a button for the rest, matches without a result yet,
 // 8. a match that ended gets a line "Odigrano" under the board with a link to the result (SPEC.md §20.4),
 // 9. at 320 CSS px no page scrolls sideways (WCAG 1.4.10; the /treningi table did, audit 30. 10. 2026),
 // 10. the yellow notice strip above the header links to the 1 % dohodnine news while it is active (src/lib/announcement.ts).
@@ -114,6 +114,9 @@ test("sponsors: the button stops the scrolling, reduced motion keeps them still"
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   await expect(strip).not.toHaveAttribute("data-marquee");
+  // Still, but in the same single row (Maj, 23. 12. 2026).
+  const tops = await strip.locator("li:visible").evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top + item.clientHeight / 2)));
+  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(2);
   await expect(page.getByRole("button", { name: /pomikanje logotipov/ })).toBeHidden();
 });
 
@@ -176,18 +179,81 @@ test("standings on a phone: the points column is visible without scrolling", asy
   }
 });
 
-test("matches filter: Doma shows only home matches, the URL keeps it", async ({ page }) => {
+test("matches: opens with the upcoming ones, Odigrane shows only results, the URL keeps the choice", async ({ page }) => {
   await page.goto("/tekme/");
-  const rows = page.locator("[data-kraj]");
-  const total = await rows.count();
-  await page.getByRole("link", { name: "Doma", exact: true }).click();
-  await expect(page).toHaveURL(/kraj=doma/);
-  const visible = page.locator("[data-kraj]:visible");
-  for (const value of await visible.evaluateAll((items) => items.map((item) => item.getAttribute("data-kraj")))) {
-    expect(value).toBe("doma");
+  await expect(page.locator("[data-view=odigrane]")).toBeHidden();
+  await expect(page.locator("[data-day][data-first]")).toHaveCount(1); // the nearest day is on yellow
+  await page.getByRole("link", { name: "Odigrane", exact: true }).click();
+  await expect(page).toHaveURL(/\?pogled=odigrane$/);
+  await expect(page.locator("[data-view=prihodnje]")).toBeHidden();
+  await expect(page.locator("[data-start]:visible").first()).toContainText(/\d+:\d+/);
+
+  // The choice survives a reload and combines with a team and a place.
+  await page.getByRole("link", { name: "Člani", exact: true }).click();
+  await page.getByRole("link", { name: "Na Podnu", exact: true }).click();
+  await page.reload();
+  await expect(page).toHaveURL(/\?pogled=odigrane&s=clani&kraj=poden$/);
+  const shown = page.locator("[data-start]:visible");
+  expect(await shown.count()).toBeGreaterThan(0);
+  for (const row of await shown.evaluateAll((rows) => rows.map((r) => [r.dataset.selekcija, r.dataset.kraj]))) {
+    expect(row).toEqual(["clani", "poden"]);
   }
-  await page.getByRole("link", { name: "Vse", exact: true }).click();
-  await expect(visible).toHaveCount(total);
+});
+
+test("matches: a long list opens short, the button brings the rest and moves the focus there", async ({ page }) => {
+  await page.goto("/tekme/");
+  const rows = page.locator("[data-view=prihodnje] [data-start]");
+  const more = page.getByRole("button", { name: /^Pokažite še \d+/ });
+  test.skip((await more.count()) === 0, "a short list in the data");
+  const before = await page.locator("[data-start]:visible").count();
+  await more.focus();
+  await page.keyboard.press("Enter");
+  await expect(more).toBeHidden();
+  await expect(page.locator("[data-start]:visible")).toHaveCount(await rows.count());
+  expect(await page.evaluate(() => [...document.querySelectorAll("[data-start]")].findIndex((r) => r.contains(document.activeElement)))).toBe(before);
+});
+
+test("matches: a match that is over but has no result yet links to the result and gives up the yellow day", async ({ page }) => {
+  await page.goto("/tekme/");
+  const start = await page.locator("[data-view=prihodnje] [data-start]").first().getAttribute("data-start");
+  test.skip(!start, "no upcoming match in the data");
+  await page.clock.setFixedTime(new Date(Date.parse(start as string) - 60 * 60 * 1000));
+  await page.goto("/tekme/");
+  await expect(page.locator("[data-start]:visible").first()).toContainText("Danes");
+  await page.clock.setFixedTime(new Date(Date.parse(start as string) + 30 * 60 * 1000));
+  await page.goto("/tekme/");
+  await expect(page.locator("[data-start]:visible").first()).toContainText("V živo");
+  await page.clock.setFixedTime(new Date(Date.parse(start as string) + 40 * 60 * 60 * 1000));
+  await page.goto("/tekme/");
+  await expect(page.locator("[data-start]:visible").first()).toContainText("Rezultat");
+  await expect(page.locator("[data-day]").first()).not.toHaveAttribute("data-first");
+});
+
+test("matches: a link to the results does not jump while loading, and works when the script fails", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { shift: number }).shift = 0;
+    if (!PerformanceObserver.supportedEntryTypes.includes("layout-shift")) return; // Safari
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) (window as unknown as { shift: number }).shift += (entry as unknown as { value: number }).value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto("/tekme/?pogled=odigrane");
+  await expect(page.locator("[data-start]:visible").first()).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(0.1);
+
+  await page.route("**/*.js", (route) => route.abort());
+  await page.goto("/tekme/");
+  await expect(page.locator("[data-start]").first()).toBeVisible();
+});
+
+test("matches: a choice without matches says so", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-23T12:00:00+01:00"));
+  await page.goto("/tekme/?s=svigalice&kraj=poden");
+  const shown = await page.locator("[data-start]:visible").count();
+  const message = page.getByRole("status");
+  if (shown === 0) await expect(message).toHaveText("Za to izbiro ni tekem.");
+  else await expect(message).toHaveText(/^\d+ tek/);
 });
 
 test("played: after a match ends, a line under the board links to the result on FloorballFlash", async ({ page }) => {

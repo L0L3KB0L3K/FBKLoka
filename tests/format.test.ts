@@ -1,8 +1,8 @@
 // Tests for date formatting in Europe/Ljubljana and match list helpers (SPEC.md §7.3, §10).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatDate, formatDateLong, formatDayShort, formatTime, formatWeek, weekStart } from "../src/lib/format.ts";
-import { groupByWeek, scoreForLoka, scoreHomeAway, shareTwinResults, splitByState, uniqueGames } from "../src/lib/matches.ts";
+import { formatDate, formatDateLong, formatDayShort, formatTime, isoDay } from "../src/lib/format.ts";
+import { groupByDay, scoreForLoka, scoreHomeAway, shareTwinResults, splitByState, uniqueGames } from "../src/lib/matches.ts";
 import type { TimelineEntry } from "../src/lib/timeline.ts";
 import type { Match } from "../src/lib/types.ts";
 
@@ -26,15 +26,10 @@ test("news date: a date-only value (UTC midnight) stays on the same day in Ljubl
   assert.equal(formatDate("2025-12-07T00:00:00.000Z"), "7. december 2025"); // winter time, +01:00
 });
 
-test("weeks start on Monday, also across the DST change", () => {
-  assert.equal(weekStart("2026-10-10T17:00:00+02:00"), "2026-10-05"); // Saturday
-  assert.equal(weekStart("2026-10-05T00:10:00+02:00"), "2026-10-05"); // Monday just after midnight
-  assert.equal(weekStart("2026-10-25T13:00:00+01:00"), "2026-10-19"); // Sunday, clocks went back
-});
-
-test("week headings", () => {
-  assert.equal(formatWeek("2026-10-05"), "5.–11. oktober");
-  assert.equal(formatWeek("2026-09-28"), "28. september – 4. oktober");
+test("the calendar day is the one in Ljubljana, also just after midnight and across the DST change", () => {
+  assert.equal(isoDay("2026-10-05T00:10:00+02:00"), "2026-10-05");
+  assert.equal(isoDay("2026-10-04T22:10:00Z"), "2026-10-05");
+  assert.equal(isoDay("2026-10-25T23:30:00Z"), "2026-10-26"); // clocks went back that night
 });
 
 const base: Match = {
@@ -69,14 +64,18 @@ test("scores: home – away in general lists, FBK Loka's side on team pages", ()
   assert.equal(scoreForLoka({ ...base, rezultat: { loka: 3, nasprotnik: 3 } }), "Neodločeno 3:3");
 });
 
-test("finished games newest first, upcoming soonest first, grouped by week", () => {
+test("finished games newest first, upcoming soonest first, grouped by day", () => {
   const a: Match = { ...base, id: 1, zacetek: "2026-10-03T10:00:00+02:00" };
   const b: Match = { ...base, id: 2, zacetek: "2026-10-04T10:00:00+02:00" };
   const c: Match = { ...base, id: 3, zacetek: "2026-10-10T10:00:00+02:00", stanje: "prihodnja", rezultat: null };
   const { prihodnje, odigrane } = splitByState([a, b, c]);
   assert.deepEqual(odigrane.map((m) => m.id), [2, 1]);
   assert.deepEqual(prihodnje.map((m) => m.id), [3]);
-  assert.deepEqual(groupByWeek([a, b, c]).map((g) => [g.monday, g.matches.length]), [["2026-09-28", 2], ["2026-10-05", 1]]);
+  assert.deepEqual(groupByDay([a, { ...a, id: 4 }, b, c]).map((g) => [g.date, g.matches.length]), [
+    ["2026-10-03", 2],
+    ["2026-10-04", 1],
+    ["2026-10-10", 1],
+  ]);
 });
 
 test("birth year is shown only when the player is certainly an adult", async () => {
