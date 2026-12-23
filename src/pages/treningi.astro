@@ -1,68 +1,192 @@
 ---
-// /treningi: training times of all teams (SPEC.md §7.4). One card per team with a small table:
-// no sideways scrolling on a phone. Teams without slots and without a training note are not shown.
-// A team that trains with another one (treniraZ, e.g. U19 with Člani) has no card of its own: the host card
-// is titled "Člani in U19" and shows the guest's note (owner, 28. 9. 2026).
-import { loadCollection } from "../lib/content.ts";
-import TrainingTable from "../components/TrainingTable.astro";
+// /treningi: the training week by day (SPEC.md §7.4), direction "Dan tekme", the same pattern as /tekme: a large day once,
+// next to it who trains, when, with whom and where. Teams that train together share one row, so the youth times are not
+// repeated for every team. Today is on yellow with the word "danes" (the browser decides, not the build).
+// A team that trains with another one (treniraZ, U19 with Člani) is named in the host's row and its note is under the list.
+// Teams without slots and without a note are not shown.
+import Button from "../components/ui/Button.astro";
 import Base from "../layouts/Base.astro";
+import { loadCollection } from "../lib/content.ts";
+import { weekSchedule } from "../lib/schedule.ts";
 import { isSet } from "../lib/site.ts";
 import { getTrainings } from "../lib/trainings.ts";
 
-const teams = (await loadCollection("selekcije")).sort((a, b) => a.data.vrstniRed - b.data.vrstniRed);
-const coaches = new Map((await loadCollection("trenerji")).map((coach) => [coach.id, coach.data.ime]));
-const trainings = await getTrainings();
+const all = (await loadCollection("selekcije")).toSorted((a, b) => b.data.vrstniRed - a.data.vrstniRed); // youngest first
+const coachNames = new Map((await loadCollection("trenerji")).map((coach) => [coach.id, coach.data.ime]));
 
-const cards = teams
-  .filter((team) => !team.data.treniraZ)
-  .map((team) => {
-    const guests = teams.filter((other) => other.data.treniraZ === team.id);
-    return {
-      team,
-      guests,
-      notes: [team, ...guests].map((t) => t.data.treningiOpomba).filter((note): note is string => isSet(note)),
-      trainings: trainings.filter((t) => t.selekcija === team.id),
-      coaches: team.data.trenerji.map((id) => coaches.get(id)).filter((name): name is string => Boolean(name)),
-    };
-  })
-  .filter((card) => card.trainings.length > 0 || card.notes.length > 0);
+const teams = all.map((team) => ({
+  id: team.id,
+  /** The team and the teams that train with it. */
+  names: [team, ...all.filter((other) => other.data.treniraZ === team.id)].map(({ id, data }) => ({ id, ime: data.ime })),
+  coaches: team.data.trenerji.map((id) => coachNames.get(id)).filter((name): name is string => Boolean(name)),
+}));
+const week = weekSchedule(teams, await getTrainings());
+const notes = all.map((team) => team.data.treningiOpomba).filter((note): note is string => isSet(note));
+
+/** What stands before a name in a Slovenian list: "U13, U15 in U17". */
+const joint = (index: number, count: number) => (index === 0 ? "" : index === count - 1 ? " in " : ", ");
 ---
 
 <Base title="Treningi floorballa v Škofji Loki" description="Urnik treningov floorballa v Škofji Loki za vse selekcije FBK Loka, od U9 do članov.">
-  <div class="page-wrap py-12">
+  <div class="page-wrap pt-12 pb-14">
     <h1>Treningi</h1>
 
-    {
-      cards.length > 0 && (
-        <div class="mt-10 grid gap-6 md:grid-cols-2">
-          {cards.map(({ team, guests, notes, trainings, coaches }) => (
-            <section aria-labelledby={`treningi-${team.id}`} class="rounded-card border border-line bg-paper p-4 sm:p-6">
-              <h2 id={`treningi-${team.id}`} class="text-h3">
-                <a href={`/ekipe/${team.id}/`}>{team.data.ime}</a>
-                {guests.map((guest) => (
-                  <Fragment>
-                    {" in "}
-                    <a href={`/ekipe/${guest.id}/`}>{guest.data.ime}</a>
-                  </Fragment>
-                ))}
+    <div class="mt-6 lg:mt-8">
+      {
+        week.map((day) => (
+          <section class="day" data-dan={day.dan} aria-labelledby={`dan-${day.dan}`}>
+            <div class="day-name">
+              <h2 id={`dan-${day.dan}`} class="text-teams first-letter:uppercase">
+                {day.dan}
               </h2>
-              {coaches.length > 0 && (
-                <p class="mt-1 text-small text-muted">
-                  {coaches.length > 1 ? "Trenerji" : "Trener"}: {coaches.join(", ")}
-                </p>
-              )}
-              {notes.map((note) => (
-                <p class="mt-4">{note}</p>
-              ))}
-              {trainings.length > 0 && (
-                <div class="mt-4">
-                  <TrainingTable trainings={trainings} caption={`Treningi ${team.data.ime}`} />
-                </div>
-              )}
-            </section>
+              <p class="text-lead font-semibold" data-today hidden>
+                danes
+              </p>
+            </div>
+            <ul>
+              {day.slots.map(({ training, teams, notes }) => {
+                const names = teams.flatMap((team) => team.names);
+                return (
+                  <li class="slot">
+                    <h3 class="display text-score">
+                      {names.map(({ id, ime }, i) => (
+                        <Fragment>
+                          {joint(i, names.length)}
+                          <a href={`/ekipe/${id}/`} class="name">{ime}</a>
+                        </Fragment>
+                      ))}
+                    </h3>
+                    <p class="text-lead font-bold tabular-nums">
+                      {training.od}–{training.do}
+                    </p>
+                    <p>
+                      <a href={training.dvorana.zemljevid} class="font-semibold">{training.dvorana.ime}</a>
+                      <span class="block text-small text-muted">{training.dvorana.naslov.split(",")[0]}</span>
+                    </p>
+                    {(teams[0].coaches.length > 0 || notes.length > 0) && (
+                      <p class="slot-more text-small text-muted">
+                        {[teams[0].coaches.join(", "), ...notes].filter(Boolean).join(". ")}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+    {
+      notes.length > 0 && (
+        <div class="border-t-3 border-ink pt-4">
+          {notes.map((note) => (
+            <p>{note}</p>
           ))}
         </div>
       )
     }
   </div>
+
+  {/* The next step for a new parent, who often lands here from a search. */}
+  <section aria-labelledby="prvi-treningi" class="bg-ball text-ink">
+    <div class="page-wrap flex flex-col gap-6 py-10 lg:flex-row lg:items-center lg:justify-between lg:py-14">
+      <div>
+        <h2 id="prvi-treningi" class="text-h1">Prvi treningi so brezplačni</h2>
+        <p class="mt-3 max-w-text text-lead">Otrok pride na nekaj treningov in vidi, ali mu je floorball všeč.</p>
+      </div>
+      <Button href="/vpis/" variant="on-paper" size="lg" arrow class="self-start lg:self-center">Vpišite otroka</Button>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .day {
+    border-top: 3px solid var(--color-ink);
+  }
+
+  .day-name {
+    display: flex;
+    align-items: baseline;
+    gap: 0 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .day-name p[hidden] {
+    display: none;
+  }
+
+  .day[data-current] .day-name {
+    background-color: var(--color-ball);
+  }
+
+  /* Phone: teams, then time and hall side by side, then coaches. */
+  .slot {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 1.5rem;
+    padding: 1rem 0.75rem 1.25rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .slot h3,
+  .slot-more {
+    grid-column: 1 / -1;
+  }
+
+  /* A thin line under names this large; under the mouse it gets thicker, like every link. */
+  .name {
+    text-underline-offset: 0.12em;
+  }
+
+  @media (width >= 48rem) {
+    .slot {
+      grid-template-columns: 1fr 8rem 13rem;
+      align-items: start;
+    }
+
+    .slot h3 {
+      grid-column: 1;
+    }
+
+    .slot-more {
+      grid-area: 2 / 1;
+    }
+
+    .slot > :nth-child(3) {
+      grid-row: 1 / span 2;
+      grid-column: 3;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .day {
+      display: grid;
+      grid-template-columns: 18rem 1fr;
+    }
+
+    .day-name {
+      flex-direction: column;
+      padding: 1.25rem;
+    }
+
+    .slot {
+      padding: 1.25rem;
+    }
+
+    .slot:first-child {
+      border-top: 0;
+    }
+  }
+</style>
+
+<script>
+  // Marks today. It says only which day it is: the site does not know about holidays.
+  import { currentTime } from "../lib/clock.ts";
+  import { formatWeekday } from "../lib/format.ts";
+
+  const day = document.querySelector<HTMLElement>(`[data-dan="${formatWeekday(currentTime().toISOString())}"]`);
+  if (day) {
+    day.dataset.current = "";
+    day.querySelector<HTMLElement>("[data-today]")!.hidden = false;
+  }
+</script>

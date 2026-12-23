@@ -562,8 +562,15 @@ besedilom (28. 9. 2026).
 
 ### 7.4 `/treningi`
 
-Ena tabela, grupirana po selekcijah: selekcija, dan, ura, dvorana (povezava na zemljevid), trener.
-Mobilno: kartica na selekcijo, ne vodoravno drsenje tabele.
+Smer "Dan tekme" (23. 12. 2026): urnik po dnevih, enak vzorec kot `/tekme`.
+
+- Velik dan enkrat, ob njem termini tega dne: ekipe (povezava na stran ekipe), ura, dvorana (povezava na zemljevid) z
+  naslovom in trenerji. Dan brez termina se ne izriše.
+- Ekipe, ki trenirajo skupaj (ista ura, dvorana in trenerji), so v eni vrstici (`weekSchedule`). Opomba "Skupaj z …" se tam ne
+  ponovi, druge opombe ostanejo. Prej je bila kartica na ekipo in pet mladinskih kartic z istim urnikom.
+- Ekipa s `treniraZ` (U19) je v vrstici gostitelja, njena opomba je pod seznamom.
+- Današnji dan je na rumeni z besedo "danes". Stran ne pozna praznikov, zato ne piše "naslednji trening".
+- Na koncu rumen pas "Prvi treningi so brezplačni" z gumbom na `/vpis`.
 
 ### 7.5 `/vpis`
 

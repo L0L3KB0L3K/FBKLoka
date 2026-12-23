@@ -7,7 +7,7 @@
 // 6. on a phone the home page shows the club, "Vpis" and the date of the match at once, the match choice switches the
 //    four matches in place, and league tables show the points,
 // 7. /tekme: upcoming or played, team and hall, a short list with a button for the rest, matches without a result yet;
-//    a team page moves on to the next match by itself, tiles on /ekipe line up,
+//    a team page moves on to the next match by itself, tiles on /ekipe line up, /treningi marks today,
 // 8. a match that ended gets a line "Odigrano" under the board with a link to the result (SPEC.md §20.4),
 // 9. at 320 CSS px no page scrolls sideways (WCAG 1.4.10; the /treningi table did, audit 30. 10. 2026),
 // 10. the yellow notice strip above the header links to the 1 % dohodnine news while it is active (src/lib/announcement.ts).
@@ -202,6 +202,17 @@ test("team page: next match on top, matches of all competitions in one list, one
   await page.reload();
   await expect(next).toHaveAttribute("data-start", starts[1]);
   await expect(list.first()).toContainText("Rezultat");
+});
+
+test("trainings: only today is marked, and only when there is training", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-01-13T12:00:00+01:00")); // a Wednesday
+  await page.goto("/treningi/");
+  await expect(page.locator("[data-current]")).toHaveCount(1);
+  await expect(page.locator("[data-current]")).toContainText(/Sreda\s*danes/i);
+  await page.clock.setFixedTime(new Date("2027-01-17T12:00:00+01:00")); // a Sunday
+  await page.reload();
+  await expect(page.locator("[data-current]")).toHaveCount(0);
+  await expect(page.locator("[data-today]:visible")).toHaveCount(0);
 });
 
 test("teams: every team is a tile with one link, a tile without a photo is as high as its neighbour", async ({ page }) => {
