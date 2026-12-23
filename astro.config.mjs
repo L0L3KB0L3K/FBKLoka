@@ -26,6 +26,10 @@ export default defineConfig({
     }),
   ],
 
+  // Lets TeamLogo.astro turn SVG logos into small webp files. "dangerously" is about servers that process images sent by
+  // strangers; here it happens only in the build, with the files in this repository.
+  image: { dangerouslyProcessSVG: true },
+
   vite: {
     // Tailwind 4 through the official Vite plugin (SPEC.md §2).
     // Added by hand: `astro add` fails in this folder because of the "Š" in the path.

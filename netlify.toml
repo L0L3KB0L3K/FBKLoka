@@ -18,7 +18,7 @@
   to = "/klub/"
   status = 301
 
-# Old public team page. Only this exact path: /ekipa/* is used for the hidden plato and prevoz pages (SPEC.md §19).
+# Old public team page (?s=u9 and other teams: public/_redirects, which Netlify reads first). Only this exact path: /ekipa/* is used for the hidden plato and prevoz pages (SPEC.md §19).
 [[redirects]]
   from = "/ekipa/"
   to = "/ekipe/"

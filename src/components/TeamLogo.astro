@@ -1,5 +1,6 @@
 ---
 // Opponent logo from src/data/ff/logos/ (downloaded by scripts/fetch-ff.ts, SPEC.md §5).
+// Always webp: some logos are SVG files of up to 200 kB, shown at 24 px (needs image.dangerouslyProcessSVG in astro.config.mjs).
 // Decorative: the team name is always next to it, so alt is empty. Missing file = nothing rendered.
 import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
@@ -18,7 +19,7 @@ const logo = file ? logos[`/src/data/ff/logos/${file}`]?.default : undefined;
 {
   logo && (
     <span class="inline-flex size-6 shrink-0 items-center justify-center">
-      <Image src={logo} alt="" height={24} densities={[1, 2]} class="max-h-6 w-auto max-w-6 object-contain" />
+      <Image src={logo} alt="" format="webp" height={24} densities={[1, 2]} class="max-h-6 w-auto max-w-6 object-contain" />
     </span>
   )
 }

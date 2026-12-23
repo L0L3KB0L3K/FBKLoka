@@ -88,9 +88,8 @@ const ticket = upcoming.length > 0 || last !== null;
                   <time datetime={match.zacetek}>
                     <span class="flex flex-wrap items-center gap-x-3 text-lead font-bold">
                       {formatWeekday(match.zacetek)} ob {formatTime(match.zacetek)}
-                      <span class="bg-ink px-2 text-ball" data-today hidden>
-                        Danes igramo
-                      </span>
+                      {/* Empty until match day: search engines read hidden text too, and it was there for every match. */}
+                      <span class="bg-ink px-2 text-ball" data-today hidden />
                     </span>
                     <span class="display mt-3 block text-date whitespace-nowrap">{formatDayMonth(match.zacetek)}</span>
                   </time>
@@ -215,7 +214,9 @@ const ticket = upcoming.length > 0 || last !== null;
 
     const current = state.board === null ? null : slides[state.board];
     if (current) {
-      (current.querySelector("[data-today]") as HTMLElement).hidden = !state.today;
+      const today = current.querySelector("[data-today]") as HTMLElement;
+      today.textContent = state.today ? "Danes igramo" : "";
+      today.hidden = !state.today;
       (current.querySelector("[data-live]") as HTMLElement).hidden = !state.today;
       const countdown = formatCountdown(state.msToStart);
       (current.querySelector("[data-countdown]") as HTMLElement).textContent = state.live

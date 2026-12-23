@@ -12,7 +12,7 @@ Ekipa U15 je v soboto v DP U15 v gosteh premagala ekipo VSV Unihockey z 2:1. V s
 
 Ekipa U19 je v nedeljo v DP U19 v gosteh izgubila proti ekipi VSV Unihockey z 2:3.
 
-Švigalice so v nedeljo v 2. SFL doma premagale ekipo ŠD Zelenci s 5:0 (po odločitvi zveze). V nedeljo so v 2. SFL v gosteh premagale ekipo Flooball klub Ljubljana z 10:5.
+Švigalice so v nedeljo v 2. SFL doma premagale ekipo ŠD Zelenci s 5:0 (po odločitvi zveze). V nedeljo so v 2. SFL v gosteh premagale ekipo Floorball klub Ljubljana z 10:5.
 
 ## Naslednji teden
 

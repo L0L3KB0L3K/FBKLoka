@@ -13,7 +13,8 @@ export async function ffRequest<T>(operationName: string, query: string, variabl
     signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const body = (await response.json()) as GraphQlResponse<T>;
+  // FloorballFlash spells one club "Flooball klub Ljubljana". Corrected here, so pages, calendars and summaries all get it right.
+  const body = JSON.parse((await response.text()).replaceAll("Flooball", "Floorball")) as GraphQlResponse<T>;
   if (body.errors?.length) throw new Error(body.errors.map((e) => e.message).join("; "));
   if (!body.data) throw new Error("Empty response");
   return body.data;

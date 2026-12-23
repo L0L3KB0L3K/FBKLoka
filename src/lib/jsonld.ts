@@ -16,6 +16,8 @@ export function organization(site: URL, naslov: string | null, sameAs: string[])
     "@context": CONTEXT,
     "@type": "SportsOrganization",
     name: "FBK Loka",
+    // The registered name, so search engines connect the site with the business register.
+    alternateName: "Floorball klub Loka",
     sport: "Floorball",
     url: site.href,
     logo: new URL("/og.png", site).href,

@@ -4,5 +4,7 @@ Allow: /
 Disallow: /ekipa/
 # /ekipa/ itself only redirects the old team page to /ekipe/ (netlify.toml). Crawlers must see that redirect.
 Allow: /ekipa/$
+# The old site had one address per team, /ekipa/?s=u9. Google still lists them and must see their redirects (public/_redirects).
+Allow: /ekipa/?
 
 Sitemap: https://fbkloka.si/sitemap-index.xml

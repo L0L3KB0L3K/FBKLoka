@@ -19,4 +19,4 @@ Ekipa U15 igra v soboto, 21. 11., ob 09:50 v DP U15 v gosteh proti ekipi VSV Uni
 
 Ekipa U19 igra v nedeljo, 22. 11., ob 09:15 v DP U19 v gosteh proti ekipi VSV Unihockey.
 
-Švigalice igrajo v nedeljo, 22. 11., ob 10:00 v 2. SFL doma proti ekipi ŠD Zelenci. V nedeljo, 22. 11., ob 12:30 igrajo v 2. SFL v gosteh proti ekipi Flooball klub Ljubljana.
+Švigalice igrajo v nedeljo, 22. 11., ob 10:00 v 2. SFL doma proti ekipi ŠD Zelenci. V nedeljo, 22. 11., ob 12:30 igrajo v 2. SFL v gosteh proti ekipi Floorball klub Ljubljana.

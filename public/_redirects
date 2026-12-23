@@ -1,0 +1,10 @@
+# Team pages of the old club site, one address per team: /ekipa/?s=u9. They are still in Google (23. 12. 2026).
+# One line each, so an unknown team falls through to the /ekipa/ rule in netlify.toml (/ekipe/) and not to a 404.
+/ekipa/ s=u9 /ekipe/u9/ 301
+/ekipa/ s=u11 /ekipe/u11/ 301
+/ekipa/ s=u13 /ekipe/u13/ 301
+/ekipa/ s=u15 /ekipe/u15/ 301
+/ekipa/ s=u17 /ekipe/u17/ 301
+/ekipa/ s=u19 /ekipe/u19/ 301
+/ekipa/ s=clani /ekipe/clani/ 301
+/ekipa/ s=svigalice /ekipe/svigalice/ 301
