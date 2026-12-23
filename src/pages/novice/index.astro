@@ -15,13 +15,16 @@ const teams = (await loadCollection("selekcije"))
   .map((team) => ({ id: team.id, ime: team.data.ime }));
 const teamNames: Record<string, string> = Object.fromEntries(teams.map((team) => [team.id, team.ime]));
 
-const { lead, written, summaries } = splitNews(published(await loadCollection("novice")));
+const { lead, next, written, summaries } = splitNews(published(await loadCollection("novice")));
 const weeks = summaries.map((post) => ({
   id: post.id,
   /** "7.–13. 12.": the list title already says "Povzetki tedna". */
   dates: post.data.naslov.replace(/^Povzetek tedna /, ""),
   teams: summaryTeams(post.body ?? "", teams),
 }));
+
+// After its last day the large post gives way to the next one, also without a new build (src/lib/expiry.ts).
+const until = next && lead?.data.veljaDo?.toISOString().slice(0, 10);
 
 // The filter lists only teams that have a post or a summary.
 const used = new Set([...[lead, ...written].map((post) => post?.data.selekcija), ...weeks.flatMap((week) => week.teams)]);
@@ -58,9 +61,18 @@ const filterTeams = teams.filter((team) => used.has(team.id));
     <div class="news mt-6 lg:mt-8">
       {
         lead && (
-          <div class="news-lead" data-ekipe={lead.data.selekcija ?? ""}>
+          <div class="news-lead" data-ekipe={lead.data.selekcija ?? ""} data-until={until}>
             <NewsLead post={lead} teamName={lead.data.selekcija && teamNames[lead.data.selekcija]} heading="h2" priority />
           </div>
+        )
+      }
+      {
+        next && (
+          <template data-after={until}>
+            <div class="news-lead" data-ekipe={next.data.selekcija ?? ""}>
+              <NewsLead post={next} teamName={next.data.selekcija && teamNames[next.data.selekcija]} heading="h2" priority />
+            </div>
+          </template>
         )
       }
       {
@@ -94,7 +106,11 @@ const filterTeams = teams.filter((team) => used.has(team.id));
             <h2 id="vec-novic">Več novic</h2>
             <ul class="news-tiles mt-5 lg:mt-6">
               {written.map((post) => (
-                <NewsTile post={post} teamName={post.data.selekcija && teamNames[post.data.selekcija]} />
+                <NewsTile
+                  post={post}
+                  teamName={post.data.selekcija && teamNames[post.data.selekcija]}
+                  until={post.id === next?.id ? until : undefined}
+                />
               ))}
             </ul>
           </section>
@@ -192,6 +208,7 @@ const filterTeams = teams.filter((team) => used.has(team.id));
 </style>
 
 <script>
+  import "../../lib/expiry.ts"; // first, so the filter below sees the right large post
   // Marks the chosen team and hides posts of other teams. The address keeps the choice, so a filtered list can be shared.
   const root = document.querySelector<HTMLElement>("[data-news]");
 

@@ -1,8 +1,8 @@
 ---
 naslov: "Vpišite otroka na floorball"
 opis: "Vpis otrok v floorball klub FBK Loka v Škofji Loki. Prvi treningi so brezplačni, palico posodimo."
-# Answers from the club (27. 9. 2026), rewritten 29. 9. 2026 without repeats: each fact is said once, and the black
-# panel on /vpis already says that the first trainings are free and that joining is in EOS. Shown as open sections.
+# Answers from the club (27. 9. 2026), rewritten 29. 9. 2026. The times are on the yellow band at the top of /vpis, the steps
+# (come, try, join in EOS) under it.
 # An answer that contains TODO is not shown on the site.
 # Photo: a young FBK Loka player at a youth tournament, camera date 13. 12. 2025 (permission 30. 10. 2026).
 foto:
@@ -16,7 +16,7 @@ vprasanja:
   - vprasanje: "Od katere starosti lahko otrok začne?"
     odgovor: "TODO: letniki po selekcijah."
   - vprasanje: "Se lahko otrok pridruži med sezono?"
-    odgovor: "Da. Novi otroci so dobrodošli skozi vso sezono, ne samo jeseni. Pridite na trening svoje starostne skupine po urniku spodaj."
+    odgovor: "Da. Novi otroci so dobrodošli skozi vso sezono, ne samo jeseni. Pridite na trening, termina sta na vrhu strani."
   - vprasanje: "Kaj, če otrok še ni nikoli igral floorballa?"
     odgovor: "Nič hudega. Prvi treningi so namenjeni prav temu, da otrok brez obveznosti spozna floorball, trenerje in ekipo ter vidi, ali mu je šport všeč."
 ---

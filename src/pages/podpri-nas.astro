@@ -1,10 +1,8 @@
 ---
-// /podpri-nas (SPEC.md §7.8, phase 2): why support the club, its reach and where a sponsor's name is seen (Markdown in
-// src/content/strani/podpri-nas.md), and a form for sponsors. Sponsor packages and prices follow when the club sends them
-// (docs/04-odprto-pri-klubu.md); until then the form asks the company to write. Linked from the footer and the sponsor strip.
-// Under the text: a photo of players at the sponsor boards (podpri-nas.md, optional), then the sponsors the club
-// already has, same order and logos as the strip (no sponsors -> no section).
-import { Image } from "astro:assets";
+// /podpri-nas (SPEC.md §7.8), direction "Dan tekme" (23. 12. 2026). A company sees first what it gets and the form, on a phone too;
+// why support the club follows in the text (Markdown in src/content/strani/podpri-nas.md). Sponsor packages and prices follow
+// when the club sends them (docs/04-odprto-pri-klubu.md); until then the form asks the company to write. Linked from the footer
+// and the sponsor strip. The strip with the current sponsors is at the bottom of every page, so they are not listed twice here.
 import { render } from "astro:content";
 import Field from "../components/forms/Field.astro";
 import NetlifyForm from "../components/forms/NetlifyForm.astro";
@@ -12,80 +10,68 @@ import Photo from "../components/Photo.astro";
 import Base from "../layouts/Base.astro";
 import { shareImage } from "../lib/share.ts";
 import { getPage } from "../lib/content.ts";
-import { loadSponsors } from "../lib/sponsors.ts";
 
 const page = await getPage("podpri-nas");
 const { Content } = await render(page);
-const ogImage = page.data.foto ? await shareImage(page.data.foto.src, page.data.foto.alt, Astro.site as URL) : undefined;
-const sponzorji = await loadSponsors();
-// Same box as in the strip: every logo keeps its shape inside it.
-const logoClass = "h-12 w-28 object-contain sm:h-16 sm:w-32";
+const { naslov, opis, ponudba, foto } = page.data;
+const ogImage = foto ? await shareImage(foto.src, foto.alt, Astro.site as URL) : undefined;
 ---
 
-<Base title={page.data.naslov} description={page.data.opis} ogImage={ogImage}>
-  <div class="page-wrap py-12">
-    <h1>{page.data.naslov}</h1>
-
-    <div class="mt-10 grid gap-12 lg:grid-cols-2">
+<Base title={naslov} description={opis} ogImage={ogImage} courtLines={false}>
+  <div class="bg-ball text-ink">
+    <div class="page-wrap grid gap-x-10 gap-y-10 pt-8 pb-10 lg:grid-cols-2 lg:py-14">
       <div>
-        <div class="prose">
-          <Content />
-        </div>
-
-        {page.data.foto && <Photo src={page.data.foto.src} alt={page.data.foto.alt} class="mt-12" />}
-
+        <h1>{naslov}</h1>
+        <p class="mt-3 max-w-text text-lead">Smo klub prostovoljcev z okoli 100 člani, od tega je okoli 80 otrok.</p>
         {
-          sponzorji.length > 0 && (
-            <section aria-labelledby="ze-podpirajo" class="mt-12">
-              <h2 id="ze-podpirajo">
-                Klub že podpirajo
-              </h2>
-              <ul class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
-                {sponzorji.map(({ data }) => (
-                  <li>
-                    {data.povezava ? (
-                      <a href={data.povezava} class="flex min-h-11 items-center">
-                        <Image src={data.logo} alt={data.ime} class={logoClass} />
-                      </a>
-                    ) : (
-                      <Image src={data.logo} alt={data.ime} class={logoClass} />
-                    )}
-                  </li>
+          ponudba.length > 0 && (
+            <>
+              <h2 class="mt-8 text-h3 lg:mt-12">Kaj ponujamo sponzorjem</h2>
+              <ul class="mt-3 max-w-text border-t-3 border-ink">
+                {ponudba.map((item) => (
+                  <li class="border-b border-ink py-3">{item}</li>
                 ))}
               </ul>
-            </section>
+            </>
           )
         }
       </div>
 
-      <section aria-labelledby="postanite-sponzor" class="max-w-xl self-start rounded-card bg-court p-6 md:p-8">
+      <section aria-labelledby="postanite-sponzor" class="self-start bg-paper p-5 sm:p-6 md:p-8">
         <h2 id="postanite-sponzor">Postanite sponzor</h2>
-        <p class="mt-4 text-muted">Pišite nam in predstavimo vam možnosti sodelovanja. Odgovorimo po e-pošti.</p>
+        <p class="mt-3">Pišite nam in predstavimo vam možnosti sodelovanja. Odgovorimo po e-pošti.</p>
         <div class="mt-6">
-          <NetlifyForm name="sponzorstvo" submitLabel="Pošljite povpraševanje">
-            <Field id="sponzor-podjetje" name="podjetje" label="Podjetje" autocomplete="organization" required error="Vpišite ime podjetja." />
-            <Field id="sponzor-ime" name="ime" label="Ime in priimek" autocomplete="name" required error="Vpišite svoje ime." />
-            <Field
-              id="sponzor-email"
-              name="email"
-              type="email"
-              label="E-mail"
-              autocomplete="email"
-              placeholder="npr. ime@podjetje.si"
-              required
-              error="Vpišite e-mail v obliki ime@podjetje.si."
-            />
-            <Field
-              id="sponzor-sporocilo"
-              name="sporocilo"
-              as="textarea"
-              label="Sporočilo"
-              maxlength={2000}
-              error="Sporočilo je predolgo."
-            />
-          </NetlifyForm>
+        <NetlifyForm name="sponzorstvo" submitLabel="Pošljite povpraševanje">
+          <Field id="sponzor-podjetje" name="podjetje" label="Podjetje" autocomplete="organization" required error="Vpišite ime podjetja." />
+          <Field id="sponzor-ime" name="ime" label="Ime in priimek" autocomplete="name" required error="Vpišite svoje ime." />
+          <Field
+            id="sponzor-email"
+            name="email"
+            type="email"
+            label="E-mail"
+            autocomplete="email"
+            placeholder="npr. ime@podjetje.si"
+            required
+            error="Vpišite e-mail v obliki ime@podjetje.si."
+          />
+          <Field
+            id="sponzor-sporocilo"
+            name="sporocilo"
+            as="textarea"
+            label="Sporočilo"
+            maxlength={2000}
+            error="Sporočilo je predolgo."
+          />
+        </NetlifyForm>
         </div>
       </section>
     </div>
+  </div>
+
+  <div class="page-wrap grid gap-x-10 gap-y-10 pt-12 pb-16 lg:grid-cols-2 lg:pt-16 lg:pb-22">
+    <div class="prose [&>:first-child]:mt-0">
+      <Content />
+    </div>
+    {foto && <Photo src={foto.src} alt={foto.alt} />}
   </div>
 </Base>

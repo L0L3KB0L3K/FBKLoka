@@ -1,13 +1,11 @@
 ---
-// /vpis: for a new parent (SPEC.md §7.5). A black panel first: free first trainings and the large
-// "Vpišite otroka" button (EOS, new tab). Then the parents' questions as open sections (owner, 29. 9. 2026: no accordion,
-// no repeats), when and where the youth train, and a link to the contact form. The photo (vpis.md, optional) comes
-// after the panel, so the way into EOS stays first.
-// Path from the home page: "Vpišite otroka" -> "Vpišite otroka" (EOS) = 2 taps (SPEC.md §9.5).
+// /vpis: for a new parent (SPEC.md §7.5), direction "Dan tekme" (23. 12. 2026). First what to do now: come to a training. The
+// times and halls are on the yellow band, in the size of a match date. Then the three steps (come, try, join in EOS), so the
+// button to EOS comes when the parent knows what it is for, and the parents' questions. The times are only once on the page.
+// Path from the home page: "Vpišite otroka" -> times on the first screen; "V aplikacijo EOS" = 2 taps (SPEC.md §9.5).
+import { Picture } from "astro:assets";
 import { render } from "astro:content";
-import TrainingTable from "../components/TrainingTable.astro";
 import ArrowLink from "../components/ArrowLink.astro";
-import Photo from "../components/Photo.astro";
 import Button from "../components/ui/Button.astro";
 import Base from "../layouts/Base.astro";
 import { shareImage } from "../lib/share.ts";
@@ -18,7 +16,8 @@ import { getTrainings } from "../lib/trainings.ts";
 
 const page = await getPage("vpis");
 const { Content } = await render(page);
-const ogImage = page.data.foto ? await shareImage(page.data.foto.src, page.data.foto.alt, Astro.site as URL) : undefined;
+const { foto } = page.data;
+const ogImage = foto ? await shareImage(foto.src, foto.alt, Astro.site as URL) : undefined;
 const { eos } = await getSettings();
 
 // Youth teams (U9 ... U19), youngest first, grouped when they train at the same time.
@@ -33,76 +32,108 @@ const schedules = groupBySchedule(youth);
 const questions = page.data.vprasanja.filter((q) => isSet(q.odgovor));
 ---
 
-<Base title="Vpis otrok v floorball v Škofji Loki" description={page.data.opis} ogImage={ogImage}>
-  <div class="page-wrap py-12">
-    <h1>{page.data.naslov}</h1>
-
-    {/* The main task of this page first (SPEC.md §7.5, §9.5): free first trainings and the way into EOS. */}
-    <section aria-labelledby="prvi-treningi" class="surface-ink mt-8 rounded-card p-6 md:p-10">
-      <h2 id="prvi-treningi" class="text-h1">
-        Prvi treningi so <span class="text-ball">brezplačni</span>
-      </h2>
-      <p class="mt-4 max-w-text">
-        Otrok pride na nekaj treningov in vidi, kako potekajo in ali mu je floorball všeč. Ko se odloči, ga vpišete v
-        aplikaciji EOS.
-      </p>
-      <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
-        {
-          isSet(eos.registracija) && (
-            <Button href={eos.registracija} variant="on-ink" size="lg" newTab>
-              Vpišite otroka
-            </Button>
-          )
-        }
-        {
-          schedules.length > 0 && (
-            <ArrowLink href="#treningi-mladih" class="hover:text-ball">Kdaj in kje so treningi</ArrowLink>
-          )
-        }
+<Base title="Vpis otrok v floorball v Škofji Loki" description={page.data.opis} ogImage={ogImage} courtLines={false}>
+  <div class:list={["bg-ball text-ink", foto && "xl:grid xl:grid-cols-2"]}>
+    <div class:list={["page-wrap w-full pt-8 pb-8 lg:py-12", foto && "xl:mr-0 xl:flex xl:max-w-150 xl:flex-col xl:justify-between xl:gap-8"]}>
+      <div>
+        <h1>{page.data.naslov}</h1>
+        <p class="mt-3 max-w-text text-lead">Prvi treningi so brezplačni. Pridite na trening, palico otroku posodimo.</p>
       </div>
-      {isSet(eos.registracija) && <p class="mt-4 text-small">Vpis in članarina potekata v aplikaciji EOS.</p>}
-    </section>
-
-    {page.data.foto && <Photo src={page.data.foto.src} alt={page.data.foto.alt} class="mt-12" />}
-
-    {/* Questions first, as headings a parent can scan; extra text from vpis.md follows, if any. */}
-    <div class="mt-12 prose">
       {
-        questions.map((q) => (
-          <>
-            <h2>{q.vprasanje}</h2>
-            <p>{q.odgovor}</p>
-          </>
+        schedules.map((group) => (
+          <section class="mt-6 border-t-3 border-ink pt-3 xl:mt-0">
+            <h2 class="text-h3">Treningi {joinSl(group.names)}</h2>
+            <ul class="mt-3 grid gap-4 sm:grid-cols-2">
+              {group.trainings.map((slot) => (
+                <li>
+                  <p class="display text-teams first-letter:uppercase">{slot.dan}</p>
+                  <p class="mt-1 text-lead font-bold tabular-nums">
+                    {slot.od}–{slot.do}
+                  </p>
+                  <p>
+                    <a href={slot.dvorana.zemljevid} class="font-semibold">{slot.dvorana.ime}</a>, {slot.dvorana.naslov.split(",")[0]}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))
       }
-      <Content />
     </div>
+    {
+      foto && (
+        <Picture
+          src={foto.src}
+          alt={foto.alt}
+          formats={["avif", "webp"]}
+          widths={[480, 640, 960, 1280, 1792]}
+          sizes="(min-width: 80rem) 50vw, 100vw"
+          quality="high"
+          priority
+          pictureAttributes={{ class: "block xl:relative xl:min-h-[max(30rem,25vw)]" }}
+          class="block aspect-3/2 w-full object-cover object-[30%_0%] md:aspect-2/1 xl:absolute xl:inset-0 xl:aspect-auto xl:h-full"
+        />
+      )
+    }
+  </div>
+
+  <div class="page-wrap pt-12 pb-16 lg:pt-16 lg:pb-22">
+    <section aria-labelledby="koraki">
+      <h2 id="koraki" class="text-h1">Kako začnete</h2>
+      <ol class="mt-6 grid gap-x-10 gap-y-8 lg:mt-8 lg:grid-cols-3">
+        <li class="step">
+          <p class="display text-day" aria-hidden="true">1</p>
+          <h3>Pridite na trening</h3>
+          <p class="mt-2">Otrok potrebuje dvoranske čevlje, kratke hlače in majico.</p>
+        </li>
+        <li class="step">
+          <p class="display text-day" aria-hidden="true">2</p>
+          <h3>Preizkusite floorball</h3>
+          <p class="mt-2">Otrok pride na nekaj treningov in vidi, ali mu je floorball všeč.</p>
+        </li>
+        <li class="step">
+          <p class="display text-day" aria-hidden="true">3</p>
+          <h3>Vpišite otroka</h3>
+          <p class="mt-2">Ko se odloči, ga vpišete v aplikaciji EOS. Tam uredite tudi članarino.</p>
+          {
+            isSet(eos.registracija) && (
+              <Button href={eos.registracija} variant="on-paper" size="lg" newTab class="mt-5">
+                Vpis v aplikaciji EOS
+              </Button>
+            )
+          }
+        </li>
+      </ol>
+    </section>
 
     {
-      schedules.length > 0 && (
-        <section aria-labelledby="treningi-mladih" class="mt-14 max-w-2xl">
-          <h2 id="treningi-mladih">
-            Kdaj in kje trenirajo mladi
-          </h2>
-          {schedules.map((group) => (
-            <div class="mt-6">
-              <h3>{joinSl(group.names)}</h3>
-              <div class="mt-2">
-                <TrainingTable trainings={group.trainings} caption={`Treningi ${joinSl(group.names)}`} />
+      questions.length > 0 && (
+        <section aria-labelledby="vprasanja" class="mt-16 lg:mt-22">
+          <h2 id="vprasanja">Pogosta vprašanja</h2>
+          <dl class="mt-6 grid gap-x-10 border-t-3 border-ink md:grid-cols-2">
+            {questions.map((q) => (
+              <div class="border-b border-line py-5">
+                <dt class="font-bold text-lead">{q.vprasanje}</dt>
+                <dd class="mt-2 max-w-text">{q.odgovor}</dd>
               </div>
-            </div>
-          ))}
-          <p class="mt-6">
-            Urnik vseh selekcij je na strani <a href="/treningi/">Treningi</a>.
-          </p>
+            ))}
+          </dl>
         </section>
       )
     }
 
+    <div class="mt-8 prose empty:hidden"><Content /></div>
+
     {/* One form for all questions is on /kontakt (owner, 28. 9. 2026), so parents do not choose between two. */}
-    <p class="mt-14 max-w-xl">
-      Imate vprašanje? Pišite nam na strani <a href="/kontakt/">Kontakt</a>.
+    <p class="mt-8">
+      <ArrowLink href="/kontakt/">Imate vprašanje? Pišite nam</ArrowLink>
     </p>
   </div>
 </Base>
 
+<style>
+  .step {
+    border-top: 3px solid var(--color-ink);
+    padding-top: 0.75rem;
+  }
+</style>

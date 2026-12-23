@@ -9,14 +9,16 @@ import { formatDate } from "../lib/format.ts";
 interface Props {
   post: CollectionEntry<"novice">;
   teamName?: string;
+  /** The post becomes the large one after this day, so the tile goes away then (src/lib/expiry.ts). */
+  until?: string;
 }
 
-const { post, teamName } = Astro.props;
+const { post, teamName, until } = Astro.props;
 const { naslov, datum, naslovnaSlika, selekcija } = post.data;
 const iso = datum.toISOString();
 ---
 
-<li class="group relative grid grid-cols-[8.5rem_1fr] items-start gap-4 sm:block" data-ekipe={selekcija ?? ""}>
+<li class="group relative grid grid-cols-[8.5rem_1fr] items-start gap-4 sm:block" data-ekipe={selekcija ?? ""} data-until={until}>
   <Picture
     formats={["avif", "webp"]}
     src={naslovnaSlika}

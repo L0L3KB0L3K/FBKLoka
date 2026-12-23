@@ -59,7 +59,7 @@ const jsonLd = organization(Astro.site as URL, isSet(naslov) ? naslov : null, sa
       alt="Mladi igralec FBK Loka vodi žogico na turnirju."
       widths={[400, 800, 1280]}
       sizes="(min-width: 64rem) 50vw, 100vw"
-      class="block h-72 w-full object-cover object-[40%_15%] sm:h-96 lg:h-120"
+      class="block h-72 w-full object-cover object-[40%_0%] sm:h-96 lg:h-120"
     />
     <div class="page-wrap w-full self-center py-10 lg:mx-0 lg:max-w-150 lg:px-14">
       <h2 id="pridruzi-se" class="text-h1">Prvi treningi so brezplačni</h2>
@@ -71,7 +71,7 @@ const jsonLd = organization(Astro.site as URL, isSet(naslov) ? naslov : null, sa
     </div>
   </section>
 
-  {news && <HomeNews lead={news.lead} list={news.list} teamNames={teamNames} />}
+  {news && <HomeNews lead={news.lead} next={news.next} list={news.list} teamNames={teamNames} />}
 
   <ResultsBand results={results} teamNames={teamNames} standings={table} />
 

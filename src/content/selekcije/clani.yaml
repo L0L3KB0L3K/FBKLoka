@@ -11,3 +11,11 @@ prikaziSestavo: true
 foto:
   src: ../../assets/foto/ekipe/clani.jpg
   alt: "Članska ekipa FBK Loka s srebrnimi medaljami po finalu državnega prvenstva 2026."
+# Match photos: home game in Poden, camera date 9. 12. 2025 (used on the home page before).
+galerija:
+  - src: ../../assets/foto/domaca-tekma-veselje.jpg
+    alt: "Igralci FBK Loka v rumenih dresih si segajo v roke."
+  - src: ../../assets/foto/domaca-tekma-prodor.jpg
+    alt: "Igralec FBK Loka s številko 98 v rumenem dresu se z nasprotnikom v rdečem bori za žogico."
+  - src: ../../assets/foto/domaca-tekma-pred-podajo.jpg
+    alt: "Igralec FBK Loka s številko 68 stoji ob nasprotniku v rdečem dresu in čaka na podajo."

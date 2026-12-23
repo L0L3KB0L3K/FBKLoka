@@ -534,7 +534,7 @@ besedilom (28. 9. 2026).
 
 **`/ekipe/[slug]`**, od zgoraj navzdol:
 
-1. `TeamHero`: rumen pas z imenom, kratkim opisom in naslednjo tekmo. Od 1024 px je desno fotografija ekipe, na telefonu pod
+1. `TeamHero`: rumen pas z imenom, kratkim opisom in naslednjo tekmo. Od 1280 px je desno fotografija ekipe, na telefonu pod
    pasom. Brez fotografije gre naslednja tekma na desno, brez tekme ostaneta ime in opis. Na dan tekme piše "Danes igramo".
 2. `TeamSummary`: treningi, trenerji, kapetan, starost in "Dodajte v koledar" v eni vrsti. Brez podatka se ne izriše.
 3. En nivo zavihkov: **Prihodnje**, **Odigrane**, **Lestvica**, **Sestava**, samo tisti z vsebino. Tekme vseh tekmovanj so v
@@ -574,20 +574,20 @@ Smer "Dan tekme" (23. 12. 2026): urnik po dnevih, enak vzorec kot `/tekme`.
 
 ### 7.5 `/vpis`
 
-- Za koga: letniki, ki jih klub sprejema (TODO), kje in kdaj so treningi za začetnike.
-- Kaj otrok potrebuje na prvem treningu (TODO od kluba).
-- Glavni gumb **Vpišite otroka** vodi na EOS registracijo (`nastavitve.eos.registracija`).
-- **Članarina:** znesek ali stavek "Članarina se ureja v EOS" (TODO od kluba).
-- **Pogosta vprašanja** (`<details>`): kaj otrok potrebuje (oprema, palica), koliko stane, od katere starosti,
-  ali se lahko pridruži med sezono, kaj če otrok še ni nikoli igral. Odgovori TODO od kluba.
-- Pod njim kratek obrazec **Imam vprašanje** (Netlify Forms): ime starša, e-mail, letnik otroka, sporočilo.
-  Po oddaji `/hvala`. Honeypot polje. Povezava na `/zasebnost` pod gumbom.
+Smer "Dan tekme" (23. 12. 2026). Nov starš najprej izve, kaj naj naredi: pride na trening.
+
+- Rumen pas: naslov, "Prvi treningi so brezplačni", termini mladih (dan v velikosti ekip na tekmi, ura, dvorana z zemljevidom in
+  naslovom) in fotografija. Termini so na strani samo enkrat. Ekipe z istim urnikom so v eni skupini (`groupBySchedule`).
+- "Kako začnete": 1 pridite na trening, 2 preizkusite, 3 vpišite otroka. Gumb **Vpis v aplikaciji EOS** je pri tretjem koraku
+  (`nastavitve.eos.registracija`), tam se uredi tudi članarina.
+- **Pogosta vprašanja** iz `vpis.md`, odprta (brez harmonike). Odgovor s TODO je skrit: starosti po selekcijah še manjkajo.
+- Vprašanja gredo na obrazec na `/kontakt` (odločitev 28. 9. 2026).
 
 ### 7.6 `/klub`
 
-O klubu (Markdown), vodstvo, trenerji (kartice s fotko), dvorana Poden z naslovom in povezavo na zemljevid.
-Desno ob besedilu, trenerjih in dvoranah (po dva v vrsti; na telefonu pod njimi) časovnica: ustanovitvi, imena kluba in naslovi po sezonah iz zbirke
-`zgodovina` (odločitev kluba 29. 9. 2026). Naslovi niso na straneh ekip. V fazi 3 povezava na `/zgodovina`.
+O klubu (Markdown) s fotografijo, vodstvo (ko ga klub pošlje), trenerji z ekipami in dvorani z zemljevidom, v vrsticah brez okvirjev.
+Ob besedilu (telefon: pod njim) časovnica (odločitev kluba 29. 9. 2026), od 23. 12. 2026 skrajšana (`milestones`): ustanovitvi, novo
+ime in zadnje štiri sezone z naslovi. Vsi naslovi so na `/zgodovina`. Naslovi niso na straneh ekip.
 
 ### 7.7 `/kontakt`
 
@@ -600,16 +600,17 @@ Kontakt je dosegljiv z enim klikom z vsake strani (noga).
   kot kratek seznam (datumi in ekipe, ki so igrale; prvi štirje, gumb pokaže vse), pod njima ostale novice s fotografijami
   (`NewsTile`, na telefonu majhna slika levo). Razdelitev: `splitNews`. Povzetki imajo vsi isto sliko z logotipom, zato na
   seznamu nimajo slike.
+- Akcija z rokom ima `veljaDo`: po tem dnevu ni več velika novica (tudi na naslovnici), na seznamu ostane. To velja tudi brez nove
+  gradnje, ker dan preveri še brskalnik (`src/lib/expiry.ts`, enako rumeni pas nad glavo).
 - Filter po selekciji (`?s=u15`). Povzetek se pokaže pri vsaki ekipi, ki je tisti teden igrala (`summaryTeams` bere začetke
   odstavkov predloge iz §20.5).
 - `/novice/[slug]`: datum, ekipa, naslov, slika, besedilo; ob njem (telefon: pod njim) "Več novic". Povzetek tedna nima slike,
   ima pa povezavo "Vsi rezultati".
 - `/dokumenti`: kategorije, povezave na vire pri FZS in IFF. Lokalno samo klubski dokumenti.
-- `/podpri-nas` (zgrajena 1. 10. 2026): dosežki (člani, nato mladi), več kot rezultat (prostovoljci, družina, najprej
-  šola, piknik, priprave, Prague Games), stroški članov v IFL, kaj ponujamo (bande, dresi, Instagram in Facebook, logotip
-  na strani), obrazec `sponzorstvo` (podjetje, ime, e-mail, sporočilo). Povezava v nogi
-  in "Postanite sponzor" ob pasu sponzorjev, ne v glavnem meniju. Odprto: sponzorski paketi in cene, donacija dela
-  dohodnine (ali je klub upravičenec).
+- `/podpri-nas` (zgrajena 1. 10. 2026, prenovljena 23. 12. 2026): na rumenem pasu kaj ponujamo (`ponudba` v `podpri-nas.md`)
+  in obrazec `sponzorstvo` (podjetje, ime, e-mail, sporočilo), pod njima dosežki, več kot rezultat in stroški članov v IFL.
+  Sponzorji so samo v pasu na dnu vsake strani. Povezava v nogi in "Postanite sponzor" ob pasu, ne v glavnem meniju.
+  Odprto: sponzorski paketi in cene.
 - `/kodeks`: kdo vodi katero ekipo, pravila ravnanja do otrok, kontakt za prijavo težav.
 - `/zgodovina`: navpična časovnica z vsemi vnosi zbirke `zgodovina`, tudi z vrsto `dogodek`.
 - `/igralci/[slug]`: fotka, ime, številka, pozicija, statistika po tekmovanjih.
@@ -672,6 +673,9 @@ Stran ob lansiranju potrebuje vsaj te posnetke. IG slike so kvadratne in nizke l
 Predlog: en fotografiran večer na domači tekmi (npr. 10. 10. proti KAC) pokrije večino seznama.
 Do takrat se namesto manjkajoče fotke **ne** uporabi stock ali IG slika v velikem formatu; sekcija ostane brez slike.
 Vse slike gredo skozi `astro:assets` iz `src/`, ne iz `public/`, z odstranjenim EXIF.
+
+Obrez (Maj, 23. 12. 2026): glave so vedno vidne, raje odreži noge. Skupinska fotografija izgubi največ četrtino višine
+(`TeamHero`, test "nobody's head is cut off"), zato mora imeti nad glavami vsaj 12 % praznega prostora.
 
 ### 9.2 Barve
 

@@ -64,3 +64,16 @@ test("teams of a weekly summary: only those that played, not the next week and n
   assert.deepEqual(summaryTeams(body, teams), ["u17", "clani"]);
   assert.deepEqual(summaryTeams("", teams), []);
 });
+
+test("a post with a last day is the large one through that day, then the next written one is", () => {
+  const until = { id: "akcija", data: { datum: new Date("2026-11-19T00:00:00Z"), veljaDo: new Date("2026-12-31T00:00:00Z") } };
+  const posts = [until, post("a", "2026-09-29"), post("b", "2026-09-24"), post("c", "2026-09-12")];
+  const day = splitNews(posts, new Date("2026-12-31T20:00:00Z"));
+  assert.equal(day.lead?.id, "akcija");
+  assert.equal(day.next?.id, "a"); // waits in the page for the browser
+  const after = splitNews(posts, new Date("2027-01-01T10:00:00Z"));
+  assert.equal(after.lead?.id, "a");
+  assert.equal(after.next, undefined);
+  assert.deepEqual(after.written.map((p) => p.id), ["akcija", "b", "c"]); // it stays in the list
+  assert.equal(homeNews(posts, new Date("2027-01-01T10:00:00Z"))?.lead.id, "a");
+});

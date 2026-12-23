@@ -1,9 +1,8 @@
 ---
-// /klub (SPEC.md §7.6): about the club (Markdown), coaches as cards with their teams, and the halls
-// with a map link. "Vodstvo" follows when the club sends it; the timeline links to /zgodovina.
-// The senior team photo (SPEC.md §9.1a) sits under the title when klub.md has one.
-// The club timeline (foundings, names, titles) sits right of text, coaches and halls from 1024 px, under them on phones.
-// Coaches and halls are two per row in the left column, so the timeline has room beside them (club decision 29. 9. 2026).
+// /klub (SPEC.md §7.6), direction "Dan tekme" (23. 12. 2026): the photo and text about the club (Markdown) with the milestones
+// beside them, then coaches with their teams and the halls with a map link. "Vodstvo" follows when the club sends it.
+// The timeline (club decision 29. 9. 2026) has here only the foundings, the new name and the last seasons; all titles are on
+// /zgodovina, so a phone does not show the same 20 seasons twice.
 import { Image } from "astro:assets";
 import { render } from "astro:content";
 import ArrowLink from "../components/ArrowLink.astro";
@@ -14,12 +13,12 @@ import { shareImage } from "../lib/share.ts";
 import { getPage, loadCollection } from "../lib/content.ts";
 import { joinSl } from "../lib/schedule.ts";
 import { isSet } from "../lib/site.ts";
-import { clubTimeline } from "../lib/timeline.ts";
+import { milestones } from "../lib/timeline.ts";
 
 const page = await getPage("klub");
 const { Content } = await render(page);
 const ogImage = page.data.foto ? await shareImage(page.data.foto.src, page.data.foto.alt, Astro.site as URL) : undefined;
-const timeline = clubTimeline((await loadCollection("zgodovina")).map((entry) => entry.data));
+const timeline = milestones((await loadCollection("zgodovina")).map((entry) => entry.data));
 
 const teams = (await loadCollection("selekcije")).sort((a, b) => a.data.vrstniRed - b.data.vrstniRed);
 const coaches = (await loadCollection("trenerji"))
@@ -35,66 +34,64 @@ const halls = (await loadCollection("dvorane")).sort((a, b) => (a.id === "poden"
 ---
 
 <Base title="O klubu: floorball v Škofji Loki" description={page.data.opis} ogImage={ogImage}>
-  <div class="page-wrap py-12">
+  <div class="page-wrap pt-12 pb-16 lg:pb-22">
     <h1>{page.data.naslov}</h1>
-    <div class:list={[timeline.length > 0 && "lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16"]}>
-      <div>
-        {page.data.foto && <Photo src={page.data.foto.src} alt={page.data.foto.alt} priority class="mt-8" />}
+    <div class:list={["mt-6 lg:mt-8", timeline.length > 0 && "grid gap-x-10 gap-y-14 lg:grid-cols-[1.7fr_1fr]"]}>
+      <div class="min-w-0">
+        {page.data.foto && <Photo src={page.data.foto.src} alt={page.data.foto.alt} priority />}
         <div class="mt-8 prose">
           <Content />
         </div>
-
-        {
-          coaches.length > 0 && (
-            <section aria-labelledby="trenerji" class="mt-14">
-              <h2 id="trenerji">
-                Trenerji
-              </h2>
-              <ul class="mt-8 grid gap-6 sm:grid-cols-2">
-                {coaches.map((coach) => (
-                  <li class="rounded-card border border-line p-5">
-                    {coach.foto && (
-                      <Image src={coach.foto} alt={coach.ime} width={320} class="mb-4 aspect-[4/5] w-full rounded-field object-cover" />
-                    )}
-                    <h3>{coach.ime}</h3>
-                    <p class="text-small text-muted">{coach.vloga}</p>
-                    <p class="mt-2">{joinSl(coach.teams)}</p>
-                    {isSet(coach.email) && (
-                      <a href={`mailto:${coach.email}`} class="inline-flex min-h-11 items-center">
-                        {coach.email}
-                      </a>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )
-        }
-
-        {
-          halls.length > 0 && (
-            <section aria-labelledby="dvorane" class="mt-14">
-              <h2 id="dvorane">
-                Dvorane
-              </h2>
-              <ul class="mt-8 grid gap-6 sm:grid-cols-2">
-                {halls.map(({ data }) => (
-                  <li>
-                    <h3>{data.ime}</h3>
-                    <p class="mt-1">{data.naslov}</p>
-                    <a href={data.zemljevid} class="inline-flex min-h-11 items-center">
-                      Zemljevid<span class="sr-only"> za {data.ime}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )
-        }
       </div>
-      <ClubTimeline entries={timeline} class="mt-16 lg:mt-8">
-        <ArrowLink href="/zgodovina/" class="mt-6">Vsa zgodovina</ArrowLink>
+      <ClubTimeline entries={timeline}>
+        <ArrowLink href="/zgodovina/" class="mt-6">Vsa zgodovina in naslovi</ArrowLink>
       </ClubTimeline>
     </div>
+
+    {
+      coaches.length > 0 && (
+        <section aria-labelledby="trenerji" class="mt-16 lg:mt-22">
+          <h2 id="trenerji" class="text-h1">
+            Trenerji
+          </h2>
+          <ul class="mt-6 grid gap-x-10 border-t-3 border-ink sm:grid-cols-2 lg:grid-cols-3">
+            {coaches.map((coach) => (
+              <li class="border-b border-line py-5">
+                {coach.foto && <Image src={coach.foto} alt={coach.ime} width={320} class="mb-4 aspect-[4/5] w-full object-cover object-top" />}
+                <h3>{coach.ime}</h3>
+                <p class="mt-1">{joinSl(coach.teams)}</p>
+                <p class="text-small text-muted">{coach.vloga}</p>
+                {isSet(coach.email) && (
+                  <a href={`mailto:${coach.email}`} class="inline-flex min-h-11 items-center">
+                    {coach.email}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      halls.length > 0 && (
+        <section aria-labelledby="dvorane" class="mt-16 lg:mt-22">
+          <h2 id="dvorane" class="text-h1">
+            Dvorane
+          </h2>
+          <ul class="mt-6 grid gap-x-10 border-t-3 border-ink sm:grid-cols-2">
+            {halls.map(({ data }) => (
+              <li class="border-b border-line py-5">
+                <h3>{data.ime}</h3>
+                <p class="mt-1">{data.naslov}</p>
+                <a href={data.zemljevid} class="inline-flex min-h-11 items-center">
+                  Zemljevid<span class="sr-only"> za {data.ime}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
   </div>
 </Base>

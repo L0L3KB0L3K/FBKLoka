@@ -147,6 +147,8 @@ const novice = defineCollection({
       selekcija: optional(refTo("selekcije")),
       // "samodejno": the weekly summary from the fixed template (SPEC.md §20.5, scripts/week-publish.ts).
       vir: optional(z.enum(["instagram", "facebook", "rocno", "samodejno"])),
+      // Last day of an action with a deadline (1 % dohodnine). After it the post is not the large one any more, only in the list.
+      veljaDo: optional(z.coerce.date()),
       // Draft (SPEC.md §13.4): Decap saves go live on Sunday, so an unfinished post stays off the site until unticked.
       osnutek: z.boolean().default(false),
       // More photos under the text, in order (an Instagram album). Alt required, as for the cover.
@@ -223,6 +225,8 @@ const strani = defineCollection({
       opis: z.string().min(1), // meta description
       // Frequently asked questions, shown as <details> (SPEC.md §7.5). An answer with TODO is hidden.
       vprasanja: z.array(z.object({ vprasanje: z.string().min(1), odgovor: z.string().min(1) })).default([]),
+      // What a sponsor gets, on the yellow band of /podpri-nas.
+      ponudba: z.array(z.string().min(1)).default([]),
       // Photo under the page title, e.g. the senior team on /klub (SPEC.md §9.1a). 3:2, from src/assets/foto/.
       foto: z.object({ src: image(), alt: z.string().min(1) }).optional(),
     }),

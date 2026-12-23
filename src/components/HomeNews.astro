@@ -8,19 +8,30 @@ import NewsList from "./NewsList.astro";
 
 interface Props {
   lead: CollectionEntry<"novice">;
+  /** Takes the place of a lead with a last day after that day (src/lib/expiry.ts). */
+  next?: CollectionEntry<"novice">;
   list: CollectionEntry<"novice">[];
   teamNames: Record<string, string>;
 }
 
-const { lead, list, teamNames } = Astro.props;
+const { lead, next, list, teamNames } = Astro.props;
 ---
 
 <section aria-labelledby="novice" class="page-wrap py-16 lg:py-22">
   <h2 id="novice" class="text-h1">Novice</h2>
   <div class="mt-6 grid gap-x-10 gap-y-8 lg:mt-8 lg:grid-cols-[1.7fr_1fr]">
-    <NewsLead post={lead} teamName={lead.data.selekcija && teamNames[lead.data.selekcija]} heading="h3" />
+    <div data-until={next && lead.data.veljaDo?.toISOString().slice(0, 10)}>
+      <NewsLead post={lead} teamName={lead.data.selekcija && teamNames[lead.data.selekcija]} heading="h3" />
+    </div>
+    {
+      next && (
+        <template data-after={lead.data.veljaDo?.toISOString().slice(0, 10)}>
+          <NewsLead post={next} teamName={next.data.selekcija && teamNames[next.data.selekcija]} heading="h3" />
+        </template>
+      )
+    }
     <div>
-      <NewsList posts={list} teamNames={teamNames} />
+      <NewsList posts={list} teamNames={teamNames} next={next} until={lead.data.veljaDo} />
       <p class="mt-4">
         <ArrowLink href="/novice/">Vse novice</ArrowLink>
       </p>

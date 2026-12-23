@@ -144,6 +144,16 @@ collections:
       # Written by scripts/fetch-ig.ts for a mirrored Instagram post; hidden, kept on save.
       - { name: igId, label: Instagram ID, widget: hidden, required: false }
       - { name: video, label: Video, widget: hidden, required: false, default: false }
+      - name: veljaDo
+        label: Velja do
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: D. M. YYYY
+        time_format: false
+        picker_utc: true
+        required: false
+        hint: >-
+          Neobvezno, za akcije z rokom. Po tem dnevu novica ni več velika na naslovnici, na seznamu novic pa ostane.
       - name: osnutek
         label: Osnutek (še ne objavi)
         widget: boolean

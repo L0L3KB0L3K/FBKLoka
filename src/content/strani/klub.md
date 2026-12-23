@@ -18,7 +18,7 @@ Floorball se je v Škofji Loki prvič igral leta 1991 na delavskih igrah. Leta 2
 
 ## Člani
 
-Člani igrajo v mednarodni ligi 3 Nations – IFL in v 1. slovenski floorball ligi. Do leta 2025 so šestkrat zapored osvojili IFL in državno prvenstvo. Leta 2026 so bili v državnem prvenstvu drugi, v IFL peti. Vse naslove po sezonah kaže časovnica.
+Člani igrajo v mednarodni ligi 3 Nations – IFL in v 1. slovenski floorball ligi. Do leta 2025 so šestkrat zapored osvojili IFL in državno prvenstvo. Leta 2026 so bili v državnem prvenstvu drugi, v IFL peti. Vsi naslovi po sezonah so na strani [Zgodovina](/zgodovina/).
 
 ## Mladi
 

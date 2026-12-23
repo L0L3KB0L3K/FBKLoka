@@ -1,4 +1,5 @@
 // News order and the home page rule (SPEC.md §7.1, §7.8). Pure functions, tested in tests/news.test.ts.
+import { isoDay } from "./format.ts";
 
 interface Dated {
   id: string;
@@ -21,7 +22,20 @@ export function newestFirst<T extends Dated>(posts: readonly T[]): T[] {
 }
 
 interface Post extends Dated {
-  data: { datum: Date; vir?: string };
+  data: { datum: Date; vir?: string; veljaDo?: Date };
+}
+
+const isSummary = (post: Post) => post.data.vir === "samodejno";
+/** Its last day (veljaDo) is over; the day itself still counts. */
+const isOver = (post: Post, now: Date) => post.data.veljaDo !== undefined && post.data.veljaDo.toISOString().slice(0, 10) < isoDay(now.toISOString());
+
+/**
+ * The large post: the newest one written by a person whose last day is not over. `next` takes its place in the browser when
+ * the last day passes without a new build (src/lib/expiry.ts); only a post with a last day has one.
+ */
+function pickLead<T extends Post>(sorted: T[], now: Date): { lead?: T; next?: T } {
+  const [lead, ...others] = sorted.filter((post) => !isSummary(post) && !isOver(post, now));
+  return { lead, next: lead?.data.veljaDo ? others.find((post) => !post.data.veljaDo) : undefined };
 }
 
 /**
@@ -29,24 +43,23 @@ interface Post extends Dated {
  * weekly summaries all have the same cover (the logo). Of the summaries only the newest is listed, so four
  * "Povzetek tedna" in a row do not push out the real news. Null while there are fewer than 3 posts.
  */
-export function homeNews<T extends Post>(posts: readonly T[]): { lead: T; list: T[] } | null {
+export function homeNews<T extends Post>(posts: readonly T[], now = new Date()): { lead: T; next?: T; list: T[] } | null {
   if (posts.length < HOME_NEWS_MIN) return null;
   const sorted = newestFirst(posts);
-  const isSummary = (post: T) => post.data.vir === "samodejno";
-  const lead = sorted.find((post) => !isSummary(post)) ?? (sorted[0] as T);
+  const { lead = sorted[0] as T, next } = pickLead(sorted, now);
   const summary = sorted.find(isSummary);
   const list = sorted.filter((post) => post !== lead && (!isSummary(post) || post === summary)).slice(0, HOME_NEWS_LIST);
-  return { lead, list };
+  return { lead, next, list };
 }
 
 /**
  * /novice: the newest post written by a person is large, the other written posts are tiles and the weekly summaries have
  * their own list. They all have the same cover (the logo), so between the photos they hid the real news (23. 12. 2026).
  */
-export function splitNews<T extends Post>(posts: readonly T[]): { lead?: T; written: T[]; summaries: T[] } {
+export function splitNews<T extends Post>(posts: readonly T[], now = new Date()): { lead?: T; next?: T; written: T[]; summaries: T[] } {
   const sorted = newestFirst(posts);
-  const [lead, ...written] = sorted.filter((post) => post.data.vir !== "samodejno");
-  return { lead, written, summaries: sorted.filter((post) => post.data.vir === "samodejno") };
+  const { lead, next } = pickLead(sorted, now);
+  return { lead, next, written: sorted.filter((post) => post !== lead && !isSummary(post)), summaries: sorted.filter(isSummary) };
 }
 
 /**

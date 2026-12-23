@@ -87,18 +87,19 @@ test("birth year is shown only when the player is certainly an adult", async () 
   assert.equal(canShowBirthYear(undefined, today), false);
 });
 
-test("club timeline: foundings, names and titles only, unconfirmed hidden, titles before a name change", async () => {
-  const { clubTimeline } = await import("../src/lib/timeline.ts");
+test("milestones on /klub: foundings, names and the last four seasons, no events, unconfirmed hidden", async () => {
+  const { milestones } = await import("../src/lib/timeline.ts");
   const input: TimelineEntry[] = [
     { leto: 2024, vrsta: "ime", klub: "FBK Loka", dogodek: "Novo ime." },
     { leto: 2024, vrsta: "naslovi", sezona: "2023/24", dogodek: "IFL." },
     { leto: 2019, vrsta: "dogodek", dogodek: "Prestop." },
     { leto: 2001, vrsta: "naslovi", sezona: "2000/01", dogodek: "DP.", opomba: "TODO: potrdi" },
     { leto: 2000, vrsta: "ustanovitev", klub: "FBK Loka Spiders", dogodek: "Ustanovitev." },
+    ...[2010, 2011, 2012, 2013].map((leto) => ({ leto, vrsta: "naslovi" as const, sezona: `${leto}`, dogodek: `DP ${leto}.` })),
   ];
   assert.deepEqual(
-    clubTimeline(input).map((entry) => entry.dogodek),
-    ["Ustanovitev.", "IFL.", "Novo ime."],
+    milestones(input).map((entry) => entry.dogodek),
+    ["Ustanovitev.", "DP 2011.", "DP 2012.", "DP 2013.", "IFL.", "Novo ime."],
   );
 });
 

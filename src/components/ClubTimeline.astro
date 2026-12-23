@@ -7,7 +7,7 @@ import { Picture } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 
 interface Props {
-  /** Already filtered and sorted by clubTimeline() or historyTimeline() (src/lib/timeline.ts). */
+  /** Already filtered and sorted by milestones() or historyTimeline() (src/lib/timeline.ts). */
   entries: CollectionEntry<"zgodovina">["data"][];
   /** Show the photos of titles and events (/zgodovina). The narrow /klub column has no room for them. */
   photos?: boolean;
@@ -36,14 +36,14 @@ const { entries, photos = false, class: className } = Astro.props;
                   formats={["avif", "webp"]}
                   widths={[480, 960]}
                   sizes="(min-width: 32rem) 28rem, 100vw"
-                  class="mt-3 block h-auto w-full max-w-md rounded-card"
+                  class="mt-3 block h-auto w-full max-w-md"
                 />
               )}
             </li>
           ) : (
             <li class="timeline-item timeline-club">
               <p class="text-small text-muted">
-                <span class="tabular-nums">{entry.leto}</span> · {entry.vrsta === "ime" ? "Novo ime" : "Ustanovitev"}
+                <span class="tabular-nums">{entry.leto}</span>, {entry.vrsta === "ime" ? "novo ime" : "ustanovitev"}
               </p>
               <p class="text-lead font-bold">{entry.klub}</p>
               <p class="mt-1 text-small">{entry.dogodek}</p>

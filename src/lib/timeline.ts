@@ -22,7 +22,12 @@ export function historyTimeline<T extends TimelineEntry>(entries: T[]): T[] {
     .sort((a, b) => a.leto - b.leto || titlesFirst(a) - titlesFirst(b));
 }
 
-/** Entries for the /klub timeline: as on /zgodovina, without plain events. */
-export function clubTimeline<T extends TimelineEntry>(entries: T[]): T[] {
-  return historyTimeline(entries).filter((entry) => entry.vrsta !== "dogodek");
+/** Seasons with titles in the short timeline on /klub. */
+const LAST_SEASONS = 4;
+
+/** The short timeline on /klub: foundings, new names and the last seasons with titles. All entries are on /zgodovina. */
+export function milestones<T extends TimelineEntry>(entries: T[]): T[] {
+  const all = historyTimeline(entries);
+  const last = all.filter((entry) => entry.vrsta === "naslovi").slice(-LAST_SEASONS);
+  return all.filter((entry) => entry.vrsta === "ustanovitev" || entry.vrsta === "ime" || last.includes(entry));
 }

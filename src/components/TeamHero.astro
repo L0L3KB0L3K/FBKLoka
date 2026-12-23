@@ -1,6 +1,8 @@
 ---
 // First screen of a team page, direction "Dan tekme" (SPEC.md §7.2): a yellow band with the team name in scoreboard size and
-// the next match. From 1024 px the team photo fills the right half; without a photo the next match moves there.
+// the next match. From 1280 px the team photo fills the right half; without a photo the next match moves there.
+// Nobody loses their head (Maj, 23. 12. 2026): the photo is never cropped by more than a quarter of its height, a little more at
+// the feet than above the heads, and beside the text only where it is wide enough for the whole team.
 // Up to 3 upcoming matches are in the HTML, the browser shows the first one that is not over (src/lib/match-day.ts).
 import type { CollectionEntry } from "astro:content";
 import { Picture } from "astro:assets";
@@ -18,11 +20,11 @@ const { team, upcoming } = Astro.props;
 const { ime, kratekOpis, foto } = team.data;
 ---
 
-<div class:list={["bg-ball text-ink", foto && "lg:grid lg:grid-cols-2"]}>
+<div class:list={["bg-ball text-ink", foto && "xl:grid xl:grid-cols-2"]}>
   <div
     class:list={[
       "page-wrap w-full pt-8 pb-6 lg:py-12",
-      foto ? "lg:mr-0 lg:flex lg:max-w-150 lg:flex-col lg:justify-between lg:gap-8" : "lg:grid lg:grid-cols-2 lg:items-end lg:gap-x-6",
+      foto ? "xl:mr-0 xl:flex xl:max-w-150 xl:flex-col xl:justify-between xl:gap-8" : "lg:grid lg:grid-cols-2 lg:items-end lg:gap-x-6",
     ]}
   >
     <div>
@@ -31,7 +33,7 @@ const { ime, kratekOpis, foto } = team.data;
     </div>
     {
       upcoming.length > 0 && (
-        <div class="mt-6 border-t-3 border-ink pt-3 lg:mt-0" data-next-match>
+        <div class:list={["mt-6 border-t-3 border-ink pt-3", foto ? "xl:mt-0" : "lg:mt-0"]} data-next-match>
           <p class="font-semibold" data-next-label>
             Naslednja tekma
           </p>
@@ -62,11 +64,11 @@ const { ime, kratekOpis, foto } = team.data;
         alt={foto.alt}
         formats={["avif", "webp"]}
         widths={[480, 640, 960, 1280, 1440]}
-        sizes="(min-width: 64rem) 50vw, 85vw"
+        sizes="(min-width: 80rem) 50vw, 85vw"
         quality="high"
         priority
-        pictureAttributes={{ class: "block lg:relative lg:min-h-120" }}
-        class="block aspect-3/2 w-full object-cover lg:absolute lg:inset-0 lg:aspect-auto lg:h-full"
+        pictureAttributes={{ class: "block xl:relative xl:min-h-[max(30rem,25vw)]" }}
+        class="block aspect-3/2 w-full object-cover object-[50%_40%] md:aspect-2/1 xl:absolute xl:inset-0 xl:aspect-auto xl:h-full"
       />
     )
   }

@@ -1,10 +1,16 @@
 ---
 naslov: "Podprite nas"
 opis: "Podprite FBK Loka: klub prostovoljcev z okoli 100 člani, od tega 80 otrok. Mlade vzgajamo v športu, šoli in prijateljstvu."
-# Order (Maj, 1. 10. 2026): achievements first, then what matters more than results, then the costs a sponsor helps with.
+# Order (review 23. 12. 2026): what a sponsor gets (ponudba) and the form are at the top of the page, on a phone too. The text
+# under them: achievements first, then what matters more than results, then the costs a sponsor helps with (Maj, 1. 10. 2026).
 # Instagram numbers left out (Maj, 1. 10. 2026: not strong enough). Members: about 100, about 80 children (Maj, 1. 10. 2026).
 # Prices: from the club (docs/04).
 # Photo: players at the sponsor boards at a home game in Poden, camera date 9. 12. 2025 (permission 30. 10. 2026).
+ponudba:
+  - "Napis na bandah v dvorani Poden, na domačih tekmah članov in mladih"
+  - "Napis na dresih, ki ga vidijo tudi na gostovanjih v Avstriji in na Madžarskem"
+  - "Promocija na klubskem Instagramu in Facebooku"
+  - "Logotip s povezavo na vašo spletno stran na dnu vsake strani kluba"
 foto:
   src: ../../assets/foto/igralci-ob-sponzorjih.jpg
   alt: "Igralci FBK Loka v rumenih dresih stojijo ob ogradi s tablama sponzorjev Tehnoservis in Ines."
@@ -40,10 +46,3 @@ Vse to stane. Sponzorska sredstva nam pomagajo pokriti te stroške, da lažje tr
 ## Člani v mednarodni ligi
 
 Članska ekipa igra v mednarodni ligi IFL z gostovanji v Avstriji in na Madžarskem. Prevoz, hrana in hoteli so velik strošek, ki ga igralci zdaj pokrivajo sami. Novi sponzorji bi pomagali pokriti tudi te stroške.
-
-## Kaj ponujamo sponzorjem
-
-- Napis na bandah v dvorani Poden, na domačih tekmah članov in mladih
-- Napis na dresih, ki ga vidijo tudi na gostovanjih v Avstriji in na Madžarskem
-- Promocija na klubskem Instagramu in Facebooku
-- Logotip s povezavo na vašo spletno stran na dnu vsake strani kluba

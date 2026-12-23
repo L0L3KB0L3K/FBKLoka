@@ -347,6 +347,42 @@ test("notice strip: one link to the 1 % dohodnine news, above the header", async
   expect(stripBox && headerBox && stripBox.y < headerBox.y).toBe(true);
 });
 
+test("the notice and its large news post go away after the last day without a new build", async ({ page }) => {
+  await page.goto("/novice/");
+  const until = await page.locator("[data-announcement]").getAttribute("data-until", { timeout: 1000 }).catch(() => null);
+  test.skip(until === null, "the notice is over (until in src/lib/announcement.ts)");
+  await page.clock.setFixedTime(new Date(Date.parse(`${until}T12:00:00Z`) + 24 * 60 * 60 * 1000));
+  for (const path of ["/", "/novice/"]) {
+    await page.goto(path);
+    await expect(page.locator("[data-announcement]")).toHaveCount(0);
+    await expect(page.locator("template[data-after]")).toHaveCount(0);
+    const lead = page.locator("main article h2, main article h3").first();
+    await expect(lead).toBeVisible();
+    await expect(lead).not.toContainText("dohodnine");
+  }
+});
+
+test("team pages: nobody's head is cut off, on any screen width", async ({ page }) => {
+  for (const width of [360, 1024, 1280, 1440, 1920, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const team of ["clani", "svigalice", "u19", "u17", "u15"]) {
+      await page.goto(`/ekipe/${team}/`);
+      // Part of the photo that is visible: heads start 12 % from the top, the lowest face ends at 85 %, people at the sides at 6 %.
+      const shown = await page.locator("main img").first().evaluate((img: HTMLImageElement) => {
+        const { width: w, height: h } = img.getBoundingClientRect();
+        const [x, y] = getComputedStyle(img).objectPosition.split(" ").map((part) => parseFloat(part) / 100);
+        const ratio = 3 / 2;
+        const high = Math.min(1, ratio / (w / h));
+        const wide = Math.min(1, w / h / ratio);
+        return { top: (1 - high) * y, bottom: (1 - high) * y + high, left: (1 - wide) * x };
+      });
+      expect(shown.top, `${team} ${width}`).toBeLessThanOrEqual(0.12);
+      expect(shown.bottom, `${team} ${width}`).toBeGreaterThanOrEqual(0.84);
+      expect(shown.left, `${team} ${width}`).toBeLessThanOrEqual(0.06);
+    }
+  }
+});
+
 test("Igralec tedna (MVP): the name in the heading, one line per match and the season total", async ({ page }) => {
   await page.goto("/");
   const card = page.locator("section[aria-labelledby=igralec-tedna]");

@@ -7,9 +7,12 @@ import { formatDate } from "../lib/format.ts";
 interface Props {
   posts: CollectionEntry<"novice">[];
   teamNames: Record<string, string>;
+  /** This post becomes the large one after `until`, so its row goes away then (src/lib/expiry.ts). */
+  next?: CollectionEntry<"novice">;
+  until?: Date;
 }
 
-const { posts, teamNames } = Astro.props;
+const { posts, teamNames, next, until } = Astro.props;
 ---
 
 <ul class="border-t-3 border-ink">
@@ -17,7 +20,7 @@ const { posts, teamNames } = Astro.props;
     posts.map(({ id, data }) => {
       const iso = data.datum.toISOString();
       return (
-        <li class="group relative border-b border-line py-4">
+        <li class="group relative border-b border-line py-4" data-until={id === next?.id ? until?.toISOString().slice(0, 10) : undefined}>
           <p class="text-small text-muted">
             <time datetime={iso.slice(0, 10)}>{formatDate(iso)}</time>
             {data.selekcija && `, ${teamNames[data.selekcija]}`}
