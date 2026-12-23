@@ -73,7 +73,7 @@ na javni strani. Vsaka komponenta, ki dobi prazen seznam, vrne `null`.
 | Gostovanje | Netlify (free) | |
 | Obrazci | Netlify Forms | Vpis, kontakt, povpraševanje sponzorjev |
 | Podatki tekem | FloorballFlash GraphQL | Pobira GitHub Action, ne Netlify build (poglavje 5) |
-| Instagram | Meta Graph API | Objave kluba med novice, ob nedeljah v GitHub Action (poglavje 6) |
+| Instagram | Meta Graph API | Objave kluba med novice, ob nedeljah in sredah v GitHub Action (poglavje 6) |
 | Interaktivnost | Vanilla TS v `<script>` | Brez React/Vue. JS samo za: datumsko logiko na naslovnici, filter, zavihke, meni. |
 | Razredi | Astro `class:list` | Brez `clsx`. `cva` samo, če gumb dobi več kot dve različici. |
 | Testi | `node:test` (vgrajen v Node) | Brez Vitest/Jest. Samo za normalizacijo FF in datumsko logiko. |
@@ -454,7 +454,7 @@ query competitionsCurrentSeason($organizerId: Int) {
 **Odločitev (Maj, 23. 12. 2026): objave `fbk_loka` gredo med novice.** Povezava: sistemski uporabnik v Metinem portfelju,
 dovoljenje samo `instagram_basic`, žeton brez poteka (`docs/07-instagram-api.md`).
 
-- `npm run fetch:ig` (`scripts/fetch-ig.ts`) teče v nedeljskem in ročnem zagonu `fetch-ff.yml`, pred preverjanjem strani. Novice in
+- `npm run fetch:ig` (`scripts/fetch-ig.ts`) teče v vsakem zagonu (nedelja, sreda, ročno) `fetch-ff.yml`, pred preverjanjem strani. Novice in
   rezultati gredo v en commit in en deploy. Napaka Instagrama ne zadrži rezultatov; zagon na koncu pade in GitHub pošlje e-pošto.
 - Zajame objave zadnjih 14 dni. `igId` v novici prepreči drugi uvoz, zato ročno urejene novice ne prepiše. Izbrisana novica v 14
   dneh pride nazaj: namesto brisanja jo označi kot osnutek.
@@ -927,8 +927,8 @@ Pravila: nikoli `transition: all`, vedno naštej lastnosti. Nobena UI animacija 
   Nastavljeno 30. 9. 2026 (backend `git-gateway` s PKCE, prijava z Googlom ali e-pošto). Sporočila commitov imajo
   samo ime urednika, brez prijavnega imena (lahko je e-naslov, repozitorij je javen). Login URL v DecapBridge
   mora biti isti kot naslov urejevalnika; po objavi z domeno ga nastavi na `https://fbkloka.si/admin/index.html`.
-- Shranjevanje gre na vejo **`vsebina`**, ne na `main`. Nedeljski zagon iz 20.2 jo združi v `main` skupaj s podatki
-  in povzetkom: en deploy na teden (20.6). Nujna objava med tednom: ročni zagon workflowa (15 kreditov). Po pushu
+- Shranjevanje gre na vejo **`vsebina`**, ne na `main`. Zagon iz 20.2 (nedelja, sreda) jo združi v `main` skupaj s podatki:
+  največ dva deploya na teden (20.6). Nujna objava med tednom: ročni zagon workflowa (15 kreditov). Po pushu
   na `main` workflow poravna `vsebina` z `main` (samo fast-forward). Ob sporu pri združitvi urejanja počakajo,
   rezultati gredo ven (opozorilo v GitHub Actions).
 - Novica ima polje **`osnutek`**: obkljukana ni nikjer na strani (naslovnica, `/novice`, lastna stran), dokler je
@@ -1362,6 +1362,10 @@ pobriše kodo in posnetek; `npm run verify` in `tests/e2e/ekipa.spec.ts` zelena.
 
 ### 20.2 Urnik osveževanja FloorballFlash
 
+**Sreda (Maj, 23. 12. 2026):** zagon teče v nedeljo in v sredo od 22:00, vratca do naslednjega dne ob 18:00. V sredo gredo na
+stran rezultati, prestavljene tekme, vnosi urejevalnika in Instagram; povzetek tedna in preverjanje novih tekmovanj ostaneta v
+nedeljo. Brez sprememb ni objave in ne stane nič. GitHub zamuja: novembra in decembra 2026 je zagon začel med 00:15 in 02:55.
+
 **Izpad in popravek (23. 10. 2026):** 4., 11. in 18. 10. je GitHub edini nedeljski zagon začel 2 do 3,5 ure pozno
 (ob 00:22–01:35 po ljubljanskem času), vratca pa so dovolila le 45 minut. Vsi trije so se končali brez prenosa, kot
 uspešni, zato ni bilo e-pošte: rezultati in povzetki treh vikendov niso bili objavljeni. Popravek:
@@ -1527,7 +1531,7 @@ Proračun na obdobje:
 
 | Vir | Na obdobje | Krediti |
 |---|---|---|
-| Podatki sobota in nedelja, samo ob spremembi (povzetek v nedeljskem commitu) | do 9 deployev | do 135 |
+| Podatki nedelja in sreda, samo ob spremembi (povzetek v nedeljskem commitu) | do 9 deployev | do 135 |
 | Promet | 1.000 obiskov | ~32 |
 | Razvoj: združitev `razvoj` → `main` | 4 (enkrat na teden) | 60 |
 | Rezerva: nujni popravek, več obiskov | | ~70 |
@@ -1535,7 +1539,7 @@ Proračun na obdobje:
 Pravila:
 
 - Razvoj teče na veji `razvoj` z brezplačnim branch deployem (`razvoj--fbkloka.netlify.app`). Na `main` gre
-  združitev največ enkrat na teden, med tednom (ne v soboto ali nedeljo, ko tečejo podatki).
+  združitev največ enkrat na teden, med tednom (ne v nedeljo ali sredo, ko tečejo podatki).
 - Pred združitvijo pogled v Netlify: Usage & billing > Credit balance (poraba in datum novega obdobja).
 - Commit samo z docs, SPEC.md, CLAUDE.md, .github ali .claude ne sproži gradnje (`scripts/netlify-ignore.sh`). Širši
   seznam (tests, scripts, apps-script) 25.–30. 9. ne bi prihranil nobenega deploya, zato ostane tak.

@@ -55,7 +55,7 @@ collections:
     label: Novice
     label_singular: Novica
     description: >-
-      Shranjena novica gre na stran v nedeljo zvečer, skupaj z rezultati tekem. Povzetkov tedna (vir: samodejno)
+      Shranjena novica gre na stran v noči na četrtek ali na ponedeljek, skupaj z rezultati tekem. Povzetkov tedna (vir: samodejno)
       ne pišeš ti, naredi jih stran sama.
     folder: src/content/novice
     extension: md
@@ -167,7 +167,7 @@ collections:
         required: false
         hint: >-
           Obkljukano: novica je shranjena, a je ni na strani. Ko je pripravljena, odkljukaj in shrani. Na stran gre
-          v nedeljo zvečer.
+          v noči na četrtek ali na ponedeljek.
       - name: body
         label: Besedilo
         widget: markdown
@@ -177,7 +177,7 @@ collections:
   # §4.2 Training slots: one file, a list under "termini". Saving removes the comments at the top of the file.
   - name: treningi
     label: Treningi
-    description: Termini treningov za stran Treningi in strani ekip. Sprememba gre na stran v nedeljo zvečer.
+    description: Termini treningov za stran Treningi in strani ekip. Sprememba gre na stran v noči na četrtek ali na ponedeljek.
     files:
       - name: treningi
         label: Termini treningov
@@ -233,7 +233,7 @@ collections:
   - name: sponzorji
     label: Sponzorji
     label_singular: Sponzor
-    description: Pas logotipov nad nogo vsake strani in seznam na strani Podprite nas. Sprememba gre na stran v nedeljo zvečer.
+    description: Pas logotipov nad nogo vsake strani in seznam na strani Podprite nas. Sprememba gre na stran v noči na četrtek ali na ponedeljek.
     folder: src/content/sponzorji
     extension: yaml
     format: yaml
@@ -312,7 +312,7 @@ collections:
     label_singular: Igralec
     description: >-
       Seznam igralcev pride s FloorballFlash. Tu dodaš številko, pozicijo ali fotografijo, ali igralca skriješ ob umiku
-      privolitve. Sprememba gre na stran v nedeljo zvečer.
+      privolitve. Sprememba gre na stran v noči na četrtek ali na ponedeljek.
     folder: src/content/igralci
     extension: yaml
     format: yaml
@@ -374,4 +374,4 @@ collections:
         required: false
         hint: >-
           Odkljukaj, ko igralec ali starši prekličejo privolitev: igralec izgine s strani ekipe in iz izbora MVP.
-          Če mora iti takoj, piši Maju (objava pred nedeljo).
+          Če mora iti takoj, piši Maju (objava pred naslednjim zagonom).

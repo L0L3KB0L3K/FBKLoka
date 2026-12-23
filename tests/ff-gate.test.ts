@@ -1,5 +1,5 @@
 // Tests for the FloorballFlash schedule gate (SPEC.md §20.2): a run counts from the start of its Ljubljana window until
-// its end (Sunday 22:00 to Monday 18:00, Saturday 22:30 to Sunday 06:30), past midnight, in summer and in winter time (summer time ends on 25. 10. 2026). The late starts of
+// its end (Sunday 22:00 to Monday 18:00, Wednesday 22:00 to Thursday 18:00, Saturday 22:30 to Sunday 06:30), past midnight, in summer and in winter time (summer time ends on 25. 10. 2026). The late starts of
 // 4., 11. and 18. 10. 2026, which the old 45-minute window skipped, now run.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -24,6 +24,19 @@ test("Sunday in winter time: 21:07 is too early, 22:07 and the Monday-morning en
   assert.equal(scheduled("2026-11-08T20:07:00Z"), null); // Sunday 21:07
   assert.equal(scheduled("2026-11-08T21:07:00Z"), "sunday"); // Sunday 22:07
   assert.equal(scheduled("2026-11-09T03:07:00Z"), "sunday"); // Monday 04:07
+});
+
+test("Wednesday: from 22:00 to Thursday 18:00, in summer and in winter time", () => {
+  assert.equal(scheduled("2027-01-06T20:07:00Z"), null); // Wednesday 21:07 (winter)
+  assert.equal(scheduled("2027-01-06T21:07:00Z"), "wednesday"); // Wednesday 22:07
+  assert.equal(scheduled("2027-01-07T01:52:00Z"), "wednesday"); // Thursday 02:52, a usual late start
+  assert.equal(scheduled("2027-01-07T12:07:00Z"), "wednesday"); // Thursday 13:07, the last cron entry
+  assert.equal(scheduled("2027-01-07T17:00:00Z"), null); // Thursday 18:00
+  assert.equal(scheduled("2026-10-07T20:07:00Z"), "wednesday"); // Wednesday 22:07 (summer)
+  // Sunday's deploy does not stop the Wednesday run; a deploy of the same night does.
+  const night = new Date("2027-01-07T01:52:00Z");
+  assert.equal(alreadyPublished("wednesday", night, Date.parse("2027-01-04T00:15:00Z")), false);
+  assert.equal(alreadyPublished("wednesday", night, Date.parse("2027-01-06T23:14:00Z")), true);
 });
 
 test("Saturday: from 22:30 to Sunday 06:30, then the Sunday window is separate", () => {

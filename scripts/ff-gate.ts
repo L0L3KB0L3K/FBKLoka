@@ -2,14 +2,17 @@
 // and GitHub starts scheduled runs late or drops them: on 4., 11. and 18. 10. 2026 the Sunday runs started 2 to 3.5 hours
 // late, after the old 45-minute window, so three weekends were never published. The workflow now has several cron
 // entries, and this gate lets every run through that falls in a Ljubljana window: Sunday 22:00 to Monday 18:00 (until
-// 23. 12. 2026 only to 06:00: a night without a single GitHub run meant a week without results). A second run in the
+// 23. 12. 2026 only to 06:00: a night without a single GitHub run meant a week without results), and since 23. 12. 2026
+// also Wednesday 22:00 to Thursday 18:00. A second run in the
 // same window changes nothing: data and the weekly summary are written only on a change. A manual run always goes through.
 // Pure functions for tests (tests/ff-gate.test.ts); run as a script it writes "run=true|false" and
-// "window=saturday|sunday|manual|" to $GITHUB_OUTPUT.
+// "window=wednesday|saturday|sunday|manual|" to $GITHUB_OUTPUT.
 import { appendFileSync } from "node:fs";
 
 /** Run windows in Ljubljana: weekday 1 = Monday ... 7 = Sunday, start in minutes since midnight, length in minutes. */
 export const WINDOWS = [
+  // Wednesday 22:00 to Thursday 18:00: weekday matches, moved matches, club edits, Instagram (no weekly summary)
+  { name: "wednesday", weekday: 3, from: 22 * 60, length: 20 * 60 },
   // Saturday 22:30 to Sunday 06:30: results of the day, if already entered
   { name: "saturday", weekday: 6, from: 22 * 60 + 30, length: 8 * 60 },
   // Sunday 22:00 to Monday 18:00: the whole weekend. scripts/week-publish.ts looks 24 hours back, so keep it under 24.
@@ -41,7 +44,7 @@ function minutesInto(window: (typeof WINDOWS)[number], date: Date): number {
 }
 
 /** The window a run belongs to: "manual" for a manual run, the window `date` falls in, or null (skip). */
-export function windowAt(date: Date, event: string): "saturday" | "sunday" | "manual" | null {
+export function windowAt(date: Date, event: string): "wednesday" | "saturday" | "sunday" | "manual" | null {
   if (event === "workflow_dispatch") return "manual";
   return WINDOWS.find((w) => minutesInto(w, date) < w.length)?.name ?? null;
 }
@@ -53,7 +56,7 @@ export function shouldRun(date: Date, event: string): boolean {
 
 /**
  * A scheduled window is done once the bot has published data in it (its last "data:" commit is younger than the start of
- * the window): later runs skip, so a weekend costs at most one deploy. A manual run is never done, and one on Sunday
+ * the window): later runs skip, so a window costs at most one deploy. A manual run is never done, and one on Sunday
  * afternoon, before the window, does not stop the evening run.
  */
 export function alreadyPublished(window: ReturnType<typeof windowAt>, now: Date, lastDataCommitMs: number): boolean {

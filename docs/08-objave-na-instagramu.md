@@ -3,7 +3,7 @@
 Lepša različica za klub, s predlogi plakatov in preizkusom besedila, je ločena stran (povezavo ima Maj).
 Pravila v njej so narejena iz `src/lib/instagram.ts`. Če se pravila spremenijo, jo je treba osvežiti.
 
-Vsaka nova objava `fbk_loka` gre v nedeljo po 22. uri sama med novice na fbkloka.si, tudi objave mlajših ekip.
+Vsaka nova objava `fbk_loka` gre v nedeljo ali sredo ponoči sama med novice na fbkloka.si, tudi objave mlajših ekip.
 **Prva vrstica objave postane naslov novice.** Zato je najpomembnejša.
 
 ## Pet pravil
@@ -87,5 +87,5 @@ Sobotna zmaga v Celovcu je bila zadnja tekma Tommija Lehta v dresu Loke.
 - Objava, ki naj **ne** gre na stran: dodaj `#samoig`.
 - Namesto »povezava v opisu profila« napiši naslov strani, npr. fbkloka.si/vpis. Na strani opisa profila ni.
 - Emojiji in #oznake se na strani odstranijo. Na Instagramu ostanejo.
-- Objavo popravi pred nedeljo zvečer. Kasnejši popravki na Instagramu ne pridejo na stran, novico popraviš v urejevalniku.
+- Objavo popravi pred nedeljo ali sredo ob 22. uri, kar je prej. Kasnejši popravki na Instagramu ne pridejo na stran, novico popraviš v urejevalniku.
 - Zgodbe (story) in objave, ki so samo na Facebooku, ne gredo na stran.

@@ -28,12 +28,12 @@ brskalniku: majhni skripti samo za filtre, tekmo na naslovnici, skrite strani ek
 
 ## Kako se stran posodablja
 
-- **Podatki s FloorballFlash:** GitHub Action [`fetch-ff.yml`](.github/workflows/fetch-ff.yml) teče od nedelje
-  22:00 do ponedeljka 18:00 po ljubljanskem času (več poskusov, ker GitHub zagone zamika ali izpusti). Zagon prenese podatke,
+- **Podatki s FloorballFlash:** GitHub Action [`fetch-ff.yml`](.github/workflows/fetch-ff.yml) teče v nedeljo
+  in sredo od 22:00 do naslednjega dne ob 18:00 po ljubljanskem času (več poskusov, ker GitHub zagone zamika ali izpusti). Zagon prenese podatke,
   napiše povzetek tedna in commita samo ob spremembi; ko je bot v tem času objavil, ostali zagoni nič ne naredijo. Tekmovanja so v
   [`src/config/ff.ts`](src/config/ff.ts). Ko se na FloorballFlash pojavi novo tekmovanje z ekipo Loka, zagon pade in
   GitHub pošlje e-pošto.
-- **Urejevalnik `/admin`:** shranjuje na vejo `vsebina`. Nedeljski zagon jo združi v `main` skupaj s podatki, zato je en
+- **Urejevalnik `/admin`:** shranjuje na vejo `vsebina`. Zagon v nedeljo in sredo jo združi v `main` skupaj s podatki, zato je en
   deploy na teden. Nujna objava med tednom: GitHub → Actions → fetch-floorballflash → Run workflow.
 - **Skriti strani ekipe** `/ekipa/plato/` in `/ekipa/prevoz/`: Google Sheet in Apps Script, navodila v
   [`apps-script/ekipa/README.md`](apps-script/ekipa/README.md).
