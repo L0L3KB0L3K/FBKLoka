@@ -1,0 +1,25 @@
+# Read-only test of the Instagram connection (docs/07-instagram-api.md): prints the latest posts, changes nothing.
+# Runs when the script or this file changes on the branch razvoj. No schedule and no write access.
+name: instagram-test
+
+on:
+  push:
+    branches: [razvoj]
+    paths: [scripts/fetch-ig.ts, .github/workflows/instagram-test.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/fetch-ig.ts
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
