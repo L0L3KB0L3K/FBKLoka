@@ -32,7 +32,7 @@ const social = socialLinks(socialna);
     <div class="mt-10 grid gap-12 lg:grid-cols-2">
       <div class="space-y-12">
         <section aria-labelledby="klub">
-          <h2 id="klub" class="heading-bar">FBK Loka</h2>
+          <h2 id="klub">FBK Loka</h2>
           <dl class="mt-6 space-y-4">
             {
               isSet(naslov) && (
@@ -88,7 +88,7 @@ const social = socialLinks(socialna);
               <ul class="mt-6 flex flex-wrap gap-2">
                 {social.map(({ href, label }) => (
                   <li>
-                    <a href={href} class="inline-flex min-h-11 items-center rounded-full border border-input-border px-4 font-semibold no-underline hover:border-ink hover:bg-court">
+                    <a href={href} class="inline-flex min-h-11 items-center border border-input-border px-4 font-semibold no-underline hover:border-ink hover:bg-court">
                       {label}
                     </a>
                   </li>
@@ -101,7 +101,7 @@ const social = socialLinks(socialna);
         {
           heads.length > 0 && (
             <section aria-labelledby="trenerji">
-              <h2 id="trenerji" class="heading-bar">
+              <h2 id="trenerji">
                 Trenerji po selekcijah
               </h2>
               <ul class="mt-6 border-t border-line">
@@ -123,7 +123,7 @@ const social = socialLinks(socialna);
       </div>
 
       <section aria-labelledby="pisite-nam" class="max-w-xl rounded-card bg-court p-6 md:p-8">
-        <h2 id="pisite-nam" class="heading-bar">Pišite nam</h2>
+        <h2 id="pisite-nam">Pišite nam</h2>
         <p class="mt-4 text-muted">Odgovorimo po e-pošti.</p>
         <div class="mt-6">
           <NetlifyForm name="kontakt" submitLabel="Pošljite sporočilo">

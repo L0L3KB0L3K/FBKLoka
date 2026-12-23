@@ -1,6 +1,6 @@
 // Helpers for match lists (SPEC.md §7.2, §7.3). Pure functions, tested in tests/matches.test.ts.
 import { weekStart } from "./format.ts";
-import type { Match } from "./types.ts";
+import type { Match, Standings } from "./types.ts";
 
 /** The same game in two competitions: an IFL game between two Slovenian teams also counts for 1. SFL. */
 function twinKey(match: Match): string {
@@ -49,6 +49,39 @@ export const isAtPoden = (match: Match): boolean => match.prizorisce?.ime.includ
 export function forBoard(matches: Match[]): Match[] {
   const main = matches.filter((match) => match.selekcija === "clani" || isAtPoden(match));
   return main.length > 0 ? main : matches;
+}
+
+/** "Dvorana Poden, Škofja Loka"; the town is left out when the hall name already has it ("Alterlaa, Wien"). */
+export function venueText(match: Match): string {
+  if (!match.prizorisce) return "";
+  const { ime, kraj } = match.prizorisce;
+  return [ime, ime.includes(kraj) ? "" : kraj].filter(Boolean).join(", ");
+}
+
+/** Our team in a list where the team name alone is not enough: "U17 A" when the club has two U17 teams. */
+export function teamLabel(match: Match, name: string): string {
+  const letter = match.ekipaLoka.match(/ ([A-Z])$/)?.[1];
+  return letter ? `${name} ${letter}` : name;
+}
+
+const PLACES = ["prve", "druge", "tretje"];
+
+/**
+ * "Dvoboj prve in druge ekipe IFL": when both teams are in the top 3 of the same table and have played at least 3 matches
+ * (before that the table says nothing). Otherwise null. The table changes only with the match data, so it cannot be stale.
+ */
+export function topOfTable(match: Match, standings: Standings[]): string | null {
+  for (const s of standings) {
+    if (s.selekcija !== match.selekcija || s.tekmovanje !== match.tekmovanje) continue;
+    for (const { vrstice } of s.tabele) {
+      const pair = vrstice.filter((row) => row.ekipa === match.ekipaLoka || row.ekipa === match.nasprotnik.ime);
+      if (pair.length !== 2 || pair.some((row) => row.mesto > 3 || row.tekme < 3)) continue;
+      const [first, second] = pair.map((row) => row.mesto).sort((a, b) => a - b) as [number, number];
+      if (first === second) continue;
+      return `Dvoboj ${PLACES[first - 1]} in ${PLACES[second - 1]} ekipe ${match.tekmovanje}`;
+    }
+  }
+  return null;
 }
 
 /** Upcoming soonest first, finished newest first. Input must be in chronological order. */

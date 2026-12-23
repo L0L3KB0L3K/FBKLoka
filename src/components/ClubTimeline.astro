@@ -20,7 +20,7 @@ const { entries, photos = false, class: className } = Astro.props;
 {
   entries.length > 0 && (
     <section aria-labelledby="casovnica" class={className}>
-      <h2 id="casovnica" class="heading-bar">
+      <h2 id="casovnica">
         Časovnica
       </h2>
       <ol class="timeline mt-8">
@@ -45,7 +45,7 @@ const { entries, photos = false, class: className } = Astro.props;
               <p class="text-small text-muted">
                 <span class="tabular-nums">{entry.leto}</span> · {entry.vrsta === "ime" ? "Novo ime" : "Ustanovitev"}
               </p>
-              <p class="text-h3 font-bold">{entry.klub}</p>
+              <p class="text-lead font-bold">{entry.klub}</p>
               <p class="mt-1 text-small">{entry.dogodek}</p>
             </li>
           ),

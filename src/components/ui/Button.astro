@@ -2,12 +2,12 @@
 // Button or link styled as a button (SPEC.md §9.2, §9.6).
 // Two variants only, so no cva (SPEC.md §2):
 //   on-ink   = yellow background, black text (on black surfaces)
-//   on-paper = black background, white text (on white surfaces)
+//   on-paper = black background, white text (on white and on yellow surfaces)
 // Renders <a> when href is given, otherwise <button>.
 // size lg: the one main call to action of a page (/vpis, the join band on the home page).
 // arrow: an arrow after the label that moves 4 px on hover, for buttons that lead to another page.
 // newTab: an outside service (EOS) in a new tab, with the new-tab mark instead of the arrow.
-// Shape: a pill, like every control on the site (radius rule in global.css).
+// Shape: square corners, like everything on the site (radius rule in global.css).
 import ArrowIcon from "../ArrowIcon.astro";
 import NewTabIcon from "../NewTabIcon.astro";
 
@@ -18,14 +18,15 @@ interface Props {
   size?: "md" | "lg";
   arrow?: boolean;
   newTab?: boolean;
+  "aria-current"?: "page" | "true";
   class?: string;
 }
 
-const { variant, href, type = "button", size = "md", arrow = false, newTab = false, class: className } = Astro.props;
+const { variant, href, type = "button", size = "md", arrow = false, newTab = false, "aria-current": current, class: className } = Astro.props;
 
 const classes = [
-  "btn group inline-flex items-center justify-center gap-2 rounded-full font-bold whitespace-nowrap no-underline disabled:cursor-not-allowed disabled:opacity-70",
-  size === "lg" ? "min-h-14 px-8 text-h3" : "min-h-11 px-6",
+  "btn group inline-flex items-center justify-center gap-2 font-bold whitespace-nowrap no-underline disabled:cursor-not-allowed disabled:opacity-70",
+  size === "lg" ? "min-h-14 px-8 text-lead" : "min-h-11 px-6",
   variant === "on-ink" ? "bg-ball text-ink hover:bg-paper" : "bg-ink text-paper hover:text-ball",
   className,
 ];
@@ -33,7 +34,7 @@ const classes = [
 
 {
   href ? (
-    <a href={href} class:list={classes} target={newTab ? "_blank" : undefined} rel={newTab ? "noopener" : undefined}>
+    <a href={href} class:list={classes} aria-current={current} target={newTab ? "_blank" : undefined} rel={newTab ? "noopener" : undefined}>
       <slot />
       {newTab ? <NewTabIcon /> : arrow && <ArrowIcon class="btn-arrow" />}
     </a>

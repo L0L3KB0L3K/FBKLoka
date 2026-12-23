@@ -14,6 +14,12 @@ export const MAIN_NAV = [
   { href: "/kontakt/", label: "Kontakt" },
 ] as const;
 
+const pick = (...hrefs: string[]) => hrefs.map((href) => MAIN_NAV.find((link) => link.href === href)!);
+
+/** Desktop header: the logo in the centre (= Domov), these links left and right of it, and Vpis as the yellow button. */
+export const HEADER_LEFT = pick("/tekme/", "/ekipe/", "/novice/", "/klub/");
+export const HEADER_RIGHT = pick("/treningi/", "/kontakt/");
+
 /** "page" for the current page, "section" for a parent section (e.g. /ekipe on /ekipe/clani). */
 export function navState(href: string, pathname: string): "page" | "section" | null {
   const path = cleanPath(pathname);

@@ -1,20 +1,24 @@
 ---
-// Site header (SPEC.md §8, §9.5): black, 64 px, logo left, menu right, EOS button.
-// Mobile: logo and a menu button. The menu is a native modal <dialog> (SPEC.md §2):
+// Site header (SPEC.md §8, §9.5), direction "Dan tekme" (Maj, 23. 12. 2026): black, the logo in the centre, links on both
+// sides and one yellow button "Vpis". 64 px on a phone, 80 px from 1024 px.
+// Mobile: menu button, logo, Vpis. The menu is a native modal <dialog> (SPEC.md §2):
 // the browser handles Escape, the focus trap and returning focus to the button.
 import { Image } from "astro:assets";
 // The club's vector logo for dark backgrounds (src/assets/logo/, from the club PDF 30. 10. 2026, docs/05-znamka.md).
 // A file, not inlined: it is on every page twice (header and menu) and the browser caches it once.
 import logo from "../assets/logo/logo-na-temnem.svg";
-import { MAIN_NAV, navState } from "../config/nav";
+import { HEADER_LEFT, HEADER_RIGHT, MAIN_NAV, navState } from "../config/nav";
 import { getSettings, isSet } from "../lib/site";
+import NewTabIcon from "./NewTabIcon.astro";
 import Button from "./ui/Button.astro";
 
 const settings = await getSettings();
 // The EOS button stays hidden until the club sends the real link (SPEC.md §1).
 const eosUrl = isSet(settings.eos.portal) ? settings.eos.portal : null;
 const pathname = Astro.url.pathname;
-const logoWidth = Math.round((40 * logo.width) / logo.height);
+// Drawn at 44 px high on a phone and 56 px from 1024 px (class logoClass).
+const logoWidth = Math.round((56 * logo.width) / logo.height);
+const logoClass = "h-11 w-auto lg:h-14";
 
 // aria-current: "page" on the current page, "true" on its parent section.
 const current = (href: string) => {
@@ -24,26 +28,15 @@ const current = (href: string) => {
 ---
 
 <header class="surface-ink sticky top-0 z-50">
-  <div class="page-wrap flex h-16 items-center justify-between gap-6">
-    <a href="/" class="flex min-h-11 shrink-0 items-center">
-      <Image src={logo} alt="FBK Loka, domov" width={logoWidth} height={40} loading="eager" />
-    </a>
-
-    {/* Right side: desktop menu, EOS button, mobile menu button */}
-    <div class="flex items-center gap-6">
+  <div class="page-wrap grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-4 lg:h-20 lg:gap-8">
+    {/* Left: links from 1024 px, the menu button below. Without JS the same links are in the footer. */}
+    <div>
       <nav aria-label="Glavni meni" class="hidden lg:block">
-        <ul class="flex items-center gap-5">
+        <ul class="flex items-center gap-7">
           {
-            MAIN_NAV.map(({ href, label }) => (
+            HEADER_LEFT.map(({ href, label }) => (
               <li>
-                <a
-                  href={href}
-                  aria-current={current(href)}
-                  class:list={[
-                    "flex min-h-11 items-center font-semibold no-underline hover:text-ball",
-                    current(href) && "underline decoration-ball decoration-3 underline-offset-8",
-                  ]}
-                >
+                <a href={href} aria-current={current(href)} class="nav-link">
                   {label}
                 </a>
               </li>
@@ -51,18 +44,6 @@ const current = (href: string) => {
           }
         </ul>
       </nav>
-
-      {
-        eosUrl && (
-          <div class="hidden lg:block">
-            <Button href={eosUrl} variant="on-ink" newTab>
-              Za starše in člane
-            </Button>
-          </div>
-        )
-      }
-
-      {/* Mobile menu button. Without JS the same links are in the footer. */}
       <button
         type="button"
         class="flex min-h-11 min-w-11 items-center gap-2 font-semibold hover:text-ball lg:hidden"
@@ -76,17 +57,45 @@ const current = (href: string) => {
         Meni
       </button>
     </div>
+
+    <a href="/" class="flex min-h-11 items-center">
+      <Image src={logo} alt="FBK Loka, domov" width={logoWidth} height={56} loading="eager" class={logoClass} />
+    </a>
+
+    <div class="flex items-center justify-end gap-7">
+      <nav aria-label="Dodatni meni" class="hidden lg:block">
+        <ul class="flex items-center gap-7">
+          {
+            HEADER_RIGHT.map(({ href, label }) => (
+              <li>
+                <a href={href} aria-current={current(href)} class="nav-link">
+                  {label}
+                </a>
+              </li>
+            ))
+          }
+          {
+            eosUrl && (
+              <li>
+                <a href={eosUrl} target="_blank" rel="noopener" class="nav-link">
+                  Za člane
+                  <NewTabIcon class="size-4" />
+                </a>
+              </li>
+            )
+          }
+        </ul>
+      </nav>
+      <Button href="/vpis/" variant="on-ink" aria-current={current("/vpis/")} class="max-sm:px-4">Vpis</Button>
+    </div>
   </div>
 
   {/* Mobile menu: full screen over the page (SPEC.md §9.5) */}
   <dialog id="site-menu" class="menu surface-ink" aria-label="Meni">
-    <div class="page-wrap flex h-16 items-center justify-between gap-6">
-      <a href="/" class="flex min-h-11 shrink-0 items-center">
-        <Image src={logo} alt="FBK Loka, domov" width={logoWidth} height={40} loading="eager" />
-      </a>
+    <div class="page-wrap grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-4">
       <button
         type="button"
-        class="flex min-h-11 min-w-11 items-center gap-2 font-semibold hover:text-ball"
+        class="flex min-h-11 min-w-11 items-center gap-2 justify-self-start font-semibold hover:text-ball"
         data-menu-close
         autofocus
       >
@@ -95,6 +104,9 @@ const current = (href: string) => {
         </svg>
         Zaprite
       </button>
+      <a href="/" class="flex min-h-11 items-center">
+        <Image src={logo} alt="FBK Loka, domov" width={logoWidth} height={56} loading="eager" class={logoClass} />
+      </a>
     </div>
 
     <nav aria-label="Meni" class="page-wrap pt-4 pb-10">
@@ -106,7 +118,7 @@ const current = (href: string) => {
                 href={href}
                 aria-current={current(href)}
                 class:list={[
-                  "flex min-h-12 items-center text-h2 font-extrabold no-underline hover:text-ball",
+                  "display flex min-h-13 items-center text-h1 no-underline hover:text-ball",
                   current(href) && "text-ball",
                 ]}
               >
@@ -130,6 +142,28 @@ const current = (href: string) => {
 </header>
 
 <style>
+  .nav-link {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.25rem;
+    border-block: 4px solid transparent;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* The current page: a yellow bar, the same mark as in the match choice on the home page. */
+  .nav-link[aria-current] {
+    border-bottom-color: var(--color-ball);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover {
+      color: var(--color-ball);
+    }
+  }
+
   /* Full-screen dialog. Open: opacity + translateY(-8px -> 0), 220 ms.
      Close: the same in reverse, 160 ms, faster than opening (SPEC.md §9.6). */
   .menu {
@@ -167,11 +201,6 @@ const current = (href: string) => {
 
   .menu::backdrop {
     background: transparent;
-  }
-
-  /* Menu links use the wide heading style. */
-  .menu nav a {
-    font-stretch: 125%;
   }
 
   /* The page behind the open menu does not scroll. */

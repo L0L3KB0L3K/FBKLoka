@@ -4,7 +4,8 @@
 // 3. mobile menu: Enter opens it, Escape closes it, focus returns to the button,
 // 4. the team filter on /novice shows only that team and goes back to all,
 // 5. the sponsor strip scrolls, the button stops it, and it stands still with "reduce motion" (WCAG 2.2.2),
-// 6. on a phone the home page shows the club and "Vpišite otroka" at once, and league tables show the points,
+// 6. on a phone the home page shows the club, "Vpis" and the date of the match at once, the match choice switches the
+//    four matches in place, and league tables show the points,
 // 7. the "Doma / V gosteh" filter on /tekme shows only matches of that venue,
 // 8. a match that ended gets a line "Odigrano" under the board with a link to the result (SPEC.md §20.4),
 // 9. at 320 CSS px no page scrolls sideways (WCAG 1.4.10; the /treningi table did, audit 30. 10. 2026),
@@ -116,13 +117,48 @@ test("sponsors: the button stops the scrolling, reduced motion keeps them still"
   await expect(page.getByRole("button", { name: /pomikanje logotipov/ })).toBeHidden();
 });
 
-test("home: the club, the way to /vpis and the match are on the first screen of a phone", async ({ page }) => {
+test("home: the club, the way to /vpis and the date of the match are on the first screen of a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("/");
-  const board = page.locator("[data-board]");
-  await expect(board.locator("img")).toHaveCount(1); // five photos at once made the page slow (23. 12. 2026)
+  await expect(page.locator("[data-board] img")).toHaveCount(1); // five photos at once made the page slow (23. 12. 2026)
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
-  await expect(board.getByRole("link", { name: "Vpišite otroka" })).toBeInViewport({ ratio: 1 });
+  // The header stays on screen, so the way in is one tap away on the whole page.
+  await expect(page.getByRole("banner").getByRole("link", { name: "Vpis", exact: true })).toBeInViewport({ ratio: 1 });
+  const date = page.locator("[data-ticket] [data-slide]:visible time");
+  if ((await date.count()) > 0) await expect(date).toBeInViewport({ ratio: 1 });
+});
+
+test("home: the match choice shows at most four matches of that team, the first one on yellow", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("[data-next-matches]");
+  test.skip((await section.count()) === 0, "no upcoming match in the data");
+  const shown = section.locator("[data-start]:visible");
+  await expect(shown.first()).toBeVisible();
+  await section.getByRole("link", { name: "U17", exact: true }).click();
+  await expect(section.getByRole("link", { name: "U17", exact: true })).toHaveAttribute("aria-current", "true");
+  await expect(section.locator("[aria-current]")).toHaveCount(1);
+  expect(new URL(page.url()).pathname).toBe("/"); // switched in place, without leaving the page
+  expect(await shown.count()).toBeLessThanOrEqual(4);
+  for (const team of await shown.evaluateAll((items) => items.map((item) => item.getAttribute("data-selekcija")))) {
+    expect(team).toBe("u17");
+  }
+  await expect(section.locator("[data-first]")).toHaveCount(1);
+  await expect(shown.first()).toHaveAttribute("data-first", "");
+});
+
+test("home: after a full weekend without a deploy the list still shows four coming matches", async ({ page }) => {
+  await page.goto("/");
+  const first = await page.locator("[data-next-matches] [data-start]").first().getAttribute("data-start");
+  test.skip(!first, "no upcoming match in the data");
+  const later = Date.parse(first as string) + 3 * 24 * 60 * 60 * 1000;
+  await page.clock.setFixedTime(new Date(later));
+  await page.goto("/");
+  const shown = page.locator("[data-next-matches] [data-start]:visible");
+  await page.getByRole("navigation", { name: "Izberite tekme" }).getByRole("link", { name: "Vse", exact: true }).click();
+  for (const start of await shown.evaluateAll((items) => items.map((item) => item.getAttribute("data-start") ?? ""))) {
+    expect(Date.parse(start)).toBeGreaterThan(later - 3 * 60 * 60 * 1000);
+  }
+  await expect(shown).toHaveCount(4);
 });
 
 test("standings on a phone: the points column is visible without scrolling", async ({ page }) => {
@@ -183,12 +219,12 @@ test("notice strip: one link to the 1 % dohodnine news, above the header", async
   expect(stripBox && headerBox && stripBox.y < headerBox.y).toBe(true);
 });
 
-test("Igralec tedna (MVP): heading above the photo, one line per match and the season total", async ({ page }) => {
+test("Igralec tedna (MVP): the name in the heading, one line per match and the season total", async ({ page }) => {
   await page.goto("/");
   const card = page.locator("section[aria-labelledby=igralec-tedna]");
   test.skip((await card.count()) === 0, "no MVP in src/data/ff/mvp.json");
-  // The crown is hidden from screen readers, so the heading's name is the text alone.
-  await expect(card.getByRole("heading", { name: "Igralec tedna", exact: true })).toBeVisible();
+  // The crown is hidden from screen readers, so the heading's name is the label and the player's name.
+  await expect(card.getByRole("heading", { name: /^Igralec tedna \S+/ })).toBeVisible();
   await expect(card.getByText(/^Tekma proti /).first()).toBeVisible();
   // Any team since 26. 10. 2026 (e.g. "Skupaj v sezoni DP U17 A:"), not only IFL.
   await expect(card.getByText(/^Skupaj v sezoni .+:/)).toBeVisible();

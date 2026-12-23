@@ -1,7 +1,7 @@
 ---
-// "Igralec tedna" on the home page (MVP vikenda in the code; SPEC.md §20.3, club decisions 29. 9. and 26. 10. 2026):
-// heading with a crown, the player's photo,
-// the name, the team and the weekend, the weekend total when there were several matches, one line per match ("Tekma proti FBC Borovnica: 2 gola, 1 podaja") and the
+// "Igralec tedna" on the home page (MVP vikenda in the code; SPEC.md §20.3, club decisions 29. 9. and 26. 10. 2026).
+// Direction "Dan tekme" (23. 12. 2026): the player's photo; without one the shirt number in huge scoreboard letters (from
+// the FloorballFlash roster of the team they played for). Next to it the crown, the name, the team and the weekend, the weekend total when there were several matches, one line per match ("Tekma proti FBC Borovnica: 2 gola, 1 podaja") and the
 // season total (IFL for a senior, the team's own competition otherwise). Any team's player can be MVP.
 // Data: src/data/ff/mvp.json and the photo in src/data/ff/mvp/ (scripts/fetch-mvp.ts). Nothing is rendered without
 // data (SPEC.md §1). Only the name, the photo and match numbers: never a birth year, school or contact.
@@ -9,7 +9,8 @@ import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import data from "../data/ff/mvp.json";
 import { loadCollection } from "../lib/content.ts";
-import { plural } from "../lib/format.ts";
+import { ffRoster } from "../lib/match-data.ts";
+import { plainName, plural } from "../lib/format.ts";
 import { statsText, sumStats, weekendText, type Mvp } from "../lib/mvp.ts";
 
 const mvp = data as unknown as Mvp | null;
@@ -20,60 +21,67 @@ const teams = await loadCollection("selekcije");
 const ekipe = (mvp?.ekipe ?? []).map((id) => teams.find((team) => team.id === id)?.data.ime ?? id);
 // A match without a goal or an assist (or a save) is counted in the total, but has no line of its own.
 const vidne = (mvp?.tekme ?? []).filter((t) => (mvp?.vratar ? t.streli : t.goli + t.podaje) > 0);
+const roster = ffRoster.filter((player) => player.ffId === mvp?.ffId);
+const number = (roster.find((player) => player.selekcija === mvp?.ekipe?.[0]) ?? roster[0])?.stevilka ?? null;
 ---
 
 {
   mvp && (
-    <section aria-labelledby="igralec-tedna" class="page-wrap py-12">
-      <h2 id="igralec-tedna" class="heading-bar">
-        Igralec tedna
-        {/* Crown: yellow with a black outline like the ball in the logo, so it also reads on white. Decorative,
-            hidden from screen readers. Geometry of "crown" from Tabler Icons (MIT, tabler.io/icons), like ArrowIcon. */}
-        <svg
-          aria-hidden="true"
-          class="ml-1 inline-block size-[1.3em] align-[-0.3em] fill-ball"
-          viewBox="0 0 24 24"
-          width="32"
-          height="32"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M12 6l4 6l5 -4l-2 10h-14l-2 -10l5 4z"></path>
-        </svg>
-      </h2>
-      {/* Without a photo there is no photo column, so the text is not squeezed into it. */}
-      <div class:list={["mt-8 grid gap-6 sm:items-start", photo && "sm:grid-cols-[14rem_1fr]"]}>
-        {photo && (
-          <Image
-            src={photo}
-            alt={mvp.ime}
-            widths={[224, 448]}
-            sizes="14rem"
-            class="aspect-[3/4] w-56 rounded-card object-cover"
-          />
+    <section aria-labelledby="igralec-tedna" class="page-wrap py-16 lg:py-22">
+      {/* Without a photo and a number there is no left column, so the text is not squeezed into it. */}
+      <div class:list={["grid gap-x-14 gap-y-8 lg:items-center", (photo || number !== null) && "lg:grid-cols-[auto_1fr]"]}>
+        {photo ? (
+          <Image src={photo} alt={mvp.ime} widths={[320, 480, 960]} sizes="(min-width: 64rem) 26rem, 20rem" class="aspect-[3/4] w-80 object-cover lg:w-104" />
+        ) : (
+          number !== null && (
+            <p class="display text-shirt tabular-nums">
+              <span class="sr-only">Številka </span>
+              {number}
+            </p>
+          )
         )}
         <div>
-          <p class="text-h2 font-bold">{mvp.ime}</p>
-          <p class="mt-1 text-small text-muted">
-            {ekipe.length > 0 && `${ekipe.join(", ")} · `}Vikend {weekendText(mvp.vikend)}
+          <h2 id="igralec-tedna">
+            <span class="flex items-center gap-2 text-lead font-bold tracking-normal [font-stretch:100%]">
+              {/* Crown: yellow with a black outline like the ball in the logo, so it also reads on white. Decorative,
+                  hidden from screen readers. Geometry of "crown" from Tabler Icons (MIT, tabler.io/icons), like ArrowIcon. */}
+              <svg
+                aria-hidden="true"
+                class="size-7 shrink-0 fill-ball"
+                viewBox="0 0 24 24"
+                width="28"
+                height="28"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 6l4 6l5 -4l-2 10h-14l-2 -10l5 4z"></path>
+              </svg>
+              Igralec tedna{" "}
+            </span>
+            <span class="mt-2 block text-h1">{mvp.ime}</span>
+          </h2>
+          <p class="mt-2 text-muted">
+            {ekipe.length > 0 && `${ekipe.join(", ")}, `}vikend {weekendText(mvp.vikend)}
           </p>
           {mvp.tekme.length > 1 && (
-            <p class="mt-4 text-h3 font-bold">
+            <p class="mt-5 text-lead font-bold">
               {statsText(sumStats(mvp.tekme), mvp.vratar)} na {plural(mvp.tekme.length, ["tekmi", "tekmah", "tekmah", "tekmah"])}
             </p>
           )}
-          {vidne.map((tekma) => (
-            <p class="mt-4">
-              Tekma proti {tekma.nasprotnik}: <strong>{statsText(tekma, mvp.vratar)}</strong>
-            </p>
-          ))}
-          {mvp.sezona && (
-            <p class="mt-4 border-t border-line pt-4">
-              Skupaj v sezoni {mvp.sezonaTekmovanje}: <strong>{statsText(mvp.sezona, mvp.vratar)}</strong>
-            </p>
-          )}
+          <div class="mt-3 max-w-text">
+            {vidne.map((tekma) => (
+              <p>
+                Tekma proti {plainName(tekma.nasprotnik)}: <strong>{statsText(tekma, mvp.vratar)}</strong>
+              </p>
+            ))}
+            {mvp.sezona && (
+              <p class="mt-3 border-t border-line pt-3">
+                Skupaj v sezoni {mvp.sezonaTekmovanje}: <strong>{statsText(mvp.sezona, mvp.vratar)}</strong>
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </section>

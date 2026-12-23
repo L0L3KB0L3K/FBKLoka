@@ -1,13 +1,21 @@
 ---
-// Site footer (SPEC.md §8, §9.5): black, three columns (contact, links, social)
-// and a bottom line with the federation and EOS (owner, 29. 9. 2026: EOS is a partner service, not a page of the site).
+// Site footer (SPEC.md §8, §9.5): black, a large logo and three columns (contact, links,
+// social; direction "Dan tekme", 23. 12. 2026) and a bottom line with the federation and EOS (owner, 29. 9. 2026: EOS is a partner service, not a page of the site).
 // Contact is one click away from every page.
 // Above it, the sponsor strip on a white background (owner, 28. 9. 2026: sponsors before the black block).
+import { Image } from "astro:assets";
+import logo from "../assets/logo/logo-na-temnem.svg";
 import { MAIN_NAV } from "../config/nav";
 import { getSettings, isSet, socialLinks } from "../lib/site";
 import NewTabIcon from "./NewTabIcon.astro";
 import SponsorStrip from "./SponsorStrip.astro";
 
+interface Props {
+  /** No space above: the home page ends with its own spacing. */
+  flush?: boolean;
+}
+
+const { flush = false } = Astro.props;
 const { email, telefon, naslov, davcna, maticna, eos, socialna } = await getSettings();
 
 // Same links as the main menu (also the no-JS fallback for the mobile menu), plus the page for sponsors and privacy.
@@ -24,11 +32,12 @@ const social = socialLinks(socialna);
 const year = new Date().getFullYear();
 ---
 
-<footer class="mt-16">
+<footer class:list={[!flush && "mt-16"]}>
   <SponsorStrip />
 
   <div class="surface-ink">
-    <div class="page-wrap grid gap-10 py-12 md:grid-cols-3">
+    <div class="page-wrap grid gap-x-10 gap-y-12 py-16 md:grid-cols-3 lg:grid-cols-[1.5fr_1.2fr_1.2fr_1fr] lg:py-20">
+      <Image src={logo} alt="" width={340} height={Math.round((340 * logo.height) / logo.width)} class="h-auto w-60 md:col-span-3 lg:col-span-1 lg:w-85" />
       <section aria-labelledby="footer-contact">
         <h2 id="footer-contact" class="text-h3">Kontakt</h2>
         <ul class="mt-2">

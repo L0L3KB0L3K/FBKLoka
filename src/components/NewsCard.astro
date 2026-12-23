@@ -22,7 +22,7 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
 
 <li class="news-card relative flex flex-col" data-selekcija={selekcija ?? ""}>
   {/* Cropped to 4:3 when the image is built, so all cards line up (covers are square or portrait from Instagram).
-      The hairline keeps the rounded shape visible when a cover has a white edge, e.g. a poster. */}
+      The hairline keeps the frame visible when a cover has a white edge, e.g. a poster. */}
   <div class="overflow-hidden rounded-card border border-line">
     <Image
       src={naslovnaSlika}
@@ -65,7 +65,6 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
     /* Same ring as everywhere else (global.css), a bit further out so it does not touch the cover. */
     outline: 2px solid var(--focus-ring, var(--color-ink));
     outline-offset: 4px;
-    border-radius: 6px;
   }
 
   @media (hover: hover) and (pointer: fine) {

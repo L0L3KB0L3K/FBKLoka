@@ -1,0 +1,244 @@
+---
+// "Naslednje tekme" on the home page, direction "Dan tekme" (Maj, 23. 12. 2026; the model is the match overview of Inter):
+// four matches side by side with the date in scoreboard size, the first one on yellow, and a team choice above.
+// It opens with matches in our hall, where fans can come and watch. The whole list is on /tekme.
+// Each choice is a real link to /tekme, so it works without JS. With JS the script switches the four matches in place,
+// drops matches that started more than 3 hours ago (src/lib/upcoming.ts) and moves the yellow field to the first one.
+// The HTML holds all upcoming matches (about 50 short rows), so every team and a weekend without a deploy are covered.
+import { formatDayMonth, formatTime, formatWeekday, plainName } from "../lib/format.ts";
+import { isAtPoden, teamLabel } from "../lib/matches.ts";
+import type { Match } from "../lib/types.ts";
+import ArrowLink from "./ArrowLink.astro";
+import NewTabName from "./NewTabName.astro";
+import TeamLogo from "./TeamLogo.astro";
+
+interface Props {
+  /** Upcoming matches of all teams, soonest first. */
+  matches: Match[];
+  /** Teams in display order. */
+  teams: { id: string; ime: string }[];
+}
+
+const { matches, teams } = Astro.props;
+const SHOWN = 4;
+
+const names = Object.fromEntries(teams.map((team) => [team.id, team.ime]));
+const choices = [
+  { id: "poden", label: "Na Podnu", href: "/tekme/?kraj=doma", list: matches.filter(isAtPoden) },
+  { id: "vse", label: "Vse", href: "/tekme/", list: matches },
+  ...teams.map(({ id, ime }) => ({
+    id,
+    label: ime,
+    href: `/tekme/?s=${id}`,
+    list: matches.filter((match) => match.selekcija === id),
+  })),
+].filter((choice) => choice.list.length > 0);
+
+const first = choices[0]?.list.slice(0, SHOWN) ?? [];
+---
+
+{
+  matches.length > 0 && (
+    <section aria-labelledby="naslednje-tekme" class="page-wrap pt-16 lg:pt-22" data-next-matches>
+      <h2 id="naslednje-tekme" class="text-h1">
+        Naslednje tekme
+      </h2>
+      <nav aria-label="Izberite tekme" class="-mx-5 mt-4 overflow-x-auto px-5 md:mx-0 md:px-0">
+        <ul class="flex gap-x-6">
+          {choices.map((choice, index) => (
+            <li class="shrink-0">
+              <a href={choice.href} data-choice={choice.id} aria-current={index === 0 ? "true" : undefined} class="choice">
+                {choice.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <ul class="mt-3 grid border-t-3 border-ink sm:grid-cols-2 lg:grid-cols-4">
+        {matches.map((match) => (
+          <li
+            class="match"
+            data-start={match.zacetek}
+            data-selekcija={match.selekcija}
+            data-poden={isAtPoden(match) ? "" : undefined}
+            data-first={match === first[0] ? "" : undefined}
+            hidden={!first.includes(match)}
+          >
+            <p class="row-span-4 sm:row-span-1">
+              <time datetime={match.zacetek}>
+                <span class="block font-semibold">{formatWeekday(match.zacetek)}</span>
+                <span class="display block text-day whitespace-nowrap">{formatDayMonth(match.zacetek)}</span>
+                <span class="mt-1 block text-lead font-bold tabular-nums sm:mt-3">{formatTime(match.zacetek)}</span>
+              </time>
+            </p>
+            <p class="flex items-center gap-2 font-bold">
+              <TeamLogo file={match.nasprotnik.logo} />
+              <a href={match.ffUrl} target="_blank" rel="noopener" class="match-link">
+                <NewTabName name={plainName(match.nasprotnik.ime)} />
+              </a>
+            </p>
+            <p class="text-small">
+              {teamLabel(match, names[match.selekcija] ?? "")}, {match.tekmovanje}
+            </p>
+            {match.prizorisce && <p class="meta text-small">{match.prizorisce.ime}</p>}
+          </li>
+        ))}
+      </ul>
+      <p class="mt-6">
+        <ArrowLink href="/tekme/">Vse tekme</ArrowLink>
+      </p>
+    </section>
+  )
+}
+
+<style>
+  /* Choices: text with a yellow bar under the selected one (yellow as a shape, the text stays black). */
+  .choice {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    border-block: 4px solid transparent;
+    color: var(--color-muted);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  .choice[aria-current="true"] {
+    border-bottom-color: var(--color-ball);
+    color: var(--color-ink);
+  }
+
+  /* The row scrolls sideways, so the ring is drawn inside: outside it would be cut off. */
+  .choice:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* Phone: date on the left, the rest on the right. From 640 px: a column. */
+  .match {
+    position: relative;
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    align-content: start;
+    gap: 0 1rem;
+    padding: 0.875rem 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .match[hidden] {
+    display: none;
+  }
+
+  .match[data-first] {
+    background-color: var(--color-ball);
+  }
+
+  .meta {
+    color: var(--color-muted);
+  }
+
+  .match[data-first] .meta {
+    color: inherit;
+  }
+
+  @media (width >= 40rem) {
+    .match {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+      padding: 1.25rem 1.25rem 1.5rem;
+      border-right: 1px solid var(--color-line);
+    }
+
+    .match time {
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .choice:hover {
+      color: var(--color-ink);
+    }
+
+    .match:not([data-first]):hover {
+      background-color: var(--color-court);
+    }
+
+    .match:hover .match-link {
+      text-decoration: underline;
+    }
+  }
+
+  /* One link per match; its ::after covers the field, so a click anywhere opens the match. */
+  .match-link {
+    text-decoration: none;
+  }
+
+  .match-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .match-link:focus-visible {
+    outline: none;
+  }
+
+  .match-link:focus-visible::after {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -4px;
+  }
+</style>
+
+<script>
+  // Switches the four matches in place and keeps them current. No JS: the links open /tekme.
+  import { currentTime } from "../lib/clock.ts";
+  import { pick } from "../lib/upcoming.ts";
+
+  const SHOWN = 4;
+  const section = document.querySelector<HTMLElement>("[data-next-matches]");
+
+  if (section) {
+    const items = [...section.querySelectorAll<HTMLElement>("[data-start]")];
+    const starts = items.map((item) => item.dataset.start ?? "");
+    const choices = [...section.querySelectorAll<HTMLAnchorElement>("[data-choice]")];
+    let selected = choices[0]?.dataset.choice ?? "vse";
+
+    const belongs = (item: HTMLElement, choice: string) =>
+      choice === "vse" || (choice === "poden" ? item.dataset.poden !== undefined : item.dataset.selekcija === choice);
+
+    const update = () => {
+      const { visible } = pick(starts, currentTime());
+      const future = items.filter((_, i) => visible[i]);
+      section.hidden = future.length === 0;
+
+      // A choice without matches left disappears; if it was the selected one, the first that remains takes over.
+      for (const choice of choices) {
+        choice.parentElement!.hidden = !future.some((item) => belongs(item, choice.dataset.choice ?? ""));
+      }
+      const open = choices.filter((choice) => !choice.parentElement!.hidden).map((choice) => choice.dataset.choice ?? "");
+      if (!open.includes(selected)) selected = open[0] ?? selected;
+
+      const shown = future.filter((item) => belongs(item, selected)).slice(0, SHOWN);
+      for (const item of items) {
+        item.hidden = !shown.includes(item);
+        item.toggleAttribute("data-first", item === shown[0]);
+      }
+      for (const choice of choices) {
+        if (choice.dataset.choice === selected) choice.setAttribute("aria-current", "true");
+        else choice.removeAttribute("aria-current");
+      }
+    };
+
+    for (const choice of choices) {
+      choice.addEventListener("click", (event) => {
+        event.preventDefault();
+        selected = choice.dataset.choice ?? selected;
+        update();
+      });
+    }
+
+    update();
+    setInterval(update, 60_000);
+  }
+</script>

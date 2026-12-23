@@ -45,6 +45,17 @@ export function formatDayShort(iso: string): string {
   return `${DAY_SHORT[p.weekday]} ${p.day}. ${p.month}.`;
 }
 
+/** "9. 1.": the big date on the match ticket and in the list of next matches. */
+export function formatDayMonth(iso: string): string {
+  const p = partsInLjubljana(iso);
+  return `${p.day}. ${p.month}.`;
+}
+
+/** "sobota" */
+export function formatWeekday(iso: string): string {
+  return DAY_LONG[partsInLjubljana(iso).weekday] as string;
+}
+
 /** "17:00" */
 export function formatTime(iso: string): string {
   const p = partsInLjubljana(iso);
@@ -61,6 +72,11 @@ export function formatDateLong(iso: string): string {
 export function formatDate(iso: string): string {
   const p = partsInLjubljana(iso);
   return `${p.day}. ${MONTHS[p.month - 1]} ${p.year}`;
+}
+
+/** Team names in FloorballFlash can end with a coloured dot ("FBK Polanska banda - zeleni 🟢"): shown without it. */
+export function plainName(name: string): string {
+  return name.replace(/\p{Extended_Pictographic}\uFE0F?/gu, "").trim();
 }
 
 /** Monday of the Ljubljana week the instant falls in, as "YYYY-MM-DD". */

@@ -1,32 +1,35 @@
 ---
-// Home page (SPEC.md §7.1). In 3 seconds: when the next match is, and the way in for a new parent.
-// 1. Match board (hero): what the club is, the next match of the seniors or at Poden, the way to /vpis
-// 2. Matches at Poden (up to 5; owner, 28. 9. 2026: the full list is on /tekme)  3. Igralec tedna (MVP, SPEC.md §20.3, only with data)  4. Join call to action  5. Latest news (3, hidden
-// below 3 posts).
-// Instagram follows in phase 2; sponsors are in the footer of every page.
+// Home page (SPEC.md §7.1), direction "Dan tekme" (Maj, 23. 12. 2026). In 3 seconds: what the club is, when the next match
+// is, and the way in for a new parent (Vpis in the header, on every screen).
+// 1. MatchBoard: the h1, a match photo and the yellow match ticket   2. NextMatches: four matches, with a team choice
+// 3. Join: yellow band with a photo   4. HomeNews (hidden below 3 posts)   5. ResultsBand: last results and the IFL table
+// 6. MvpCard: player of the week (SPEC.md §20.3, only with data)   7. Sponsors and the footer, on every page.
+// Instagram follows in phase 2.
+import { Image } from "astro:assets";
+import youngPlayer from "../assets/foto/mladi-igralec-turnir.jpg";
+import HomeNews from "../components/HomeNews.astro";
 import MatchBoard from "../components/MatchBoard.astro";
-import MatchRow from "../components/MatchRow.astro";
 import MvpCard from "../components/MvpCard.astro";
-import NewsCard from "../components/NewsCard.astro";
-import ArrowLink from "../components/ArrowLink.astro";
+import NextMatches from "../components/NextMatches.astro";
+import ResultsBand from "../components/ResultsBand.astro";
 import Button from "../components/ui/Button.astro";
 import Base from "../layouts/Base.astro";
 import { loadCollection } from "../lib/content.ts";
-import { allMatches } from "../lib/match-data.ts";
 import { organization } from "../lib/jsonld.ts";
-import { forBoard, isAtPoden, uniqueGames } from "../lib/matches.ts";
+import { allMatches, boardGames, futureGames, standingsFile } from "../lib/match-data.ts";
+import { splitByState, uniqueGames } from "../lib/matches.ts";
 import { homeNews, published } from "../lib/news.ts";
 import { getSettings, isSet, socialLinks } from "../lib/site.ts";
 
-const teamNames = Object.fromEntries((await loadCollection("selekcije")).map((team) => [team.id, team.data.ime]));
-const games = uniqueGames(allMatches);
-// The browser drops matches that started more than 3 hours ago (src/lib/upcoming.ts).
-const future = games.filter((game) => game.stanje === "prihodnja");
-const upcoming = forBoard(future).slice(0, 5);
-// The list under the board: matches in our hall, where fans can come and watch.
-const podenMatches = future.filter(isAtPoden).slice(0, 5);
-const last = games.filter((game) => game.stanje === "koncana").at(-1) ?? null;
+// toSorted: the collection is cached and shared with other pages, so it is not reordered in place.
+const teams = (await loadCollection("selekcije"))
+  .toSorted((a, b) => a.data.vrstniRed - b.data.vrstniRed)
+  .map((team) => ({ id: team.id, ime: team.data.ime }));
+const teamNames = Object.fromEntries(teams.map((team) => [team.id, team.ime]));
+const results = splitByState(uniqueGames(allMatches)).odigrane;
 const news = homeNews(published(await loadCollection("novice")));
+// The first configured competition of the seniors: IFL (src/config/ff.ts).
+const table = standingsFile.tekmovanja.find((s) => s.selekcija === "clani");
 
 const { naslov, socialna, naslovnaFotografija } = await getSettings();
 const sameAs = socialLinks(socialna).map((link) => link.href);
@@ -39,66 +42,38 @@ const jsonLd = organization(Astro.site as URL, isSet(naslov) ? naslov : null, sa
   jsonLd={jsonLd}
   description="FBK Loka je floorball klub iz Škofje Loke. Tekme članov v IFL in 1. SFL, treningi in vpis za otroke od U9 do U19."
 >
-  <MatchBoard upcoming={upcoming} last={last} teamNames={teamNames} photo={naslovnaFotografija} />
+  <MatchBoard
+    upcoming={boardGames}
+    last={results[0] ?? null}
+    teamNames={teamNames}
+    standings={standingsFile.tekmovanja}
+    photo={naslovnaFotografija}
+  />
 
-  {
-    podenMatches.length > 0 && (
-      <section aria-labelledby="tekme-na-podnu" class="page-wrap py-12" data-upcoming-section>
-        <h2 id="tekme-na-podnu" class="heading-bar">
-          Tekme na Podnu
-        </h2>
-        <ul class="mt-6">
-          {podenMatches.map((match) => (
-            <MatchRow match={match} variant="vse" selekcijaIme={teamNames[match.selekcija]} />
-          ))}
-        </ul>
-        <p class="mt-6">
-          <ArrowLink href="/tekme/">Vse tekme</ArrowLink>
-        </p>
-      </section>
-    )
-  }
+  <NextMatches matches={futureGames} teams={teams} />
 
-  <MvpCard />
-
-  {/* Black band with the one yellow button: the way in for a new parent (SPEC.md §7.1 point 3). */}
-  <section aria-labelledby="pridruzi-se" class="surface-ink">
-    <div class="page-wrap grid gap-8 py-14 md:grid-cols-[1fr_auto] md:items-center md:py-20">
-      <div>
-        <h2 id="pridruzi-se" class="heading-bar text-h1">Pridružite se nam</h2>
-        <p class="mt-6 text-h3 font-bold text-ball">Prvi treningi so brezplačni.</p>
-        <p class="mt-3 max-w-text">
-          Otrok potrebuje samo dvoranske čevlje, kratke hlače in majico, palico mu posodimo.
-          Urnik je na strani <a href="/treningi/" class="hover:text-ball">Treningi</a>.
-        </p>
-      </div>
-      <div class="md:justify-self-end">
-        <Button href="/vpis/" variant="on-ink" size="lg" arrow>
-          Vpišite otroka
-        </Button>
-      </div>
+  {/* The way in for a new parent (SPEC.md §7.1). Photo: permission in src/content/strani/vpis.md. */}
+  <section aria-labelledby="pridruzi-se" class="mt-16 grid bg-ball text-ink lg:mt-22 lg:grid-cols-2">
+    <Image
+      src={youngPlayer}
+      alt="Mladi igralec FBK Loka vodi žogico na turnirju."
+      widths={[400, 800, 1280]}
+      sizes="(min-width: 64rem) 50vw, 100vw"
+      class="block h-72 w-full object-cover object-[40%_15%] sm:h-96 lg:h-120"
+    />
+    <div class="page-wrap w-full self-center py-10 lg:mx-0 lg:max-w-150 lg:px-14">
+      <h2 id="pridruzi-se" class="text-h1">Prvi treningi so brezplačni</h2>
+      <p class="mt-4 text-lead">
+        Otrok potrebuje samo dvoranske čevlje, kratke hlače in majico, palico mu posodimo.
+        Urnik je na strani <a href="/treningi/">Treningi</a>.
+      </p>
+      <Button href="/vpis/" variant="on-paper" size="lg" arrow class="mt-6">Vpišite otroka</Button>
     </div>
   </section>
 
-  {
-    news.length > 0 && (
-      <section aria-labelledby="zadnje-novice" class="page-wrap py-12">
-        <h2 id="zadnje-novice" class="heading-bar">
-          Zadnje novice
-        </h2>
-        <ul class="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {news.map((post) => (
-            <NewsCard
-              post={post}
-              headingLevel={3}
-              teamName={post.data.selekcija ? teamNames[post.data.selekcija] : undefined}
-            />
-          ))}
-        </ul>
-        <p class="mt-8">
-          <ArrowLink href="/novice/">Vse novice</ArrowLink>
-        </p>
-      </section>
-    )
-  }
+  {news && <HomeNews lead={news.lead} list={news.list} teamNames={teamNames} />}
+
+  <ResultsBand results={results} teamNames={teamNames} standings={table} />
+
+  <MvpCard />
 </Base>

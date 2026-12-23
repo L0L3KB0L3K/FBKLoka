@@ -81,13 +81,12 @@ Dresi: na fotografijah 2025/26 rumeni s črnim; starejši beli dresi Insport. [M
 |---|---|---|
 | Logotip »loka« | Narisane črke, ni pisava | – |
 | Napis »FLOORBALL KLUB« | Debela razširjena groteska [MANJKA] ime | [MANJKA] |
-| Nova spletna stran | Archivo (naslovi razširjeni) | OFL-1.1, brezplačno tudi za tisk |
+| Nova spletna stran | Archivo (naslovi ozki, od 23. 12. 2026) | OFL-1.1, brezplačno tudi za tisk |
 | Stara stran | Bebas Neue, Inter | OFL |
 
 ## 5. Grafični elementi
 
-- Vzorec lukenj žogice (iz logotipa): na tabli z naslednjo tekmo na naslovnici.
-- Črta pod naslovi: na spletni strani.
+- Vzorec lukenj žogice (iz logotipa): na sliki povzetka tedna.
 - Maskote in grba ni. Geslo s stare strani »Skupaj rastemo. Skupaj zmagujemo.« [PREVERI], ali je uradno.
 
 ## 6. Fotografije

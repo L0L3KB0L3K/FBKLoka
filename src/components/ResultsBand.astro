@@ -1,0 +1,180 @@
+---
+// Black band on the home page (Maj, 23. 12. 2026): the last five results of all teams and the top of the IFL table.
+// Results are from our side ("10:3 Zmaga"), wins in yellow; the word next to them says the same, so colour is not the
+// only sign. A match between two of our own teams (U17 A and B) is left out: it is neither a win nor a loss.
+// The full table is on the team page. Without results or a played table that half is not drawn.
+import { formatDayShort, plainName } from "../lib/format.ts";
+import { scoreForLoka, teamLabel } from "../lib/matches.ts";
+import type { Match, Standings } from "../lib/types.ts";
+import ArrowLink from "./ArrowLink.astro";
+import NewTabName from "./NewTabName.astro";
+
+interface Props {
+  /** Finished matches, newest first. */
+  results: Match[];
+  teamNames: Record<string, string>;
+  standings?: Standings;
+}
+
+const { results, teamNames, standings } = Astro.props;
+const ROWS = 5;
+
+const last = results.filter((match) => !match.nasprotnik.ime.startsWith("FBK Loka")).slice(0, ROWS);
+
+const table = standings?.tabele.find((t) => t.vrstice.some((row) => row.loka && row.tekme > 0))?.vrstice ?? [];
+const ours = table.find((row) => row.loka);
+// The first five; if we are lower, the first four and our row.
+const rows = ours && table.indexOf(ours) >= ROWS ? [...table.slice(0, ROWS - 1), ours] : table.slice(0, ROWS);
+const cell = "border-b border-line-ink px-1.5 py-3 text-right";
+---
+
+{
+  (last.length > 0 || rows.length > 0) && (
+    <div class="surface-ink">
+      <div class="page-wrap grid gap-x-16 gap-y-14 py-16 lg:grid-cols-[1.1fr_1fr] lg:py-22">
+        {last.length > 0 && (
+          <section aria-labelledby="zadnji-rezultati">
+            <h2 id="zadnji-rezultati" class="text-h1">
+              Zadnji rezultati
+            </h2>
+            <ul class="mt-6 lg:mt-8">
+              {last.map((match) => {
+                const [word, score] = scoreForLoka(match).split(" ");
+                return (
+                  <li class="result border-t border-line-ink">
+                    <time datetime={match.zacetek} class="text-small text-muted-ink">
+                      {formatDayShort(match.zacetek)}
+                    </time>
+                    <p>
+                      <span class="font-bold">{teamLabel(match, teamNames[match.selekcija] ?? "")}</span>{" "}
+                      <a href={match.ffUrl} target="_blank" rel="noopener" class="result-link">
+                        <NewTabName name={plainName(match.nasprotnik.ime)} class="text-muted-ink" />
+                      </a>
+                    </p>
+                    <p class:list={["display text-right text-score", word === "Zmaga" && "text-ball"]}>{score}</p>
+                    <p class="text-small text-muted-ink">{word}</p>
+                  </li>
+                );
+              })}
+            </ul>
+            <p class="mt-4">
+              <ArrowLink href="/tekme/" class="hover:text-ball">
+                Vsi rezultati
+              </ArrowLink>
+            </p>
+          </section>
+        )}
+
+        {standings && rows.length > 0 && (
+          <section aria-labelledby="lestvica-domov">
+            <h2 id="lestvica-domov" class="text-h1">
+              Lestvica {standings.tekmovanje}
+            </h2>
+            <table class="mt-6 w-full tabular-nums lg:mt-8" aria-labelledby="lestvica-domov">
+              <thead class="text-small text-muted-ink">
+                <tr>
+                  <th scope="col" class={`${cell} font-semibold`}>
+                    <span aria-hidden="true">#</span>
+                    <span class="sr-only">Mesto</span>
+                  </th>
+                  <th scope="col" class="border-b border-line-ink px-1.5 py-3 text-left font-semibold">
+                    Ekipa
+                  </th>
+                  <th scope="col" class={`${cell} font-semibold`}>
+                    <span aria-hidden="true">T</span>
+                    <span class="sr-only">Tekme</span>
+                  </th>
+                  <th scope="col" class={`${cell} font-semibold`}>
+                    Goli
+                  </th>
+                  <th scope="col" class={`${cell} font-semibold`}>
+                    <span aria-hidden="true">Tč</span>
+                    <span class="sr-only">Točke</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr class:list={[row.loka && "bg-ball font-bold text-ink"]}>
+                    <td class={cell}>{row.mesto}</td>
+                    <th scope="row" class="border-b border-line-ink px-1.5 py-3 text-left [font-weight:inherit]">
+                      {plainName(row.ekipa)}
+                    </th>
+                    <td class={cell}>{row.tekme}</td>
+                    <td class={cell}>
+                      {row.goliDani}:{row.goliPrejeti}
+                    </td>
+                    <td class={`${cell} font-bold`}>{row.tocke}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p class="mt-4">
+              <ArrowLink href={`/ekipe/${standings.selekcija}/`} class="hover:text-ball">
+                Cela lestvica
+              </ArrowLink>
+            </p>
+          </section>
+        )}
+      </div>
+    </div>
+  )
+}
+
+<style>
+  /* Phone: date above the teams, the word under the score. From 640 px: four columns. */
+  .result {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 1rem;
+    padding-block: 0.625rem;
+  }
+
+  .result > :nth-child(3) {
+    grid-area: 1 / 2;
+  }
+
+  .result > :nth-child(4) {
+    text-align: right;
+  }
+
+  @media (width >= 40rem) {
+    .result {
+      grid-template-columns: 6rem 1fr auto 4.5rem;
+    }
+
+    .result > :nth-child(3) {
+      grid-area: auto;
+    }
+
+    .result > :nth-child(4) {
+      text-align: left;
+    }
+  }
+
+  .result-link {
+    text-decoration: none;
+  }
+
+  .result-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .result-link:focus-visible {
+    outline: none;
+  }
+
+  .result-link:focus-visible::after {
+    outline: 2px solid var(--focus-ring);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .result:hover .result-link {
+      text-decoration: underline;
+    }
+  }
+</style>

@@ -503,8 +503,9 @@ Stran iz faze, ki še ni zgrajena, ni v meniju.
 Namen: v 3 sekundah pokaže, kdaj je naslednja tekma, in pripelje novega starša do vpisa.
 
 1. **Tekmovalna tabla (hero).** Edini "glasen" element strani. Ena fotografija (`naslovnaFotografija` v `site.yaml`; pet
-   naenkrat je bilo prepočasno, 23. 12. 2026). Zgoraj, kaj je klub (h1) in da ima osem ekip, spodaj tekma: selekcija,
-   nasprotnik, datum, ura, dvorana, odštevanje, na dan tekme "Danes igramo". Rumen gumb "Vpišite otroka", ob njem "Vse tekme".
+   naenkrat je bilo prepočasno, 23. 12. 2026). Zgoraj, kaj je klub (h1), pod fotografijo rumena vstopnica s tekmo: zelo
+   velik datum, ura, ekipi, dvorana, odštevanje, na dan tekme "Danes igramo", gumb "Dodajte v koledar" (datoteka ene
+   tekme, `/koledar/tekma-<id>.ics`). Pot do vpisa je rumen gumb "Vpis" v glavi, ki ostane na zaslonu.
    **Katera tekma** (`forBoard` v `src/lib/matches.ts`): prva naslednja tekma članov (doma ali v gosteh) ali katere koli
    ekipe na Podnu. Če takih ni, prva naslednja katere koli ekipe. Brez prihodnjih tekem: zadnji rezultat. Brez vsega
    ostaneta naslov in gumb.
@@ -514,11 +515,13 @@ Namen: v 3 sekundah pokaže, kdaj je naslednja tekma, in pripelje novega starša
    Skripta ob nalaganju in vsako minuto: skrije tekme, ki so se začele pred več kot 3 urami, izbere prvo naslednjo
    za tablo, označi "Danes igramo" in izračuna odštevanje. Brez JS se pokaže prva tekma iz HTML z datumom, brez odštevanja.
    Logika je v `src/lib/upcoming.ts` (čista funkcija `pick(matches, now)`) in ima teste.
-2. **Tekme na Podnu.** Do 5 prihodnjih tekem v dvorani Poden (po dvorani, ne po domačinu). Povezava "Vse tekme".
-3. **Poziv za vpis.** Kratek stavek, letniki (TODO), "Prvi trening je brezplačen" (TODO: potrdi), gumb "Vpišite otroka".
-4. **Zadnje novice.** 3 najnovejše (faza 2, skrito dokler ni 3 objav).
-5. **Instagram.** 6 objav (faza 2).
-6. **Sponzorji.** Pas z logotipi v nogi vsake strani, ne samo na naslovnici.
+2. **Naslednje tekme** (`NextMatches`). Izbira "Na Podnu" (privzeto), "Vse" in ekipe; pokaže največ 4 tekme, prva na
+   rumeni. HTML ima vse prihodnje tekme, skripta v brskalniku skrije začete. Brez JS: tekme na Podnu, izbire vodijo na `/tekme/`.
+3. **Poziv za vpis.** Rumen pas: "Prvi treningi so brezplačni", gumb, fotografija mladega igralca s tekme.
+4. **Novice** (`HomeNews`). Velika je zadnja ročno napisana novica; med ostalimi je največ en povzetek tedna.
+5. **Zadnji rezultati in lestvica** (`ResultsBand`), na črni podlagi.
+6. **Igralec tedna** (20.3).
+7. **Sponzorji.** Pas z logotipi v nogi vsake strani, ne samo na naslovnici.
 
 ### 7.2 `/ekipe/[slug]`
 
@@ -603,9 +606,11 @@ Kontakt je dosegljiv z enim klikom z vsake strani (noga).
 
 | Komponenta | Namen |
 |---|---|
-| `Header` | Logo (temna različica), meni, gumb EOS, mobilni meni |
+| `Header` | Logo na sredini, meni levo in desno, povezava EOS, rumen gumb Vpis, mobilni meni |
 | `Footer` | Kontakt, socialna omrežja, pas sponzorjev, povezave na `/zasebnost` in `/kodeks`, besedilo "Član Floorball zveze Slovenije" s povezavo na floorballslo.si. Logo zveze samo z dovoljenjem (TODO) in po njihovi celostni podobi: na črni nogi **alternativna različica brez napisa**, prazen prostor okoli logotipa vsaj 1/4 njegove širine, brez spreminjanja barv |
 | `MatchBoard` | Hero z naslednjo tekmo in odštevanjem |
+| `NextMatches` | Naslednje 4 tekme na naslovnici z izbiro ekipe |
+| `HomeNews`, `ResultsBand` | Novice ter rezultati z lestvico na naslovnici |
 | `MatchRow` | Ena tekma v seznamu |
 | `MatchList` | Seznam tekem z grupiranjem |
 | `TeamSummary` | Levi stolpec na strani selekcije |
@@ -626,13 +631,16 @@ Kontakt je dosegljiv z enim klikom z vsake strani (noga).
 Klubske barve so **črna in rumena**. Črna je dominantna, rumena je samo poudarek. Rumeno barvo uporablja
 tudi sosednji FBC Žiri, zato razlikovanje dela črna in motiv žogice iz loga.
 
-**En sam drzen element:** tekmovalna tabla na naslovnici. Vse ostalo je mirno, belo, urejeno.
+**Smer A "Dan tekme" (izbral Maj, 23. 12. 2026):** velike ozke črke, zelo velik datum tekme, ostri robovi, polne ploskve
+rumene in črne. Najprej naslovnica, nato stran za stranjo Tekme, Ekipe, Treningi, Novice.
+
+**En sam drzen element:** rumena vstopnica z datumom na naslovnici. Vse ostalo je mirno, belo, urejeno.
 
 **Anti-generic preverba:** "skoraj črna + en sam živ poudarek" je pogost AI vzorec. Tu je utemeljen, ker sta to
 klubski barvi (logo, dresi, objave na IG). Ker barva sama ne dela prepoznavnosti, jo morajo nositi:
-1. vzorec lukenj žogice iz loga (samo na tabli),
+1. vstopnica z datumom naslednje tekme,
 2. prave fotografije iz dvorane Poden in s tekem,
-3. široka razširjena Archivo, ki odmeva napis v logu.
+3. ozka debela Archivo v naslovih in številkah.
 Brez teh treh bi stran izgledala kot katerakoli predloga.
 
 ### 9.1a Fotografije
@@ -660,6 +668,8 @@ Vse slike gredo skozi `astro:assets` iz `src/`, ne iz `public/`, z odstranjenim 
 | `--color-paper` | `#FFFFFF` | Ozadje vsebine |
 | `--color-court` | `#F4F4F2` | Izmenične vrstice, ozadje sekcij |
 | `--color-muted` | `#5C5C5C` | Datumi, pomožno besedilo (kontrast na beli ≥ 6:1) |
+| `--color-muted-ink` | `#B5B5B2` | Pomožno besedilo na črni |
+| `--color-line-ink` | `#38383A` | Dekorativna ločila na črni |
 | `--color-line` | `#E2E2DE` | Samo dekorativna ločila in robovi tabel (1,30:1, ni UI meja) |
 | `--color-input-border` | `#767676` | Robovi vnosnih polj, izbirnih polj, kontrolnikov (4,54:1 na beli, 4,12:1 na `court`) |
 
@@ -675,6 +685,7 @@ ali poljubne vrednosti (`text-[#...]`) v komponentah so napaka.
 | `muted` na `court` | 6,07:1 | 4,5 |
 | `ball` na `ink` | 16,90:1 | 4,5 |
 | `ink` na `ball` | 16,90:1 | 4,5 |
+| `muted-ink` na `ink` | 9,57:1 | 4,5 |
 | `input-border` na `paper` | 4,54:1 | 3 |
 | `ball` na `paper` | 1,24:1 | **prepovedano** |
 
@@ -686,18 +697,18 @@ ali poljubne vrednosti (`text-[#...]`) v komponentah so napaka.
 
 ### 9.3 Tipografija
 
-Ena družina: **Archivo** (variabilna, os širine `wdth`). Širina ustvari razliko med naslovi in besedilom.
-Razširjena debela Archivo se ujema z napisom "FLOORBALL KLUB" v logu.
+Ena družina: **Archivo** (variabilna, os širine `wdth`). Širina ustvari razliko med naslovi in besedilom
+(od 23. 12. 2026 ozki naslovi, prej razširjeni).
 
 | Vloga | Nastavitev |
 |---|---|
-| Naslovi H1–H2 | Archivo, `wdth` 125, `wght` 800, tesen razmik vrstic (1.05) |
-| Naslovi H3, imena ekip | Archivo, `wdth` 112, `wght` 700 |
+| Naslovi H1–H2, datumi, rezultati, imena ekip na tabli | Archivo, `wdth` 62, `wght` 850 (utility `display`) |
+| Naslovi H3–H4 in naslovi v besedilu | Archivo, `wdth` 75, `wght` 800 |
 | Besedilo | Archivo, `wdth` 100, `wght` 400, razmik vrstic 1.6 |
-| Številke (rezultati, ure) | Archivo, `font-variant-numeric: tabular-nums`, `wght` 700 |
+| Ure in tabele | Archivo, `font-variant-numeric: tabular-nums`, `wght` 700 |
 
-Lestvica velikosti (rem, desktop / mobilno): 4 / 2.5 (hero), 2.5 / 1.75 (H1), 1.75 / 1.375 (H2),
-1.25 / 1.125 (H3), 1.0625 (besedilo), 0.875 (pomožno). Dolžina vrstice besedila največ 70 znakov.
+Velikosti so tokeni `--text-*` v `global.css` (mobilno → desktop, rem): H1 2.5 → 4.5, H2 2 → 3, H3 1.375 → 1.625,
+datum na tabli 7 → 11.875, besedilo 1.0625, pomožno 0.9375. Dolžina vrstice besedila največ 70 znakov.
 
 Fonti se gostijo lokalno (`@fontsource-variable/archivo` s širinsko osjo). `font-display: swap`.
 Naloži samo podnabora `latin` in `latin-ext` (č, š, ž, Č, Š, Ž). Preload samo ene datoteke, ki je nad pregibom.
@@ -705,51 +716,42 @@ Preveri, da paket vsebuje os `wdth`; če je ne, uporabi `@fontsource-variable/ar
 
 ### 9.4 Grafični elementi iz loga
 
-- **Luknje žogice:** statičen SVG vzorec (krogi in ovali kot na žogici v logu) v ozadju tekmovalne table,
-  rumen na črni, prosojnost ~12 %. Nikjer drugje. Ne animira se. Na tabli s fotografijo ga ni (26. 10. 2026): na
-  fotografiji deluje kot pike po obrazih. Fotografija za tablo je poravnana na 15 % višine, zato naj bodo obrazi pri okoli 10–30 % višine (30. 10. 2026).
-- **Vodoravna črta:** debela črna črta pod napisom v logu je ločilo pod naslovom H1 na vsaki strani
-  (debelina 6 px, širina 64 px, levo poravnana).
+- **Luknje žogice:** statičen SVG vzorec (krogi in ovali kot na žogici v logu), rumen na črni, prosojnost ~12 %. Samo na
+  sliki povzetka tedna (`scripts/summary-cover.ts`), na naslovnici ga ni več (23. 12. 2026).
+- **Fotografija za tablo:** na telefonu nad vstopnico, na računalniku z naslovom na levi. Igralci naj bodo na desni polovici,
+  obrazi v zgornji tretjini, leva stran mirna.
+- Črte pod naslovom H1 ni več (23. 12. 2026): naslov je dovolj močan sam.
 - Palica iz loga se ne uporablja kot dekoracija.
 
 ### 9.5 Postavitev
 
 - Vsebina levo poravnana, največja širina 1200 px, stranski rob 20 px mobilno, 32 px desktop.
-- Glava: črna, 64 px, logo levo, meni desno. Mobilno: logo in gumb za meni, meni se odpre čez celo stran.
-- Noga: črna, tri stolpce (kontakt, povezave, socialna), pod njimi pas sponzorjev na beli podlagi.
-- Zaobljenost: 0 za tabele in tablo, 6 px za gumbe in fotke. Brez senc, razen fokusa.
+- Glava: črna, 64 px mobilno in 80 px desktop, logo na sredini, meni levo in desno, rumen gumb Vpis. Mobilno: Meni,
+  logo, Vpis; meni se odpre čez celo stran.
+- Noga: črna, velik logo in trije stolpci (kontakt, povezave, socialna), nad njimi pas sponzorjev na beli podlagi.
+- Zaobljenost: 0 povsod, okrogle so samo točke časovnice. Brez senc, razen fokusa.
 - Seznami tekem so vrstice, ne kartice. Kartice samo za novice in trenerje.
 
 **Mobilno najprej.** Naslovnica in stran selekcije se najprej zgradita za 360 px, stolpci se dodajo šele, ko vsebina postane stisnjena.
 
 ```text
 NASLOVNICA (360 px)
-[logo]                    [☰ Meni]      ← črna glava 64 px
-─────────────────────────────────
-● ○  ●   ○   (luknje, 12 %)          ← tabla, črna
-Člani · IFL
-FBK Loka – KAC Floorball
-sob 10. 10. · 17:00
-Dvorana Poden
-še 2 dni 4 ure
-[ Vse tekme ]                          ← rumen gumb na črni
-─────────────────────────────────
-Naslednje tekme
-▬▬
-sob 10. 10. 17:00
-Člani · FBK Loka – KAC       Poden
-ned 11. 10. 10:00
-U15 · Turnir                  Žiri
-─────────────────────────────────
-Pridružite se nam
-Letniki TODO. Prvi trening je brezplačen (TODO).
-[ Vpišite otroka ]                     ← črn gumb na beli
-─────────────────────────────────
-Novice (skrito do 3 objav)
-Instagram (faza 2)
-─────────────────────────────────
-Kontakt · Za starše (EOS)             ← črna noga
+[1 % dohodnine →]                      ← rumen trak
+[☰ Meni]     [logo]      [Vpis]        ← črna glava
+Floorball klub iz Škofje Loke
+[fotografija s tekme]
+┌ sobota ob 20:00 ─────────────┐
+│ 9. 1.                        │       ← rumena vstopnica
+│ FBK Loka – FBC Borovnica     │
+│ [ Dodajte v koledar ]        │
+└──────────────────────────────┘
+Naslednje tekme   (Na Podnu, Vse, ekipe)
+Prvi treningi so brezplačni [Vpišite otroka]   ← rumen pas
+Novice
+Zadnji rezultati, lestvica             ← črn pas
+Igralec tedna
 [sponzorji]
+Logo, kontakt, povezave, omrežja       ← črna noga
 ```
 
 **Tri glavne naloge, preverjene na tem wireframu:**
@@ -757,34 +759,13 @@ Kontakt · Za starše (EOS)             ← črna noga
 | Naloga | Pot | Dotiki |
 |---|---|---|
 | Starš: kdaj je trening U15? | Meni → Treningi → kartica U15 | 2 |
-| Nov starš: kako vpišem otroka? | Naslovnica → Vpišite otroka → Vpišite otroka (EOS) | 2 |
+| Nov starš: kako vpišem otroka? | Vpis v glavi → Vpišite otroka (EOS) | 2 |
 | Navijač: kdaj in kje je naslednja tekma? | Naslovnica, prvi zaslon | 0 |
 
 Če katera od teh nalog na zgrajeni strani rabi več dotikov, je to napaka.
 
-```
-NASLOVNICA (desktop)
-┌──────────────────────────────────────────────────────────┐
-│ [logo]      Domov Klub Ekipe Tekme ...        [Za starše]│  črna
-├──────────────────────────────────────────────────────────┤
-│ ● ○   ●    ○  (vzorec lukenj)                            │
-│  Člani · IFL                                             │  črna
-│  FBK Loka – KAC Floorball          SOB 10. 10. 17:00     │  tabla
-│  Dvorana Poden                     še 2 dni 4 ure        │
-├──────────────────────────────────────────────────────────┤
-│ Naslednje tekme                                          │
-│ ▬▬                                                       │
-│ sob 10. 10. 17:00  Člani  FBK Loka – KAC       Poden     │
-│ ned 11. 10. 10:00  U15    Turnir               Žiri      │
-├──────────────────────────────────────────────────────────┤
-│ Pridružite se nam   Letniki TODO.         [Vpišite otroka] │
-├──────────────────────────────────────────────────────────┤
-│ Novice (3)                 │ Instagram (6)               │
-├──────────────────────────────────────────────────────────┤
-│ kontakt │ povezave │ socialna                             │  črna
-│ [sponzor] [sponzor] [sponzor]                            │
-└──────────────────────────────────────────────────────────┘
-```
+Desktop ima isti vrstni red: naslov je na levi strani fotografije, vstopnica čez njen spodnji rob, tekme so v 4 stolpcih,
+novice, rezultati z lestvico in Igralec tedna v dveh.
 
 ### 9.6 Gibanje
 
@@ -1417,6 +1398,9 @@ teden (pavza 300 ms, 2–3 minute).
 **Kartica (22. 12. 2026):** ob več tekmah je najprej seštevek vikenda ("10 golov, 2 podaji na 3 tekmah"), tekma brez
 gola in podaje nima svoje vrstice, "Skupaj v sezoni" je za tekmovanje igralčeve najboljše tekme vikenda (prej prve).
 
+**Kartica (23. 12. 2026):** naslov je "Igralec tedna" z imenom igralca; brez fotografije je na njenem mestu zelo velika
+številka dresa iz `roster.json`.
+
 **Ime (26. 10. 2026):** na strani "Igralec tedna" z ikono krone (SVG, rumena z obrobo kot žogica v logotipu, skrita
 pred bralnikom zaslona; emoji ne, ker je na vsaki napravi drugačen). Računa se še vedno vikend. V kodi ostane ime `mvp`
 (`mvp.json`, `fetch-mvp.ts`), objavljeni povzetki obdržijo "MVP vikenda".
@@ -1429,10 +1413,10 @@ vrstice ene tekme. Filter `teamId` ne deluje, zato se naši igralci izberejo po 
 - `scripts/fetch-mvp.ts` teče za `fetch-ff.ts` v `npm run fetch:ff` (isti korak in commit v workflowu): statistika
   naših končanih članskih tekem, p₀ po tekmovanju, izbor, `src/data/ff/mvp.json` in fotografija v `src/data/ff/mvp/`
   (samo trenutni MVP). Piše samo ob spremembi; ob napaki ostanejo stari podatki in workflow ne pade.
-- Kartica `src/components/MvpCard.astro` na naslovnici pod tekmami na Podnu: naslov "MVP vikenda" nad fotografijo, ime,
+- Kartica `src/components/MvpCard.astro` na naslovnici pod rezultati: naslov z imenom, fotografija,
   vikend, en odstavek za vsako tekmo ("Tekma proti FBC Borovnica: 2 gola, 1 podaja"; vratar: "25 obramb od 31 strelov
   (81 %)") in "Skupaj v sezoni IFL: …" (samo IFL, `SEASON_LABEL`, odločitev kluba 29. 9. 2026; brez tekme v IFL
-  vrstice ni). Brez podatka se kartica ne izriše; brez fotografije je brez slike.
+  vrstice ni). Brez podatka se kartica ne izriše.
 - Repozitorij je javen: fotografija ostane v zgodovini gita. Umik privolitve: 20.7.
 
 **Narejeno:** `tests/mvp.test.ts` (primeri iz dokumenta, vikend, izenačenje, izločitev, slovenske oblike), kartica samo

@@ -1,0 +1,16 @@
+---
+// A name inside running text whose link opens a new tab: the last word and the icon stay on one line, so the icon
+// never lands alone in the next one (a no-break space does not hold an SVG).
+import NewTabIcon from "./NewTabIcon.astro";
+
+interface Props {
+  name: string;
+  class?: string; // on the icon
+}
+
+const { name, class: className } = Astro.props;
+const words = name.split(" ");
+const last = words.pop();
+---
+
+{words.length > 0 && `${words.join(" ")} `}<span class="whitespace-nowrap">{last}&nbsp;<NewTabIcon class:list={["inline size-4 align-[-0.15em]", className]} /></span>

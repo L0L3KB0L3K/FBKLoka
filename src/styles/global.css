@@ -35,33 +35,46 @@
   --color-muted: #5c5c5c; /* dates, secondary text */
   --color-line: #e2e2de; /* decorative dividers and table borders only, not UI edges */
   --color-input-border: #767676; /* edges of inputs, selects and controls */
+  --color-muted-ink: #b5b5b2; /* secondary text on black (9.5:1): dates and column names in the results band */
+  --color-line-ink: #38383a; /* decorative dividers on black */
   --color-error: #b42318; /* form errors only: text and field border (6.5:1 on paper) */
 
-  /* One font family; width makes the difference between headings and text (SPEC.md §9.3). */
+  /* One font family; width makes the difference between headings and text (SPEC.md §9.3).
+     Direction "Dan tekme" (23. 12. 2026): headings, dates and scores are narrow and heavy, like on a scoreboard. */
   --font-sans: "Archivo Variable", Arial, system-ui, sans-serif;
 
-  /* Type scale (SPEC.md §9.3): the same mobile (360 px) and desktop (960 px and up) sizes as before,
-     but fluid in between with clamp() instead of one jump at 768 px. The rem part keeps browser zoom
-     working (WCAG 1.4.4). The reset removes Tailwind's default sizes so only this scale exists. */
+  /* Type scale (SPEC.md §9.3), mobile (360 px) to desktop (1200 px and up), fluid in between with clamp(). The rem part
+     keeps browser zoom working (WCAG 1.4.4). The reset removes Tailwind's default sizes so only this scale exists.
+     The heading sizes look large in numbers, but the narrow letters take about half the width of normal ones. */
   --text-*: initial;
-  --text-hero: clamp(2.5rem, 1.6rem + 4vw, 4rem);
-  --text-hero--line-height: 1.05;
-  --text-h1: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
-  --text-h1--line-height: 1.05;
-  --text-h2: clamp(1.375rem, 1.15rem + 1vw, 1.75rem);
-  --text-h2--line-height: 1.05;
-  --text-h3: clamp(1.125rem, 1.05rem + 0.3333vw, 1.25rem);
-  --text-h3--line-height: 1.2;
+  --text-h1: clamp(2.5rem, 1.643rem + 3.81vw, 4.5rem); /* page title; section titles on the home page */
+  --text-h1--line-height: 0.95;
+  --text-h2: clamp(2rem, 1.571rem + 1.905vw, 3rem);
+  --text-h2--line-height: 0.98;
+  --text-h3: clamp(1.375rem, 1.268rem + 0.476vw, 1.625rem);
+  --text-h3--line-height: 1.05;
+  --text-lead: clamp(1.125rem, 1.071rem + 0.238vw, 1.25rem); /* normal width: a line larger than the text, big button */
+  --text-lead--line-height: 1.4;
   --text-body: 1.0625rem;
   --text-body--line-height: 1.6;
-  --text-small: 0.875rem;
+  --text-small: 0.9375rem;
   --text-small--line-height: 1.5;
+  /* Scoreboard numbers, always with the utility `display`. */
+  --text-score: clamp(2.125rem, 1.911rem + 0.952vw, 2.625rem); /* results */
+  --text-score--line-height: 1;
+  --text-teams: clamp(2.375rem, 1.893rem + 2.143vw, 3.5rem); /* the two teams on the match ticket */
+  --text-teams--line-height: 0.98;
+  --text-day: clamp(3.25rem, 2.607rem + 2.857vw, 4.75rem); /* dates of the next matches */
+  --text-day--line-height: 0.9;
+  --text-date: clamp(7rem, 4.911rem + 9.286vw, 11.875rem); /* date of the main match */
+  --text-date--line-height: 0.8;
+  --text-shirt: clamp(12rem, 6.429rem + 24.76vw, 25rem); /* shirt number of the player of the week */
+  --text-shirt--line-height: 0.76;
 
-  /* Corner radius system (one rule for the whole site):
-     controls (buttons, filter chips) are pills (rounded-full), cards, panels and photos use --radius-card,
-     form fields use --radius-field. The match board, header and footer stay square (full-width bands). */
-  --radius-card: 1rem;
-  --radius-field: 0.75rem;
+  /* Corners are square everywhere: buttons, chips, cards, photos and fields (direction "Dan tekme", 23. 12. 2026).
+     The two tokens stay, so the whole site can change in one place. Round are only dots and the spinner. */
+  --radius-card: 0;
+  --radius-field: 0;
 
   /* Lift of a clickable card under the mouse. Tinted with the ink colour, never pure black. */
   --shadow-lift: 0 14px 30px -18px rgb(11 11 12 / 0.45);
@@ -99,16 +112,12 @@
   }
 }
 
-/* Thick bar under a section heading, the same as under every H1 (SPEC.md §9.4, wireframe 9.5). */
-@utility heading-bar {
-  &::after {
-    content: "";
-    display: block;
-    width: 64px;
-    height: 6px;
-    margin-top: 0.75rem;
-    background-color: currentColor;
-  }
+/* Scoreboard lettering: narrow and heavy. Headings have it on their own; this is for dates, scores and big names. */
+@utility display {
+  font-weight: 850;
+  font-stretch: 62%;
+  letter-spacing: -0.005em;
+  word-spacing: 0.06em;
 }
 
 /* Rendered Markdown (pages from src/content/strani): readable line length, spacing, lists. */
@@ -118,7 +127,15 @@
     margin-top: 1em;
   }
   & h2 {
-    margin-top: 2em;
+    margin-top: 1.5em;
+    /* A subheading inside running text, not a section of the page: smaller, and like the small headings below. */
+    font-size: var(--text-h3);
+    font-weight: 800;
+    font-stretch: 75%;
+    word-spacing: normal;
+  }
+  & h3 {
+    font-size: var(--text-lead);
   }
   & ul {
     list-style: disc;
@@ -143,8 +160,8 @@
 @layer base {
 
   html {
-    /* The header is sticky and 64 px tall: anchors and focused elements stay below it (SPEC.md §13.3). */
-    scroll-padding-top: 4.5rem;
+    /* The header is sticky, 64 px tall and 80 px from 1024 px: anchors and focus stay below it (SPEC.md §13.3). */
+    scroll-padding-top: 5.5rem;
     background-color: var(--color-paper);
     color: var(--color-ink);
   }
@@ -158,35 +175,35 @@
 
   h1,
   h2 {
-    font-weight: 800;
-    font-stretch: 125%;
-    line-height: 1.05;
+    font-weight: 850;
+    font-stretch: 62%;
+    letter-spacing: -0.005em;
+    word-spacing: 0.06em; /* the narrow letters leave too small a gap between words */
   }
 
   h1 {
     font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
   }
 
   h2 {
     font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+  }
+
+  /* Small headings are less narrow, also an h2 drawn at this size (footer, training cards, running text). */
+  h2.text-h3,
+  h3,
+  h4 {
+    font-weight: 800;
+    font-stretch: 75%;
+    word-spacing: normal;
   }
 
   h3,
   h4 {
     font-size: var(--text-h3);
-    font-weight: 700;
-    font-stretch: 112%;
     line-height: var(--text-h3--line-height);
-  }
-
-  /* Thick bar under every H1, from the line under the lettering in the logo (SPEC.md §9.4). */
-  h1::after {
-    content: "";
-    display: block;
-    width: 64px;
-    height: 6px;
-    margin-top: 0.75rem;
-    background-color: currentColor;
   }
 
   /* Headings never leave one word alone on the last line; paragraphs avoid short last lines. */

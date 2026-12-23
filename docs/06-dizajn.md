@@ -40,7 +40,7 @@ Fiksni elementi znamke: klubski logotip (vektor iz PDF kluba, 30. 10. 2026), rum
 | Napake | `--color-error` | `#b42318` |
 | Pisava | `--font-sans` | Archivo Variable (latin + latin-ext), ena družina |
 | Širina strani / besedila | `--container-page` / `--container-text` | `75rem` / `60ch` (`max-w-text`, od 30. 10.) |
-| Zaobljenost | `--radius-card` / `--radius-field` | `1rem` / `0.75rem` |
+| Zaobljenost | `--radius-card` / `--radius-field` | `0` / `0` (ostri robovi, od 23. 12. 2026) |
 
 Kontrast: `npm run check:contrast` preveri vse pare (zadnjič 30. 10. 2026: vsi OK).
 Fokus: obroč 2 px z odmikom 2 px, črn na svetli in rumen na temni podlagi (`--focus-ring`).
@@ -51,7 +51,6 @@ Pravila v SPEC §9.6: samo kjer potrdi dejanje, največ 250 ms za UI, `prefers-r
 
 | Element | Gibanje |
 |---|---|
-| Fotografije za tablo na naslovnici | Prelivanje prosojnosti 1,2 s vsakih 6 s, gumb za ustavitev, brez z "reduce motion" (odločitev kluba 28. 9.) |
 | Trak sponzorjev | Počasna zanka 35 s, gumb za ustavitev, ustavi se pod miško in fokusom, brez z "reduce motion" (odločitev kluba 28. 9., Maj jo je potrdil 30. 10. 2026) |
 | Mobilni meni, gumbi, povezave, kartice novic | `--ease-out`, `--dur-*` tokeni |
 

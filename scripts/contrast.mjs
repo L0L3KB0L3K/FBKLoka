@@ -16,6 +16,7 @@ const REQUIRED = [
   ["muted", "court", 4.5],
   ["ball", "ink", 4.5],
   ["ink", "ball", 4.5],
+  ["muted-ink", "ink", 4.5], // secondary text in the results band
   ["input-border", "paper", 3],
   ["input-border", "court", 3],
   ["error", "paper", 4.5], // form error messages
