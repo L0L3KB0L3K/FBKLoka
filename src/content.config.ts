@@ -157,6 +157,8 @@ const novice = defineCollection({
       instagram: optional(z.url()),
       // Instagram post id, written by scripts/fetch-ig.ts so a post is never imported twice.
       igId: optional(z.string()),
+      // The cover is a poster (photo on top, text below): the lists crop it from the top. fetch-ig.ts ticks it.
+      plakat: z.boolean().default(false),
       // The cover is a video's thumbnail: the link to Instagram moves right under it ("Poglej video na Instagramu").
       video: z.boolean().default(false),
     }),

@@ -2,7 +2,7 @@
 // A written post in the list on /novice (SPEC.md §7.8): photo, date, team, title. No box and no summary: the photo and the
 // title are enough to choose. Phone: a small photo on the left, so more posts fit on the screen.
 // One link, it covers the whole tile (cover-link in global.css). The photo is decorative here (alt=""), the post has its alt.
-// A post copied from Instagram (igId) has a poster as the cover: photo on top, text below. It is cropped from the top.
+// A poster (plakat) has its photo on top and text below, so it is cropped from the top. Other photos: from the middle.
 import { Picture } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import { formatDate } from "../lib/format.ts";
@@ -15,7 +15,7 @@ interface Props {
 }
 
 const { post, teamName, until } = Astro.props;
-const { naslov, datum, naslovnaSlika, selekcija, igId } = post.data;
+const { naslov, datum, naslovnaSlika, selekcija, plakat } = post.data;
 const iso = datum.toISOString();
 ---
 
@@ -26,7 +26,7 @@ const iso = datum.toISOString();
     alt=""
     width={720}
     height={480}
-    position={igId ? "top" : undefined}
+    position={plakat ? "top" : undefined}
     widths={[272, 408, 720]}
     sizes="(min-width: 75rem) 22rem, (min-width: 64rem) 30vw, (min-width: 40rem) 46vw, 136px"
     class="block aspect-3/2 w-full object-cover object-[50%_40%]"

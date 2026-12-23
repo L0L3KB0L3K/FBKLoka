@@ -1,7 +1,8 @@
 ---
 // The large post at the top of /novice and on the home page: photo, date, team, title and summary. The photo is above the
 // fold on /novice, so it loads first there (priority). One link, it covers the whole post (cover-link in global.css).
-// A post copied from Instagram (igId) has a poster as the cover: photo on top, text below. It is cropped from the top.
+// A poster (plakat) has its photo on top and text below, so it is cropped from the top while building. Any other photo is
+// scaled only and CSS crops it a little above the middle, so the heads stay in the picture.
 import { Picture } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import { formatDate } from "../lib/format.ts";
@@ -15,7 +16,7 @@ interface Props {
 }
 
 const { post, teamName, heading: Heading, priority = false } = Astro.props;
-const { naslov, datum, povzetek, naslovnaSlika, igId } = post.data;
+const { naslov, datum, povzetek, naslovnaSlika, plakat } = post.data;
 const iso = datum.toISOString();
 ---
 
@@ -25,12 +26,12 @@ const iso = datum.toISOString();
     src={naslovnaSlika}
     alt=""
     width={1280}
-    height={720}
-    position={igId ? "top" : undefined}
+    height={plakat ? 720 : Math.round((1280 * naslovnaSlika.height) / naslovnaSlika.width)}
+    position={plakat ? "top" : undefined}
     widths={[480, 800, 1080, 1280]}
     sizes="(min-width: 75rem) 43rem, (min-width: 64rem) 58vw, calc(100vw - 2.5rem)"
     priority={priority}
-    class="block aspect-video w-full object-cover object-[50%_40%]"
+    class="block aspect-video w-full object-cover object-[50%_45%]"
   />
   <p class="mt-4 text-small text-muted">
     <time datetime={iso.slice(0, 10)}>{formatDate(iso)}</time>{teamName && `, ${teamName}`}

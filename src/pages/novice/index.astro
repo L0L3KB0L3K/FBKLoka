@@ -113,6 +113,9 @@ const filterTeams = teams.filter((team) => used.has(team.id));
                 />
               ))}
             </ul>
+            <button type="button" class="news-more min-h-11 items-center font-bold" data-more>
+              Pokažite starejše novice
+            </button>
           </section>
         )
       }
@@ -183,13 +186,15 @@ const filterTeams = teams.filter((team) => used.has(team.id));
     }
   }
 
-  /* The first four summaries, the button shows the rest. In CSS, so the page does not jump when the script starts. */
+  /* The first four summaries and twelve posts, the buttons show the rest. In CSS, so the page does not jump when the script starts. */
   @media (scripting: enabled) {
-    .news-weeks:not([data-all]) li:nth-child(n + 5 of :not([hidden])) {
+    .news-weeks:not([data-all]) li:nth-child(n + 5 of :not([hidden])),
+    .news-rest:not([data-all]) :global(li:nth-child(n + 13 of :not([hidden]))) {
       display: none;
     }
 
-    .news-weeks:not([data-all]):has(li:nth-child(5 of :not([hidden]))) .news-more {
+    .news-weeks:not([data-all]):has(li:nth-child(5 of :not([hidden]))) .news-more,
+    .news-rest:not([data-all]):has(:global(li:nth-child(13 of :not([hidden])))) .news-more {
       display: inline-flex;
     }
 
@@ -214,7 +219,8 @@ const filterTeams = teams.filter((team) => used.has(team.id));
 
   if (root) {
     const choices = [...root.querySelectorAll<HTMLAnchorElement>("[data-team]")];
-    const weeks = root.querySelector<HTMLElement>(".news-weeks");
+    // Lists with a "show more" button, and how many posts each shows before it (the numbers in the CSS above).
+    const lists = [[".news-weeks", 4], [".news-rest", 12]] as const;
     const wanted = new URLSearchParams(location.search).get("s") ?? "";
 
     const apply = (team: string) => {
@@ -228,7 +234,7 @@ const filterTeams = teams.filter((team) => used.has(team.id));
       for (const group of root.querySelectorAll<HTMLElement>("[data-group]")) {
         group.hidden = !group.querySelector("[data-ekipe]:not([hidden])");
       }
-      weeks?.removeAttribute("data-all");
+      for (const [list] of lists) root.querySelector(list)?.removeAttribute("data-all");
     };
 
     for (const choice of choices) {
@@ -240,11 +246,14 @@ const filterTeams = teams.filter((team) => used.has(team.id));
       });
     }
 
-    // The button disappears, so the focus goes to the first summary it brought.
-    weeks?.querySelector("[data-more]")?.addEventListener("click", () => {
-      weeks.dataset.all = "";
-      weeks.querySelectorAll<HTMLAnchorElement>("li:not([hidden]) a")[4]?.focus();
-    });
+    // The button disappears, so the focus goes to the first post it brought.
+    for (const [selector, shown] of lists) {
+      const list = root.querySelector<HTMLElement>(selector);
+      list?.querySelector("[data-more]")?.addEventListener("click", () => {
+        list.dataset.all = "";
+        list.querySelectorAll<HTMLAnchorElement>("li:not([hidden]) a")[shown]?.focus();
+      });
+    }
 
     apply(choices.some((choice) => choice.dataset.team === wanted) ? wanted : "");
     root.dataset.ready = "";

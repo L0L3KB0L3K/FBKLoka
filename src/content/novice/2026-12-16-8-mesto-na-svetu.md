@@ -4,6 +4,7 @@ datum: 2026-12-16
 povzetek: "Slovenija je na svetovnem prvenstvu v Tampereju prvič v zgodovini končala med osmimi najboljšimi reprezentancami na svetu!"
 naslovnaSlika: ./img/2026-12-16-8-mesto-na-svetu.jpg
 slikaAlt: "Plakat: slovenska reprezentanca na igrišču, pod njo napis 8. mesto na svetu, Tampere, 5.–13. 12. 2026."
+plakat: true
 vir: instagram
 instagram: "https://www.instagram.com/p/DhBKcB1EdsP/"
 igId: "18222161545361528"

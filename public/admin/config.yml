@@ -96,6 +96,12 @@ collections:
         hint: >-
           Kaj je na sliki, za bralnike zaslona, npr. "Člani z medaljami po finalu". Če je plakat, prepiši njegovo
           besedilo.
+      - name: plakat
+        label: Slika je plakat
+        widget: boolean
+        required: false
+        default: false
+        hint: Vklopi za plakat s fotografijo zgoraj in besedilom spodaj. Na seznamu novic se potem pokaže zgornji del.
       - name: galerija
         label: Več fotografij
         label_singular: fotografijo

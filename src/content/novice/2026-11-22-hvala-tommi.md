@@ -4,6 +4,7 @@ datum: 2026-11-22
 povzetek: "Sobotna zmaga v Celovcu (7:6 po podaljšku) je bila zadnja tekma Tommija Lehta v dresu Loke. Poslovil se je tako, kot se spodobi: kot igralec tekme."
 naslovnaSlika: ./img/2026-11-22-hvala-tommi.jpg
 slikaAlt: "Plakat: Tommi Lehto v rumeni majici FBK Loka na igrišču, napis Hvala, Tommi in številka 2."
+plakat: true
 vir: instagram
 instagram: "https://www.instagram.com/p/DgC73V9od25/"
 igId: "18079449623769769"

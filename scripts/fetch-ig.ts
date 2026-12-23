@@ -17,6 +17,7 @@ const API = "https://graph.facebook.com/v27.0";
 const POSTS = 40;
 const DAYS = 14;
 const MAX_IMAGE_BYTES = 10_000_000;
+const MAX_WIDTH = 1600; // the site shows 1440 px at most; a phone photo has 4000 px and 2 MB
 const NEWS = new URL("../src/content/novice/", import.meta.url);
 const EXTENSION: Record<string, string> = { jpeg: "jpg", png: "png", webp: "webp" };
 
@@ -45,16 +46,22 @@ async function readPosts(): Promise<IgPost[]> {
 }
 
 /** Downloads a picture and checks that it really is one: a broken file would stop the build of the whole site. */
-async function download(url: string): Promise<{ bytes: Buffer; extension: string }> {
+async function download(url: string): Promise<{ bytes: Buffer; extension: string; poster: boolean }> {
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error(`picture: HTTP ${response.status}`);
   const bytes = Buffer.from(await response.arrayBuffer());
   if (bytes.length > MAX_IMAGE_BYTES) throw new Error("picture: larger than 10 MB");
-  const { format } = await sharp(bytes).metadata();
+  const { format, width, height } = await sharp(bytes).metadata();
   const extension = EXTENSION[format ?? ""];
   if (!extension) throw new Error(`picture: format ${format}`);
-  await sharp(bytes).stats(); // reads every pixel
-  return { bytes, extension };
+  // The club's posters are at most 4:5 and dark at the bottom, behind the text. A wrong guess only moves the crop on the
+  // lists, the editor can change it ("Slika je plakat").
+  const strip = Math.floor(height / 10);
+  const bottom = await sharp(bytes).extract({ left: 0, top: height - strip, width, height: strip }).toBuffer();
+  const { channels } = await sharp(bottom).greyscale().stats(); // also reads the whole file
+  const poster = height / width >= 1 && height / width < 1.3 && (channels[0]?.mean ?? 255) < 40;
+  if (width <= MAX_WIDTH) return { bytes, extension, poster };
+  return { bytes: await sharp(bytes).rotate().resize({ width: MAX_WIDTH }).toBuffer(), extension, poster };
 }
 
 /** One post as a news file. The pictures are saved first, so a news file never points to a missing one. */
@@ -66,10 +73,10 @@ async function save(post: IgPost, day: string): Promise<void> {
 
   const images = [];
   for (const [i, { url, alt }] of pictures(post).entries()) {
-    const { bytes, extension } = await download(url);
+    const { bytes, extension, poster } = await download(url);
     const src = `./img/${file}${i ? `-${i + 1}` : ""}.${extension}`;
     // Nobody has described the picture, so the text says only where it is from; the editor can write a better one.
-    images.push({ src, bytes, alt: alt?.trim() || `${i ? `Slika ${i + 1}` : "Slika"} iz objave na Instagramu: ${news.naslov}` });
+    images.push({ src, bytes, poster, alt: alt?.trim() || `${i ? `Slika ${i + 1}` : "Slika"} iz objave na Instagramu: ${news.naslov}` });
   }
   for (const { src, bytes } of images) writeFileSync(new URL(src, NEWS), bytes);
 
@@ -83,6 +90,7 @@ async function save(post: IgPost, day: string): Promise<void> {
     `naslovnaSlika: ${cover.src}`,
     `slikaAlt: ${text(cover.alt)}`,
     ...(news.selekcija ? [`selekcija: ${news.selekcija}`] : []),
+    ...(cover.poster ? ["plakat: true"] : []),
     "vir: instagram",
     `instagram: ${text(post.permalink)}`,
     `igId: ${text(post.id)}`,

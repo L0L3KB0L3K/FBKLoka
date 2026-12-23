@@ -2,8 +2,7 @@
 
 Stanje: 23. 12. 2026. **Povezava deluje.** Vsako nedeljo gredo nove objave računa `fbk_loka` med novice (SPEC §6).
 
-**Za tistega, ki objavlja:** na stran gre samo objava z oznako `#fbkloka`. Brez oznake ostane samo na Instagramu. Oznake ne dodajaj
-objavam s fotografijami otrok, dokler klub ne potrdi soglasij staršev za spletno stran.
+**Za tistega, ki objavlja:** `docs/08-objave-na-instagramu.md`. Na stran gredo vse objave, razen tistih z oznako `#samoig`.
 
 Ta datoteka ne vsebuje žetonov ali gesel. Žetona nikoli ne piši vanjo, v Git, v klepet, na sliko ali v navadno e-pošto.
 
@@ -23,8 +22,8 @@ torej branje zasebnih sporočil kluba. Stara pot "Instagram Login" za nove aplik
 
 ## Preizkus
 
-GitHub > Actions > `instagram-test` se zažene ob spremembi skripte na veji `razvoj` in samo izpiše, katere objave zadnjih 14 dni bi
-šle med novice. Pravi uvoz je korak "Instagram posts" v `fetch-floorballflash` (nedelja ali ročni zagon na `main`).
+GitHub > Actions > `instagram-test` se zažene ob spremembi skripte na veji `razvoj` in izpiše, katere objave zadnjih 14 dni bi šle
+med novice. Pravi uvoz je korak "Instagram posts" v `fetch-floorballflash` (nedelja ali ročni zagon na `main`).
 
 ## Če neha delovati
 

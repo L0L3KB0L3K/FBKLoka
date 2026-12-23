@@ -22,13 +22,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run fetch:ig
+      - run: npm run fetch:ig -- --dry-run
         env:
-          IG_SINCE: "2026-09-13"
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
-      - uses: actions/upload-artifact@v7
-        with:
-          name: novice
-          path: src/content/novice
-          retention-days: 1

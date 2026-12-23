@@ -27,7 +27,7 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { naslov, datum, povzetek, naslovnaSlika, slikaAlt, selekcija, galerija, instagram, igId, video } = post.data;
+const { naslov, datum, povzetek, naslovnaSlika, slikaAlt, selekcija, galerija, instagram, plakat, video } = post.data;
 const { Content } = await render(post);
 const teams = await loadCollection("selekcije");
 const teamNames: Record<string, string> = Object.fromEntries(teams.map((entry) => [entry.id, entry.data.ime]));
@@ -38,7 +38,7 @@ const more = news ? newestFirst([news.lead, ...news.list]) : [];
 const iso = datum.toISOString();
 
 // Share image for Facebook, WhatsApp and search: the cover as a 1.91:1 crop (src/lib/share.ts).
-const ogImage = await shareImage(naslovnaSlika, slikaAlt, Astro.site as URL, igId ? "top" : undefined);
+const ogImage = await shareImage(naslovnaSlika, slikaAlt, Astro.site as URL, plakat ? "top" : undefined);
 const jsonLd = newsArticle(Astro.site as URL, new URL(Astro.url.pathname, Astro.site), naslov, datum, ogImage.url);
 ---
 

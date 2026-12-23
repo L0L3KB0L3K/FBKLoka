@@ -458,12 +458,16 @@ dovoljenje samo `instagram_basic`, žeton brez poteka (`docs/07-instagram-api.md
   rezultati gredo v en commit in en deploy. Napaka Instagrama ne zadrži rezultatov; zagon na koncu pade in GitHub pošlje e-pošto.
 - Zajame objave zadnjih 14 dni. `igId` v novici prepreči drugi uvoz, zato ročno urejene novice ne prepiše. Izbrisana novica v 14
   dneh pride nazaj: namesto brisanja jo označi kot osnutek.
-- **Gre na stran samo objava z oznako `#fbkloka`** (`skipReason` v `src/lib/instagram.ts`). Izpuščene so mlajše ekipe (U9–U21 v besedilu),
-  dohodnina (ima svojo novico) in napovedi tekem brez izida. Razlog: objave mlajših ekip pogosto ne povedo, katera ekipa je, za
-  fotografije otrok pa rabimo soglasje staršev za stran. TODO: klub potrdi, ali soglasja veljajo tudi za spletno stran.
-- Naslov: pri eni tekmi vrstica z izidom, sicer prva vrstica (velike črke postanejo navadne). Brez emojijev, oznak in omemb.
-- Slike se shranijo v `src/content/novice/img` (povezave Meta potečejo). Opis slike je splošen ("Slika iz objave na Instagramu: …"),
-  urednik ga lahko izboljša v Decap. Plakati se na seznamih obrežejo od vrha, ker je fotografija zgoraj.
+- **Gredo vse objave, tudi mlajših ekip** (Maj, 23. 12. 2026). Izjema je oznaka `#samoig` (`skipReason` v `src/lib/instagram.ts`).
+  Navodila za tiste, ki objavljajo: `docs/08-objave-na-instagramu.md`.
+- Napovedi tekem in opomniki za dohodnino dobijo `veljaDo` na dan objave: niso velika novica in po tem dnevu niso na naslovnici.
+- **Imena računov (`@…`) nikoli ne pridejo na stran**, ker so kontakt in je veliko igralcev mladoletnih. Poved, ki jih našteva, se izpusti.
+- Za fotografije otrok rabimo soglasje staršev za stran. TODO: klub potrdi, ali soglasja veljajo tudi za spletno stran.
+- Naslov: pri eni tekmi vrstica z izidom, sicer prva vrstica (velike črke postanejo navadne), dolga se skrajša na
+  prvo poved ali del pred vejico. Ekipa: tista v prvih dveh vrsticah; člani pri izidu z oznako `#fbkloka`.
+- Slike se shranijo v `src/content/novice/img`, široke največ 1600 px (povezave Meta potečejo). Opis slike je splošen ("Slika iz objave
+  na Instagramu: …"), urednik ga lahko izboljša v Decap. `plakat: true` (skripta ga prepozna po temnem spodnjem robu) pomeni obrez od
+  vrha; druge fotografije se obrežejo malo nad sredino, da so glave cele.
 - Skrivnosti: `IG_USER_ID`, `IG_ACCESS_TOKEN` kot GitHub Secrets. Nikoli v repo.
 
 **Narejeno:** `tests/instagram.test.ts` (izbor, naslovi, besedilo, slike) in preizkus `instagram-test` na GitHubu zelena.

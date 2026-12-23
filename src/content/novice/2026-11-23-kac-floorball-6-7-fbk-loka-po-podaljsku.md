@@ -5,6 +5,7 @@ povzetek: "Po dveh tretjinah smo zaostajali 3:6, v zadnji tretjini izenačili, N
 naslovnaSlika: ./img/2026-11-23-kac-floorball-6-7-fbk-loka-po-podaljsku.jpg
 slikaAlt: "Plakat: ekipa FBK Loka v dvorani, pod njo napis Zmaga in izid KAC proti FBK Loka 6:7 po podaljšku."
 selekcija: clani
+plakat: true
 vir: instagram
 instagram: "https://www.instagram.com/p/DgE8OiLsc-Z/"
 igId: "18018982598987574"

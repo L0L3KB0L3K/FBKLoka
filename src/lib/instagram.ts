@@ -74,6 +74,7 @@ function plain(line: string): string {
     .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\u{FE0F}\u{200D}]/gu, "")
     .replace(/(…|\.{3,})[….]*/g, "…")
     .replace(/\s+/g, " ")
+    .replace(/ (?=[)])/g, "")
     .trim();
 }
 
@@ -160,7 +161,9 @@ export function toNews(caption: string): IgNews {
   // "Zadnji vikend" alone says too little, so a short second line joins it.
   const second = text[0] ?? "";
   if (naslov.length < 20 && second.length <= 50 && text.length > 1) {
-    naslov = `${naslov.replace(/[!?]$/, "")}: ${second.charAt(0).toLowerCase()}${second.slice(1).replace(/\.$/, "")}`;
+    // A small letter after the colon, except for a name ("Blaž Tomc", "FBK Loka").
+    const start = /^\p{Lu}\p{Ll}* (?!\p{Lu})/u.test(second) ? second.charAt(0).toLowerCase() : second.charAt(0);
+    naslov = `${naslov.replace(/[!?]$/, "")}: ${start}${second.slice(1).replace(/\.$/, "")}`;
     text.shift();
   }
   return news(naslov, text, team, kratkotrajna);

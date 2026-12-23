@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 // Tests for Instagram posts as news (SPEC.md §6). Captions are from the club's account, shortened.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -76,6 +77,7 @@ test("title in capitals: normal letters, names keep theirs, no emoji", () => {
   assert.equal(toNews("HVALA, TOMMI 💛🖤\n\nTommi, hvala, da si prišel k nam. Vedno si dobrodošel pri nas v Loki.").naslov, "Hvala, Tommi");
   assert.equal(toNews("🇸🇮 8. MESTO NA SVETU 🟡⚫\n\nSlovenija je med osmimi najboljšimi reprezentancami na svetu, prvič v zgodovini.").naslov, "8. mesto na svetu");
   assert.equal(toNews("ZADNJI VIKEND\nDve tekmi, dve zmagi, goli 20:5. 💪\nSobota: FBK Loka 12:5 IBK\nNedelja: FBK Loka 8:0 PHX").naslov, "Zadnji vikend: dve tekmi, dve zmagi, goli 20:5");
+  assert.equal(toNews("ČESTITKE!\nBlaž Tomc je igralec meseca.\nZa ekipo.").naslov, "Čestitke: Blaž Tomc je igralec meseca");
 });
 
 test("text: tags and mentions are gone, Markdown and HTML have no effect, links work, lists stay lists", () => {
@@ -98,4 +100,13 @@ test("pictures: album in order without videos, a video gives its thumbnail", () 
 test("file name", () => {
   assert.equal(newsSlug("2026-12-16", "8. mesto na svetu"), "2026-12-16-8-mesto-na-svetu");
   assert.equal(newsSlug("2026-11-23", "Žiga, Čedo & Đuro: zmaga!"), "2026-11-23-ziga-cedo-duro-zmaga");
+});
+
+test("the guide for the people who post (docs/08) shows the titles the site really makes", () => {
+  const guide = readFileSync(new URL("../docs/08-objave-na-instagramu.md", import.meta.url), "utf8");
+  const examples = [...guide.matchAll(/\(naslov na strani: »(.+?)«\)\n\n```text\n([\s\S]+?)\n```/g)];
+  assert.equal(examples.length, 4);
+  for (const [, title, caption] of examples) assert.equal(toNews(caption as string).naslov, title);
+  assert.deepEqual(examples.map(([, , caption]) => toNews(caption as string).selekcija), ["clani", "u19", "u15", undefined]);
+  assert.deepEqual(examples.map(([, , caption]) => toNews(caption as string).kratkotrajna), [false, false, false, true]);
 });

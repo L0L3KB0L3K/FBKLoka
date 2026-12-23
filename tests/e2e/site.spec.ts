@@ -122,6 +122,18 @@ test("news: four weekly summaries, the button shows the rest and moves the focus
   expect(await page.evaluate(() => getComputedStyle(document.activeElement as Element, "::after").outlineStyle)).toBe("solid");
 });
 
+test("news: twelve posts, the button shows the older ones and moves the focus to the next one", async ({ page }) => {
+  await page.goto("/novice/");
+  const rest = page.getByRole("region", { name: "Več novic" });
+  const total = await rest.locator("li:not([hidden])").count();
+  test.skip(total < 13, "fewer than thirteen posts");
+  await expect(rest.locator("li:visible")).toHaveCount(12);
+  await rest.getByRole("button", { name: "Pokažite starejše novice" }).click();
+  await expect(rest.locator("li:visible")).toHaveCount(total);
+  await expect(rest.locator("li:not([hidden])").nth(12).getByRole("link")).toBeFocused();
+  await expect(rest.getByRole("button")).toBeHidden();
+});
+
 test("sponsors: the button stops the scrolling, reduced motion keeps them still", async ({ page }) => {
   await page.goto("/hvala/");
   const strip = page.locator("[data-sponsors]");
