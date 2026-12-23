@@ -901,7 +901,8 @@ Pravila: nikoli `transition: all`, vedno naštej lastnosti. Nobena UI animacija 
 - JSON-LD: `SportsOrganization` na `/`, `SportsTeam` na `/ekipe/[slug]`, `SportsEvent` za prihodnje tekme.
 - `@astrojs/sitemap` (izključi `/ekipa/`), `robots.txt` z `Disallow: /ekipa/`, kanonični URL-ji, OG slika (privzeta s logom na črni).
 - Sidrnih povezav stare strani (`/#tekme`) ni mogoče preusmeriti s strežnika, ker del za `#` ne pride do strežnika.
-  Preusmeri samo stare poti, če obstajajo (npr. `/index.html` → `/`), s `301` v `netlify.toml`. TODO: seznam poti stare strani.
+  Preusmeri samo stare poti, če obstajajo (npr. `/index.html` → `/`), s `301` v `netlify.toml`. Stare strani
+  ekip (`/ekipa/?s=u9`) so v `public/_redirects`, `robots.txt` jih izrecno dovoli, da Google vidi preusmeritev (23. 12. 2026).
 - Klub je imel prej stran **fbkinsport.si**. Če je domena še v lasti kluba, naj z `301` preusmerja na fbkloka.si (ohrani povezave in iskalniško vrednost). TODO: preveri lastništvo.
 
 ### 13.3 Dostopnost in zmogljivost
@@ -1062,7 +1063,7 @@ Lestvica, statistika igralcev, `/igralci/[slug]`, `/zgodovina`, OG slike tekem (
 - Poizvedbi za lestvico in statistiko igralcev (DevTools).
 - Vprašaj operaterja FloorballFlash za dokumentacijo javnega API-ja `api.floorballflash.at/v1` (stabilnejše od notranjega GraphQL).
 - Besedilo za `/zasebnost` in `/kodeks`.
-- Ali ima klub še domeno fbkinsport.si (preusmeritev).
+- Domena fbkinsport.si je naprodaj (23. 12. 2026), nanjo pa še kaže floorballslo.si/klubi. Klub naj prosi zvezo za popravek.
 - Dovoljenje za logo Floorball zveze Slovenije v nogi in datoteka alternativne različice logotipa.
 - Prošnja zvezi, da na seznamu klubov (floorballslo.si/klubi) posodobi povezavo na fbkloka.si.
 - Igralci FBK Loka v reprezentanci za SP 2026 v Tampereju (5.–13. 12. 2026), za novico in stran `/klub`.
