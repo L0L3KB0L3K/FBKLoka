@@ -502,16 +502,19 @@ Stran iz faze, ki še ni zgrajena, ni v meniju.
 
 Namen: v 3 sekundah pokaže, kdaj je naslednja tekma, in pripelje novega starša do vpisa.
 
-1. **Tekmovalna tabla (hero).** Edini "glasen" element strani. Črno ozadje, vzorec lukenj žogice,
-   naslednja tekma katerekoli selekcije: selekcija, nasprotnik, datum, ura, dvorana, odštevanje.
-   Na dan tekme napis "Danes igramo". Brez prihodnjih tekem: zadnji rezultat. Brez vsega: poziv za vpis (točka 3) kot hero.
+1. **Tekmovalna tabla (hero).** Edini "glasen" element strani. Ena fotografija (`naslovnaFotografija` v `site.yaml`; pet
+   naenkrat je bilo prepočasno, 23. 12. 2026). Zgoraj, kaj je klub (h1) in da ima osem ekip, spodaj tekma: selekcija,
+   nasprotnik, datum, ura, dvorana, odštevanje, na dan tekme "Danes igramo". Rumen gumb "Vpišite otroka", ob njem "Vse tekme".
+   **Katera tekma** (`forBoard` v `src/lib/matches.ts`): prva naslednja tekma članov (doma ali v gosteh) ali katere koli
+   ekipe na Podnu. Če takih ni, prva naslednja katere koli ekipe. Brez prihodnjih tekem: zadnji rezultat. Brez vsega
+   ostaneta naslov in gumb.
 
    **Datumska logika teče v brskalniku, ne ob buildu.** Build se zgodi samo ob spremembi podatkov, zato bi bil
    "danes" ali odštevanje, izračunano ob buildu, napačen. HTML vsebuje naslednjih 5 tekem z atributom `data-start` (ISO).
    Skripta ob nalaganju in vsako minuto: skrije tekme, ki so se začele pred več kot 3 urami, izbere prvo naslednjo
    za tablo, označi "Danes igramo" in izračuna odštevanje. Brez JS se pokaže prva tekma iz HTML z datumom, brez odštevanja.
    Logika je v `src/lib/upcoming.ts` (čista funkcija `pick(matches, now)`) in ima teste.
-2. **Naslednje tekme.** Do 5 prihodnjih tekem vseh selekcij, vrstica na tekmo. Povezava "Vse tekme".
+2. **Tekme na Podnu.** Do 5 prihodnjih tekem v dvorani Poden (po dvorani, ne po domačinu). Povezava "Vse tekme".
 3. **Poziv za vpis.** Kratek stavek, letniki (TODO), "Prvi trening je brezplačen" (TODO: potrdi), gumb "Vpišite otroka".
 4. **Zadnje novice.** 3 najnovejše (faza 2, skrito dokler ni 3 objav).
 5. **Instagram.** 6 objav (faza 2).
@@ -703,8 +706,8 @@ Preveri, da paket vsebuje os `wdth`; če je ne, uporabi `@fontsource-variable/ar
 ### 9.4 Grafični elementi iz loga
 
 - **Luknje žogice:** statičen SVG vzorec (krogi in ovali kot na žogici v logu) v ozadju tekmovalne table,
-  rumen na črni, prosojnost ~12 %. Nikjer drugje. Ne animira se. Na tabli s fotografijami ga ni (26. 10. 2026): na
-  fotografiji deluje kot pike po obrazih. Fotografije za tablo so poravnane na 15 % višine, zato naj bodo obrazi pri okoli 10–30 % višine (30. 10. 2026).
+  rumen na črni, prosojnost ~12 %. Nikjer drugje. Ne animira se. Na tabli s fotografijo ga ni (26. 10. 2026): na
+  fotografiji deluje kot pike po obrazih. Fotografija za tablo je poravnana na 15 % višine, zato naj bodo obrazi pri okoli 10–30 % višine (30. 10. 2026).
 - **Vodoravna črta:** debela črna črta pod napisom v logu je ločilo pod naslovom H1 na vsaki strani
   (debelina 6 px, širina 64 px, levo poravnana).
 - Palica iz loga se ne uporablja kot dekoracija.
@@ -1425,7 +1428,7 @@ vrstice ene tekme. Filter `teamId` ne deluje, zato se naši igralci izberejo po 
 - `scripts/fetch-mvp.ts` teče za `fetch-ff.ts` v `npm run fetch:ff` (isti korak in commit v workflowu): statistika
   naših končanih članskih tekem, p₀ po tekmovanju, izbor, `src/data/ff/mvp.json` in fotografija v `src/data/ff/mvp/`
   (samo trenutni MVP). Piše samo ob spremembi; ob napaki ostanejo stari podatki in workflow ne pade.
-- Kartica `src/components/MvpCard.astro` na naslovnici pod domačimi tekmami: naslov "MVP vikenda" nad fotografijo, ime,
+- Kartica `src/components/MvpCard.astro` na naslovnici pod tekmami na Podnu: naslov "MVP vikenda" nad fotografijo, ime,
   vikend, en odstavek za vsako tekmo ("Tekma proti FBC Borovnica: 2 gola, 1 podaja"; vratar: "25 obramb od 31 strelov
   (81 %)") in "Skupaj v sezoni IFL: …" (samo IFL, `SEASON_LABEL`, odločitev kluba 29. 9. 2026; brez tekme v IFL
   vrstice ni). Brez podatka se kartica ne izriše; brez fotografije je brez slike.

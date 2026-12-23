@@ -18,7 +18,7 @@ Floorball se je v Škofji Loki prvič igral leta 1991 na delavskih igrah. Leta 2
 
 ## Člani
 
-Člani igrajo v mednarodni ligi 3 Nations – IFL in v 1. slovenski floorball ligi. V IFL imajo šest zaporednih naslovov, v državnem prvenstvu prav tako šest zaporednih. Vse naslove po sezonah kaže časovnica.
+Člani igrajo v mednarodni ligi 3 Nations – IFL in v 1. slovenski floorball ligi. Do leta 2025 so šestkrat zapored osvojili IFL in državno prvenstvo. Leta 2026 so bili v državnem prvenstvu drugi, v IFL peti. Vse naslove po sezonah kaže časovnica.
 
 ## Mladi
 
@@ -26,4 +26,4 @@ Klub ima selekcije od U9 do U19 in rekreativno ekipo Švigalice, ki igra v 2. SF
 
 ## Reprezentanca
 
-Igralci in trenerji kluba so stalni del slovenskih reprezentanc. Moška reprezentanca igra na svetovnem prvenstvu 2026 v Tampereju. Leta 2026 je za reprezentanco U19 igralo sedem igralcev FBK Loka.
+Igralci in trenerji kluba so stalni del slovenskih reprezentanc. Decembra 2026 je moška reprezentanca igrala na svetovnem prvenstvu v Tampereju. Istega leta je za reprezentanco U19 igralo sedem igralcev FBK Loka.

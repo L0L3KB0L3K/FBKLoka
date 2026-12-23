@@ -7,4 +7,4 @@ slikaAlt: "Člani FBK Loka skupaj za mizo v Érdu."
 selekcija: clani
 vir: instagram
 ---
-V soboto so člani premagali Phoenix Fireball s 7:5. V nedeljo so proti IBK Cartoon Heroes zmagali s 5:12.
+V soboto so člani premagali Phoenix Fireball s 7:5. V nedeljo so proti IBK Cartoon Heroes zmagali z 12:5.

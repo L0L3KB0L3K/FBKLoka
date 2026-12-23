@@ -13,13 +13,8 @@ socialna:
   facebook: https://www.facebook.com/FloorballInsport/ # official club page (confirmed 27. 9. 2026)
   tiktok: https://www.tiktok.com/@fbk.loka # from the old club site
   youtube: https://www.youtube.com/user/FBKInsport
-# Photos behind the match board on the home page: a home game in Poden, camera date 9. 12. 2025 (club photographer,
-# permission 30. 10. 2026). 2400 x 1600, without EXIF. The three photos from the 2026 final were soft on large screens
-# and were replaced on 30. 10. 2026. On wide screens the board shows a band around 15 % of the height (the darker
-# gradient covers its lower half), so faces must be at about 10–30 % of the height. The first photo loads first (LCP).
-naslovnaFotografije:
-  - ../../assets/foto/domaca-tekma-veselje.jpg
-  - ../../assets/foto/domaca-tekma-dvoboj.jpg
-  - ../../assets/foto/domaca-tekma-prodor.jpg
-  - ../../assets/foto/domaca-tekma-pred-podajo.jpg
-  - ../../assets/foto/domaca-tekma-pred-golom.jpg
+# Photo behind the match board on the home page: a home game in Poden, camera date 9. 12. 2025 (club photographer,
+# permission 30. 10. 2026). 2400 x 1600, without EXIF. One photo since 23. 12. 2026: five loaded at once and slowed the
+# page (LCP). This one has only current sponsors on the jersey, and the player is on the right, away from the text. On wide
+# screens the board shows a band around 15 % of the height, so faces must be at about 10–30 % of the height.
+naslovnaFotografija: ../../assets/foto/domaca-tekma-dvoboj.jpg

@@ -250,9 +250,9 @@ const nastavitve = defineCollection({
         tiktok: z.url().optional(),
         youtube: z.url().optional(),
       }),
-      // Photos behind the match board on the home page, shown one after another (owner, 28. 9. 2026).
-      // 3:2, at least 2000 px wide, from src/assets/foto/. None = the plain black board.
-      naslovnaFotografije: z.array(image()).max(5).default([]),
+      // Photo behind the match board on the home page. 3:2, at least 2000 px wide, from src/assets/foto/.
+      // None = the plain black board.
+      naslovnaFotografija: image().optional(),
     }),
 });
 

@@ -39,6 +39,18 @@ export function shareTwinResults(matches: Match[]): Match[] {
   });
 }
 
+/** Played in our home hall (Dvorana Poden). "doma" is not enough: a youth tournament in Poljane has a home team too. */
+export const isAtPoden = (match: Match): boolean => match.prizorisce?.ime.includes("Poden") ?? false;
+
+/**
+ * Matches for the board on the home page: the seniors anywhere, any team at Poden. A U13 match in Poljane no longer hides
+ * the seniors' home match on the same day (9. 1. 2027). Without such a match, every match counts.
+ */
+export function forBoard(matches: Match[]): Match[] {
+  const main = matches.filter((match) => match.selekcija === "clani" || isAtPoden(match));
+  return main.length > 0 ? main : matches;
+}
+
 /** Upcoming soonest first, finished newest first. Input must be in chronological order. */
 export function splitByState(matches: Match[]) {
   return {

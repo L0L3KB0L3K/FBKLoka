@@ -1,7 +1,7 @@
 ---
 // Home page (SPEC.md §7.1). In 3 seconds: when the next match is, and the way in for a new parent.
-// 1. Match board (hero, next match of any team)  2. Home matches (up to 5; owner, 28. 9. 2026: the full list
-// is on /tekme)  3. Igralec tedna (MVP, SPEC.md §20.3, only with data)  4. Join call to action  5. Latest news (3, hidden
+// 1. Match board (hero): what the club is, the next match of the seniors or at Poden, the way to /vpis
+// 2. Matches at Poden (up to 5; owner, 28. 9. 2026: the full list is on /tekme)  3. Igralec tedna (MVP, SPEC.md §20.3, only with data)  4. Join call to action  5. Latest news (3, hidden
 // below 3 posts).
 // Instagram follows in phase 2; sponsors are in the footer of every page.
 import MatchBoard from "../components/MatchBoard.astro";
@@ -14,20 +14,21 @@ import Base from "../layouts/Base.astro";
 import { loadCollection } from "../lib/content.ts";
 import { allMatches } from "../lib/match-data.ts";
 import { organization } from "../lib/jsonld.ts";
-import { uniqueGames } from "../lib/matches.ts";
+import { forBoard, isAtPoden, uniqueGames } from "../lib/matches.ts";
 import { homeNews, published } from "../lib/news.ts";
 import { getSettings, isSet, socialLinks } from "../lib/site.ts";
 
 const teamNames = Object.fromEntries((await loadCollection("selekcije")).map((team) => [team.id, team.data.ime]));
 const games = uniqueGames(allMatches);
 // The browser drops matches that started more than 3 hours ago (src/lib/upcoming.ts).
-const upcoming = games.filter((game) => game.stanje === "prihodnja").slice(0, 5);
-// Home matches for the list under the board: where fans can come and watch.
-const homeMatches = games.filter((game) => game.stanje === "prihodnja" && game.doma).slice(0, 5);
+const future = games.filter((game) => game.stanje === "prihodnja");
+const upcoming = forBoard(future).slice(0, 5);
+// The list under the board: matches in our hall, where fans can come and watch.
+const podenMatches = future.filter(isAtPoden).slice(0, 5);
 const last = games.filter((game) => game.stanje === "koncana").at(-1) ?? null;
 const news = homeNews(published(await loadCollection("novice")));
 
-const { naslov, socialna, naslovnaFotografije } = await getSettings();
+const { naslov, socialna, naslovnaFotografija } = await getSettings();
 const sameAs = socialLinks(socialna).map((link) => link.href);
 const jsonLd = organization(Astro.site as URL, isSet(naslov) ? naslov : null, sameAs);
 ---
@@ -38,21 +39,16 @@ const jsonLd = organization(Astro.site as URL, isSet(naslov) ? naslov : null, sa
   jsonLd={jsonLd}
   description="FBK Loka je floorball klub iz Škofje Loke. Tekme članov v IFL in 1. SFL, treningi in vpis za otroke od U9 do U19."
 >
-  <h1 class="sr-only">FBK Loka, floorball klub iz Škofje Loke</h1>
-
-  <MatchBoard upcoming={upcoming} last={last} teamNames={teamNames} photos={naslovnaFotografije} />
-
-  {/* Parents on a phone: the way to /vpis right under the board. From lg the header button does it (audit 30. 10. 2026). */}
-  <p class="page-wrap pt-6 lg:hidden"><ArrowLink href="/vpis/">Vpišite otroka</ArrowLink></p>
+  <MatchBoard upcoming={upcoming} last={last} teamNames={teamNames} photo={naslovnaFotografija} />
 
   {
-    homeMatches.length > 0 && (
-      <section aria-labelledby="domace-tekme" class="page-wrap py-12" data-upcoming-section>
-        <h2 id="domace-tekme" class="heading-bar">
-          Domače tekme
+    podenMatches.length > 0 && (
+      <section aria-labelledby="tekme-na-podnu" class="page-wrap py-12" data-upcoming-section>
+        <h2 id="tekme-na-podnu" class="heading-bar">
+          Tekme na Podnu
         </h2>
         <ul class="mt-6">
-          {homeMatches.map((match) => (
+          {podenMatches.map((match) => (
             <MatchRow match={match} variant="vse" selekcijaIme={teamNames[match.selekcija]} />
           ))}
         </ul>

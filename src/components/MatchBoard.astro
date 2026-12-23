@@ -1,19 +1,17 @@
 ---
 // Match board: the one loud element of the site (SPEC.md §7.1, §9.1, §9.4).
-// Black, ball-hole pattern, the next match of any team: team, opponent, date, time, venue, countdown.
+// What the club is (the h1) and the way to /vpis, so a new parent sees both without scrolling (23. 12. 2026), and the next
+// match (src/lib/matches.ts forBoard): team, opponent, date, time, venue, countdown.
 // The HTML holds up to 5 upcoming matches and the last result. The script picks what to show in the
 // browser (src/lib/upcoming.ts): matches that started more than 3 hours ago are skipped, on match day
 // "Danes igramo" appears, and the countdown is refreshed every minute.
 // A match that ended (start + 3 h) less than 48 h ago gets a line "Odigrano" under the board with a link to the result
 // on FloorballFlash (SPEC.md §20.4), until the next data deploy brings the result itself.
-// Without JS the first match is shown with its date and no countdown. No matches at all: nothing is
-// rendered, and the join section below becomes the first thing on the page.
+// Without JS the first match is shown with its date and no countdown. No matches at all: the h1 and the way to /vpis
+// stay (SPEC.md §7.1).
 //
-// Photos (owner, 28. 9. 2026, as on the old club site): up to 5 photos behind the board, one after another
-// with a slow cross-fade every 6 s. A dark gradient keeps the text readable on any photo. WCAG 2.2.2:
-// a button stops the change; with "reduce motion" or without JS the first photo simply stays.
-// The photos are decorative (alt=""): the board's information is all in the text.
-// Photos 2+ are eager, not lazy (Astro default): hidden under the first one, a lazy image may never load. Low priority.
+// Photo: one, behind the board (23. 12. 2026; five with a cross-fade before: all loaded at once, LCP 5.6 s on a slow
+// phone). A dark gradient keeps the text readable. Decorative (alt=""): the board's information is all in the text.
 // Up to 2400 px (the source width) and quality "high": the board is full width, and at 1920 px with Astro's default
 // quality the photos looked soft on large screens (Maj, 30. 10. 2026). Phones still get the 640 px file.
 import type { ImageMetadata } from "astro";
@@ -22,17 +20,18 @@ import { formatDateLong, formatTime } from "../lib/format.ts";
 import { scoreForLoka } from "../lib/matches.ts";
 import type { Match } from "../lib/types.ts";
 import NewTabIcon from "./NewTabIcon.astro";
+import ArrowLink from "./ArrowLink.astro";
 import Button from "./ui/Button.astro";
 
 interface Props {
   upcoming: Match[];
   last: Match | null;
   teamNames: Record<string, string>;
-  /** Photos behind the board, in display order. */
-  photos?: ImageMetadata[];
+  /** Photo behind the board. */
+  photo?: ImageMetadata;
 }
 
-const { upcoming, last, teamNames, photos = [] } = Astro.props;
+const { upcoming, last, teamNames, photo } = Astro.props;
 
 const sides = (match: Match) => {
   const ours = match.ekipaLoka;
@@ -47,170 +46,138 @@ const venueOf = (match: Match) =>
     : "";
 ---
 
-{
-  (upcoming.length > 0 || last) && (
-    <section
-      aria-label="Naslednja tekma"
-      class:list={["board surface-ink relative overflow-hidden", photos.length > 0 && "flex min-h-[26rem] flex-col md:min-h-[32rem]"]}
-      data-board
-    >
-      {photos.length > 0 && (
-        <div aria-hidden="true">
-          {photos.map((photo, index) => (
-            <div class="board-photo" data-photo data-active={index === 0 ? "" : undefined}>
-              <Picture
-                src={photo}
-                alt=""
-                formats={["avif", "webp"]}
-                widths={[640, 1280, 1920, 2400]}
-                sizes="100vw"
-                quality="high"
-                priority={index === 0}
-                loading={index === 0 ? undefined : "eager"}
-                fetchpriority={index === 0 ? undefined : "low"}
-                pictureAttributes={{ class: "contents" }}
-                class="size-full object-cover object-[50%_15%]"
-              />
-            </div>
-          ))}
-          {/* Photos are aligned at 15 % of their height: the wide board shows only a band, and with object-top the faces of real
-              match photos (about 10–30 % of the height) fell into the dark lower part (30. 10. 2026). Phones see the whole height.
-              Darkest at the bottom, where the text sits. */}
-          <div class="absolute inset-0 bg-linear-to-t from-ink via-ink/75 to-ink/45" />
-        </div>
-      )}
-      {/* The ball-hole pattern only on the plain black board: over a photo it reads as spots on faces (Maj, 26. 10. 2026). */}
-      {photos.length === 0 && <div class="board-pattern" aria-hidden="true" />}
-      <div class:list={["page-wrap relative py-12 md:py-16", photos.length > 0 && "flex w-full flex-1 flex-col justify-end pt-20 md:pt-24"]}>
-        {photos.length > 1 && (
-          <button
-            type="button"
-            class="absolute top-4 right-5 inline-flex min-h-11 items-center text-small font-semibold underline hover:text-ball md:right-8"
-            data-photos-toggle
-            hidden
+<section
+  aria-labelledby="klub"
+  class:list={["board surface-ink relative flex flex-col overflow-hidden", photo && "min-h-[26rem] md:min-h-[34rem]"]}
+  data-board
+>
+  {
+    photo ? (
+      <div class="absolute inset-0" aria-hidden="true">
+        <Picture
+          src={photo}
+          alt=""
+          formats={["avif", "webp"]}
+          widths={[640, 1280, 1920, 2400]}
+          sizes="100vw"
+          quality="high"
+          priority
+          pictureAttributes={{ class: "contents" }}
+          class="size-full object-cover object-[70%_15%]"
+        />
+        {/* The photo is aligned at 15 % of its height: the wide board shows only a band, and with object-top the faces
+            (about 10–30 % of the height) fell into the dark lower part (30. 10. 2026). At 70 % of the width a phone keeps
+            the player. Darkest at the bottom, where the match is. */}
+        <div class="absolute inset-0 bg-linear-to-t from-ink via-ink/75 to-ink/45" />
+      </div>
+    ) : (
+      // The ball-hole pattern only on the plain black board: over a photo it reads as spots on faces (Maj, 26. 10. 2026).
+      <div class="board-pattern" aria-hidden="true" />
+    )
+  }
+  <div class="page-wrap relative flex w-full flex-1 flex-col justify-between gap-10 py-8 md:py-12">
+    <div>
+      <h1 id="klub" class="text-h2 after:hidden">Floorball klub iz Škofje Loke</h1>
+      <p class="mt-2">Osem ekip, od U9 do članov.</p>
+    </div>
+    <div>
+      {upcoming.map((match, index) => {
+        const [home, away] = sides(match);
+        const venue = venueOf(match);
+        return (
+          <article
+            class="grid gap-8 md:grid-cols-[1fr_auto] md:items-end"
+            data-slide
+            data-start={match.zacetek}
+            data-teams={`${home} – ${away}`}
+            data-ff={match.ffUrl}
+            hidden={index > 0}
           >
-            <span data-photos-label>Ustavite</span>
-            <span class="sr-only"> menjavo slik</span>
-          </button>
-        )}
-        {upcoming.map((match, index) => {
-          const [home, away] = sides(match);
-          const venue = venueOf(match);
-          return (
-            <article
-              class="grid gap-8 md:grid-cols-[1fr_auto] md:items-end"
-              data-slide
-              data-start={match.zacetek}
-              data-teams={`${home} – ${away}`}
-              data-ff={match.ffUrl}
-              hidden={index > 0}
-            >
-              <div>
-                <p class="flex flex-wrap items-center gap-3">
-                  <span class="rounded-full bg-ball px-3 py-1 font-bold text-ink" data-today hidden>
-                    Danes igramo
-                  </span>
-                  <span>
-                    <span class="font-bold">{teamNames[match.selekcija]}</span> {match.tekmovanje}
-                  </span>
-                </p>
-                <p class="mt-4 text-h1 font-extrabold [font-stretch:125%]">
-                  {home}
-                  <span aria-hidden="true"> – </span>
-                  <span class="sr-only"> proti </span>
-                  {away}
-                </p>
-                {venue && <p class="mt-3">{venue}</p>}
-              </div>
-              <div class="md:text-right">
-                <p class="text-h3 font-bold">
-                  <time datetime={match.zacetek}>
-                    {formatDateLong(match.zacetek).replace(/ \d{4}$/, "")}
-                    <span class="block text-h1 tabular-nums">{formatTime(match.zacetek)}</span>
-                  </time>
-                </p>
-                <p class="mt-2 min-h-[1.5em] text-h3 font-bold text-ball" data-countdown />
-                <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 md:justify-end">
-                  <a href={match.ffUrl} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 font-bold hover:text-ball" data-live hidden>
-                    V živo na FloorballFlash
-                    <NewTabIcon class="size-4" />
-                  </a>
-                  <Button href="/tekme/" variant="on-ink" arrow>
-                    Vse tekme
-                  </Button>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-
-        {last && (
-          <article class="grid gap-8 md:grid-cols-[1fr_auto] md:items-end" data-slide-result hidden={upcoming.length > 0}>
             <div>
-              <p>
-                <span class="font-bold">{teamNames[last.selekcija]}</span> {last.tekmovanje}, zadnja tekma
+              <p class="flex flex-wrap items-center gap-3">
+                <span class="rounded-full bg-ball px-3 py-1 font-bold text-ink" data-today hidden>
+                  Danes igramo
+                </span>
+                <span>
+                  <span class="font-bold">{teamNames[match.selekcija]}</span> {match.tekmovanje}
+                </span>
               </p>
               <p class="mt-4 text-h1 font-extrabold [font-stretch:125%]">
-                {sides(last)[0]}
+                {home}
                 <span aria-hidden="true"> – </span>
                 <span class="sr-only"> proti </span>
-                {sides(last)[1]}
+                {away}
               </p>
-              <p class="mt-3">
-                <time datetime={last.zacetek}>{formatDateLong(last.zacetek)}</time>
-              </p>
+              {venue && <p class="mt-3">{venue}</p>}
             </div>
             <div class="md:text-right">
-              <p class="text-h1 font-extrabold text-ball tabular-nums">{scoreForLoka(last)}</p>
-              <div class="mt-6">
-                <Button href="/tekme/" variant="on-ink" arrow>
-                  Vse tekme
-                </Button>
-              </div>
+              <p class="text-h3 font-bold">
+                <time datetime={match.zacetek}>
+                  {formatDateLong(match.zacetek).replace(/ \d{4}$/, "")}
+                  <span class="block text-h1 tabular-nums">{formatTime(match.zacetek)}</span>
+                </time>
+              </p>
+              <p class="mt-2 min-h-[1.5em] text-h3 font-bold text-ball" data-countdown />
+              <a href={match.ffUrl} target="_blank" rel="noopener" class="mt-2 inline-flex min-h-11 items-center gap-1 font-bold hover:text-ball" data-live hidden>
+                V živo na FloorballFlash
+                <NewTabIcon class="size-4" />
+              </a>
             </div>
           </article>
-        )}
+        );
+      })}
 
-        {upcoming.length > 0 && (
-          <p class="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-muted pt-4" data-played hidden>
-            <span class="font-bold">Odigrano:</span>
-            <span data-played-teams />
-            <a
-              href={upcoming[0]?.ffUrl}
-              target="_blank"
-              rel="noopener"
-              class="inline-flex min-h-11 items-center gap-1 font-bold hover:text-ball"
-              data-played-link
-            >
-              Rezultat na FloorballFlash
-              <NewTabIcon class="size-4" />
-            </a>
-          </p>
-        )}
+      {last && (
+        <article class="grid gap-8 md:grid-cols-[1fr_auto] md:items-end" data-slide-result hidden={upcoming.length > 0}>
+          <div>
+            <p>
+              <span class="font-bold">{teamNames[last.selekcija]}</span> {last.tekmovanje}, zadnja tekma
+            </p>
+            <p class="mt-4 text-h1 font-extrabold [font-stretch:125%]">
+              {sides(last)[0]}
+              <span aria-hidden="true"> – </span>
+              <span class="sr-only"> proti </span>
+              {sides(last)[1]}
+            </p>
+            <p class="mt-3">
+              <time datetime={last.zacetek}>{formatDateLong(last.zacetek)}</time>
+            </p>
+          </div>
+          <div class="md:text-right">
+            <p class="text-h1 font-extrabold text-ball tabular-nums">{scoreForLoka(last)}</p>
+          </div>
+        </article>
+      )}
+
+      {/* The one yellow button is for new parents; fans have the link next to it. */}
+      <div class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
+        <Button href="/vpis/" variant="on-ink" arrow>
+          Vpišite otroka
+        </Button>
+        <ArrowLink href="/tekme/" class="hover:text-ball">Vse tekme</ArrowLink>
       </div>
-    </section>
-  )
-}
+
+      {upcoming.length > 0 && (
+        <p class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-muted pt-4" data-played hidden>
+          <span class="font-bold">Odigrano:</span>
+          <span data-played-teams />
+          <a
+            href={upcoming[0]?.ffUrl}
+            target="_blank"
+            rel="noopener"
+            class="inline-flex min-h-11 items-center gap-1 font-bold hover:text-ball"
+            data-played-link
+          >
+            Rezultat na FloorballFlash
+            <NewTabIcon class="size-4" />
+          </a>
+        </p>
+      )}
+    </div>
+  </div>
+</section>
 
 <style>
-  /* Photos lie on top of each other; only the active one is visible. */
-  .board-photo {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity 1.2s ease;
-  }
-
-  .board-photo[data-active] {
-    opacity: 1;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .board-photo {
-      transition: none;
-    }
-  }
-
   /* Ball-hole pattern: the SVG only masks, the colour is the ball token at ~12 %. Static (SPEC.md §9.4, §9.6). */
   .board-pattern {
     position: absolute;
@@ -254,8 +221,6 @@ const venueOf = (match: Match) =>
           played.querySelector<HTMLAnchorElement>("[data-played-link]")!.href = playedSlide.dataset.ff ?? "";
         }
       }
-      board.hidden = state.board === null && !result && !playedSlide;
-
       const current = state.board === null ? null : slides[state.board];
       if (current) {
         (current.querySelector("[data-today]") as HTMLElement).hidden = !state.today;
@@ -276,36 +241,4 @@ const venueOf = (match: Match) =>
 
   update();
   setInterval(update, 60_000);
-
-  // Photos behind the board: next photo every 6 s. Never starts with "reduce motion" (WCAG 2.2.2).
-  const photos = board ? [...board.querySelectorAll<HTMLElement>("[data-photo]")] : [];
-  const photoToggle = board?.querySelector<HTMLButtonElement>("[data-photos-toggle]");
-  const photoLabel = board?.querySelector<HTMLElement>("[data-photos-label]");
-
-  if (photos.length > 1 && photoToggle && photoLabel && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    let active = 0;
-    let timer: number | undefined;
-    const next = () => {
-      const following = (active + 1) % photos.length;
-      // A photo that has not loaded yet would fade in as an empty black board: wait for the next tick.
-      const img = photos[following]?.querySelector("img");
-      if (!img?.complete || img.naturalWidth === 0) return;
-      photos[active]?.removeAttribute("data-active");
-      active = following;
-      photos[active]?.setAttribute("data-active", "");
-    };
-    const play = () => {
-      timer = window.setInterval(next, 6000);
-      photoLabel.textContent = "Ustavite";
-    };
-    const stop = () => {
-      window.clearInterval(timer);
-      timer = undefined;
-      photoLabel.textContent = "Nadaljujte";
-    };
-
-    photoToggle.hidden = false;
-    photoToggle.addEventListener("click", () => (timer === undefined ? play() : stop()));
-    play();
-  }
 </script>

@@ -1,5 +1,5 @@
 ---
-naslov: "Podpri nas"
+naslov: "Podprite nas"
 opis: "Podprite FBK Loka: klub prostovoljcev z okoli 100 člani, od tega 80 otrok. Mlade vzgajamo v športu, šoli in prijateljstvu."
 # Order (Maj, 1. 10. 2026): achievements first, then what matters more than results, then the costs a sponsor helps with.
 # Instagram numbers left out (Maj, 1. 10. 2026: not strong enough). Members: about 100, about 80 children (Maj, 1. 10. 2026).

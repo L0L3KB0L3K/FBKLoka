@@ -5,8 +5,8 @@
 // Tables where nobody has played yet are left out by the page (SPEC.md §1: no empty sections).
 // Ids and names are unique per table: U17 A and B share competition 763, and a competition can have several
 // tables (html-validate unique-landmark and no-dup-id, failed build of 1. 11. 2026).
-// On a phone the overtime columns are hidden, so the table fits 320 px; the box still scrolls sideways
-// if a long name needs it, and takes keyboard focus for that (axe: scrollable-region-focusable).
+// On a phone only the place, team, matches and points are shown: with wins, losses and goals the points, which everyone
+// looks for, were cut off at 360 px (23. 12. 2026). The box still scrolls sideways if a long name needs it, and takes keyboard focus for that (axe: scrollable-region-focusable).
 import { ffCompetitionWeb } from "../config/ff.ts";
 import { formatDate } from "../lib/format.ts";
 import type { Standings } from "../lib/types.ts";
@@ -22,7 +22,7 @@ interface Props {
 const { standings, updated } = Astro.props;
 const showTies = standings.some((s) => s.tabele.some((t) => t.vrstice.some((row) => row.remi > 0)));
 const cell = "px-2 py-2.5 text-right first:pl-3 last:pr-3";
-const overtime = `${cell} hidden sm:table-cell`;
+const wide = `${cell} hidden sm:table-cell`; // from 640 px
 ---
 
 {
@@ -51,29 +51,29 @@ const overtime = `${cell} hidden sm:table-cell`;
                   <span aria-hidden="true">T</span>
                   <span class="sr-only">Tekme</span>
                 </th>
-                <th scope="col" class={cell}>
+                <th scope="col" class={wide}>
                   <span aria-hidden="true">Z</span>
                   <span class="sr-only">Zmage</span>
                 </th>
-                <th scope="col" class={overtime}>
+                <th scope="col" class={wide}>
                   <span aria-hidden="true">ZP</span>
                   <span class="sr-only">Zmage po podaljšku</span>
                 </th>
                 {showTies && (
-                  <th scope="col" class={cell}>
+                  <th scope="col" class={wide}>
                     <span aria-hidden="true">R</span>
                     <span class="sr-only">Remiji</span>
                   </th>
                 )}
-                <th scope="col" class={overtime}>
+                <th scope="col" class={wide}>
                   <span aria-hidden="true">PP</span>
                   <span class="sr-only">Porazi po podaljšku</span>
                 </th>
-                <th scope="col" class={cell}>
+                <th scope="col" class={wide}>
                   <span aria-hidden="true">P</span>
                   <span class="sr-only">Porazi</span>
                 </th>
-                <th scope="col" class={cell}>Goli</th>
+                <th scope="col" class={wide}>Goli</th>
                 <th scope="col" class={cell}>
                   <span aria-hidden="true">Tč</span>
                   <span class="sr-only">Točke</span>
@@ -91,12 +91,12 @@ const overtime = `${cell} hidden sm:table-cell`;
                     </span>
                   </th>
                   <td class={cell}>{row.tekme}</td>
-                  <td class={cell}>{row.zmage}</td>
-                  <td class={overtime}>{row.zmagePodaljsek}</td>
-                  {showTies && <td class={cell}>{row.remi}</td>}
-                  <td class={overtime}>{row.poraziPodaljsek}</td>
-                  <td class={cell}>{row.porazi}</td>
-                  <td class={cell}>
+                  <td class={wide}>{row.zmage}</td>
+                  <td class={wide}>{row.zmagePodaljsek}</td>
+                  {showTies && <td class={wide}>{row.remi}</td>}
+                  <td class={wide}>{row.poraziPodaljsek}</td>
+                  <td class={wide}>{row.porazi}</td>
+                  <td class={wide}>
                     {row.goliDani}:{row.goliPrejeti}
                   </td>
                   <td class={`${cell} font-bold`}>{row.tocke}</td>
@@ -111,8 +111,8 @@ const overtime = `${cell} hidden sm:table-cell`;
 }
 
 <p class="mt-4 text-small text-muted">
-  T tekme, Z zmage, P porazi{showTies && ", R remiji"}, Tč točke. Na širšem zaslonu še ZP in PP: zmage in porazi po
-  podaljšku ali kazenskih strelih.
+  T tekme, Tč točke.<span class="hidden sm:inline">
+    {" "}Z zmage, P porazi{showTies && ", R remiji"}, ZP in PP zmage in porazi po podaljšku ali kazenskih strelih.</span>
 </p>
 <p class="mt-2 text-small text-muted">
   Vir: FloorballFlash, stanje {formatDate(updated)}.

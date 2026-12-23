@@ -1,5 +1,5 @@
 ---
-naslov: "Vpis"
+naslov: "Vpišite otroka na floorball"
 opis: "Vpis otrok v floorball klub FBK Loka v Škofji Loki. Prvi treningi so brezplačni, palico posodimo."
 # Answers from the club (27. 9. 2026), rewritten 29. 9. 2026 without repeats: each fact is said once, and the black
 # panel on /vpis already says that the first trainings are free and that joining is in EOS. Shown as open sections.

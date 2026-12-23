@@ -4,7 +4,7 @@
 // 3. mobile menu: Enter opens it, Escape closes it, focus returns to the button,
 // 4. the team filter on /novice shows only that team and goes back to all,
 // 5. the sponsor strip scrolls, the button stops it, and it stands still with "reduce motion" (WCAG 2.2.2),
-// 6. the same for the photos behind the home match board,
+// 6. on a phone the home page shows the club and "Vpišite otroka" at once, and league tables show the points,
 // 7. the "Doma / V gosteh" filter on /tekme shows only matches of that venue,
 // 8. a match that ended gets a line "Odigrano" under the board with a link to the result (SPEC.md §20.4),
 // 9. at 320 CSS px no page scrolls sideways (WCAG 1.4.10; the /treningi table did, audit 30. 10. 2026),
@@ -116,15 +116,28 @@ test("sponsors: the button stops the scrolling, reduced motion keeps them still"
   await expect(page.getByRole("button", { name: /pomikanje logotipov/ })).toBeHidden();
 });
 
-test("home photos: the button stops the change, reduced motion keeps the first photo", async ({ page }) => {
+test("home: the club, the way to /vpis and the match are on the first screen of a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Ustavite menjavo slik" }).click();
-  await expect(page.getByRole("button", { name: "Nadaljujte menjavo slik" })).toBeVisible();
+  const board = page.locator("[data-board]");
+  await expect(board.locator("img")).toHaveCount(1); // five photos at once made the page slow (23. 12. 2026)
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+  await expect(board.getByRole("link", { name: "Vpišite otroka" })).toBeInViewport({ ratio: 1 });
+});
 
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
-  await expect(page.getByRole("button", { name: /menjavo slik/ })).toBeHidden();
-  await expect(page.locator("[data-photo][data-active]")).toHaveCount(1);
+test("standings on a phone: the points column is visible without scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/ekipe/clani/");
+  await page.getByRole("tab", { name: "Lestvica" }).click(); // hidden until then: a hidden table has no width
+  const tables = page.locator("table:has(.standings-row)");
+  await expect(tables.first()).toBeVisible();
+  for (const table of await tables.all()) {
+    const { right, box } = await table.evaluate((el) => ({
+      right: el.querySelector("tbody td:last-child")!.getBoundingClientRect().right,
+      box: el.parentElement!.getBoundingClientRect().right,
+    }));
+    expect(right).toBeLessThanOrEqual(box);
+  }
 });
 
 test("matches filter: Doma shows only home matches, the URL keeps it", async ({ page }) => {

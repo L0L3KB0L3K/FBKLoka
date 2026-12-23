@@ -11,7 +11,7 @@ igralce klub ureja v urejevalniku na `/admin`, brez programiranja.
 ## Tehnologija
 
 Astro 7, Tailwind 4, TypeScript (strict), Netlify, Decap CMS s prijavo prek DecapBridge. Skoraj brez JavaScripta v
-brskalniku: majhni skripti samo za filtre, menjavo slik, skrite strani ekipe in obrazce.
+brskalniku: majhni skripti samo za filtre, tekmo na naslovnici, skrite strani ekipe in obrazce.
 
 ## Ukazi
 

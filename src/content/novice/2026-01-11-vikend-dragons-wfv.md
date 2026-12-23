@@ -7,7 +7,7 @@ slikaAlt: "Skupinska fotografija članov FBK Loka v rumenih dresih v dvorani."
 selekcija: clani
 vir: instagram
 ---
-Člani FBK Loka so v soboto premagali FBC Dragons z rezultatom 6:12. V nedeljo so proti WFV odigrali napeto in fizično zahtevno tekmo. Po podaljšku in kazenskih strelih je zmagal WFV (7:8).
+Člani FBK Loka so v soboto premagali FBC Dragons z 12:6. V nedeljo so proti WFV odigrali napeto in fizično zahtevno tekmo. Po podaljšku in kazenskih strelih je zmagal WFV (7:8).
 
 V soboto je igrala tudi selekcija U17. A ekipa je s Polansko bando igrala 3:3, VSV pa premagala s 7:4. B ekipa je izgubila proti Žirem in Zelencem.
 
