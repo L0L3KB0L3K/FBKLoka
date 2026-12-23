@@ -615,8 +615,8 @@ Kontakt je dosegljiv z enim klikom z vsake strani (noga).
 - `/novice/[slug]`: datum, ekipa, naslov, slika, besedilo; ob njem (telefon: pod njim) "Več novic". Povzetek tedna nima slike,
   ima pa povezavo "Vsi rezultati".
 - `/dokumenti`: kategorije, povezave na vire pri FZS in IFF. Lokalno samo klubski dokumenti.
-- `/podpri-nas` (zgrajena 1. 10. 2026, prenovljena 23. 12. 2026): na rumenem pasu kaj ponujamo (`ponudba` v `podpri-nas.md`)
-  in obrazec `sponzorstvo` (podjetje, ime, e-mail, sporočilo), pod njima dosežki, več kot rezultat in stroški članov v IFL.
+- `/podpri-nas` (zgrajena 1. 10. 2026, prenovljena 23. 12. 2026): na vrhu kaj ponujamo (`ponudba` v `podpri-nas.md`)
+  in rumen obrazec `sponzorstvo` (podjetje, ime, e-mail, sporočilo), pod njima dosežki, več kot rezultat in stroški članov v IFL.
   Sponzorji so samo v pasu na dnu vsake strani. Povezava v nogi in "Postanite sponzor" ob pasu, ne v glavnem meniju.
   Odprto: sponzorski paketi in cene.
 - `/kodeks`: kdo vodi katero ekipo, pravila ravnanja do otrok, kontakt za prijavo težav.
