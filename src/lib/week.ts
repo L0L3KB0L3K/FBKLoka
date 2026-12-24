@@ -181,81 +181,113 @@ export function templateSummary(week: Week): string {
 /** Words that describe or predict: the summary only states facts (SPEC.md §20.5). Stems, lowercase. */
 const OPINION = ["odlič", "izjemn", "fantast", "neverjet", "sijaj", "briljant", "junak", "junaš", "dramatič", "razburljiv", "vrhunsk", "čudovit", "bleste", "blestel", "napoved", "pričakuj", "upamo", "zasluž"];
 
-/**
- * Problems of a written summary against the week's facts; empty = OK. A score must be one of the week's results (either
- * way round), and a sentence with a score must say the right outcome (premagali / izgubili / neodločeno); every other
- * number must be a number of the data (scores, stats, dates, digits in names), every capitalised word that does not
- * start a sentence must be a word of a name in the data, and there must be no opinion words. A heuristic: it catches
- * invented facts and a wrong outcome, not every wrong reading, so the rules of the skill still matter.
- */
-export function verifySummary(text: string, week: Week): string[] {
-  const problems: string[] = [];
-  // A start time of next week ("ob 15:00") is not a score; heading marks are not words.
-  const times = new Set(week.prihodnje.map((m) => m.ura));
-  text = text.replace(/^#+\s*/gm, "").replace(/ob (\d{1,2}:\d{2})/g, (all: string, time: string) => (times.has(time) ? " " : all));
-  const scores = new Set(week.tekme.flatMap((m) => [`${m.goliLoka}:${m.goliNasprotnik}`, `${m.goliNasprotnik}:${m.goliLoka}`]));
-  for (const found of text.match(/\d+\s*:\s*\d+/g) ?? []) {
-    if (!scores.has(found.replace(/\s/g, ""))) problems.push(`rezultat ${found} ni v podatkih`);
-  }
+/** A score in a text, "7:8" or "7 : 8". */
+const SCORE = /\d+\s*:\s*\d+/g;
 
-  // The outcome word next to a score must match that match: "premagali ekipo X s 7:8" after a 7:8 loss fails. Two
-  // matches can share a score (a 5:4 win and a 4:5 loss): then the opponent named in the sentence decides, and without
-  // one the outcome must fit at least one of them.
-  const OUTCOME = { zmaga: /premagal|zmag/i, poraz: /izgubil|poraz/i, remi: /neodločen|remi/i } as const;
-  for (const sentence of text.split(/(?<=[.!?])\s+|\n+/)) {
-    for (const found of sentence.match(/\d+\s*:\s*\d+/g) ?? []) {
-      const score = found.replace(/\s/g, "");
-      const same = week.tekme.filter((m) => score === `${m.goliLoka}:${m.goliNasprotnik}` || score === `${m.goliNasprotnik}:${m.goliLoka}`);
-      if (same.length === 0) continue;
+/** Words that say the outcome of a match. */
+const OUTCOME = { zmaga: /premagal|zmag/i, poraz: /izgubil|poraz/i, remi: /neodločen|remi/i } as const;
+const OUTCOMES = Object.keys(OUTCOME) as (keyof typeof OUTCOME)[];
+
+const sentencesOf = (text: string) => text.split(/(?<=[.!?])\s+|\n+/);
+
+/** The week's matches with this score, either way round. */
+function matchesWithScore(found: string, week: Week): WeekMatch[] {
+  const score = found.replace(/\s/g, "");
+  return week.tekme.filter((m) => score === `${m.goliLoka}:${m.goliNasprotnik}` || score === `${m.goliNasprotnik}:${m.goliLoka}`);
+}
+
+/** Every score must be one of the week's results. */
+function scoreProblems(text: string, week: Week): string[] {
+  return (text.match(SCORE) ?? [])
+    .filter((found) => matchesWithScore(found, week).length === 0)
+    .map((found) => `rezultat ${found} ni v podatkih`);
+}
+
+/**
+ * The outcome word next to a score must match that match: "premagali ekipo X s 7:8" after a 7:8 loss fails. Two
+ * matches can share a score (a 5:4 win and a 4:5 loss): then the opponent named in the sentence decides, and without
+ * one the outcome must fit at least one of them.
+ */
+function outcomeProblems(text: string, week: Week): string[] {
+  const problems: string[] = [];
+  for (const sentence of sentencesOf(text)) {
+    const said = OUTCOMES.filter((izid) => OUTCOME[izid].test(sentence));
+    if (said.length === 0) continue;
+    for (const found of sentence.match(SCORE) ?? []) {
+      const same = matchesWithScore(found, week);
+      if (same.length === 0) continue; // an unknown score is already a problem of scoreProblems()
       const named = same.filter((m) => sentence.includes(m.nasprotnik));
-      const possible = new Set((named.length > 0 ? named : same).map((m) => m.izid));
-      const said = (Object.keys(OUTCOME) as (keyof typeof OUTCOME)[]).filter((izid) => OUTCOME[izid].test(sentence));
-      if (said.length > 0 && !said.some((izid) => possible.has(izid))) problems.push(`izid ob ${found} ni ${said.join("/")}`);
+      const possible = (named.length > 0 ? named : same).map((m) => m.izid);
+      if (!said.some((izid) => possible.includes(izid))) problems.push(`izid ob ${found} ni ${said.join("/")}`);
     }
   }
+  return problems;
+}
 
-  const names = [
+/** Every name a summary may use: teams, competitions, opponents and the MVP. */
+function namesOf(week: Week): string[] {
+  return [
     ...[...week.tekme, ...week.prihodnje].flatMap((m) => [m.ekipa, m.tekmovanje, m.nasprotnik]),
     ...(week.mvp ? [week.mvp.ime, ...week.mvp.tekme.map((t) => t.nasprotnik)] : []),
     "FBK Loka",
     "MVP",
   ];
-  const numbers = new Set<number>();
-  const addDate = (iso: string) => {
-    const p = partsInLjubljana(iso.length === 10 ? `${iso}T12:00:00Z` : iso);
-    [p.day, p.month, p.year].forEach((n) => numbers.add(n));
-  };
-  addDate(week.teden.od);
-  addDate(week.teden.do);
-  addDate(week.naslednjiTeden.od);
-  addDate(week.naslednjiTeden.do);
-  for (const m of week.prihodnje) addDate(m.zacetek);
-  for (const m of week.tekme) {
-    numbers.add(m.goliLoka).add(m.goliNasprotnik);
-    addDate(m.zacetek);
-  }
-  if (week.mvp) {
-    for (const s of [...week.mvp.tekme, week.mvp.skupaj]) {
-      numbers.add(s.goli).add(s.podaje).add(s.obrambe).add(s.streli);
-      if (s.streli > 0) numbers.add(Math.round((s.obrambe / s.streli) * 100));
-    }
-  }
-  for (const name of names) for (const digits of name.match(/\d+/g) ?? []) numbers.add(Number(digits));
-  for (const found of text.replace(/\d+\s*:\s*\d+/g, " ").match(/\d+/g) ?? []) {
-    if (!numbers.has(Number(found))) problems.push(`število ${found} ni v podatkih`);
-  }
+}
 
-  const vocabulary = new Set(names.flatMap((name) => name.split(/\s+/)));
-  for (const sentence of text.split(/(?<=[.!?])\s+|\n+/)) {
-    const words = sentence.split(/\s+/).map((w) => w.replace(/^[„“"(]+|[.,;:!?)“"]+$/g, "")).filter(Boolean);
-    for (const word of words.slice(1)) {
-      if (/^\p{Lu}/u.test(word) && !vocabulary.has(word)) problems.push(`ime ${word} ni v podatkih`);
-    }
-  }
+/** Every number a summary may use: dates, goals, the MVP's stats (with the save percentage) and digits in names. */
+function numbersOf(week: Week): Set<number> {
+  const days = [week.teden.od, week.teden.do, week.naslednjiTeden.od, week.naslednjiTeden.do].map((day) => `${day}T12:00:00Z`);
+  const starts = [...week.tekme, ...week.prihodnje].map((m) => m.zacetek);
+  const dates = [...days, ...starts].map(partsInLjubljana).flatMap((p) => [p.day, p.month, p.year]);
+  const goals = week.tekme.flatMap((m) => [m.goliLoka, m.goliNasprotnik]);
+  const stats = week.mvp ? [...week.mvp.tekme, week.mvp.skupaj] : [];
+  const mvp = stats.flatMap((s) => [s.goli, s.podaje, s.obrambe, s.streli]);
+  const saves = stats.filter((s) => s.streli > 0).map((s) => Math.round((s.obrambe / s.streli) * 100));
+  const inNames = namesOf(week).flatMap((name) => name.match(/\d+/g) ?? []).map(Number);
+  return new Set([...dates, ...goals, ...mvp, ...saves, ...inNames]);
+}
 
+/** Every number outside a score must be in the data. */
+function numberProblems(text: string, week: Week): string[] {
+  const numbers = numbersOf(week);
+  return (text.replace(SCORE, " ").match(/\d+/g) ?? [])
+    .filter((found) => !numbers.has(Number(found)))
+    .map((found) => `število ${found} ni v podatkih`);
+}
+
+/** Every capitalised word that does not start a sentence must be a word of a name in the data. */
+function nameProblems(text: string, week: Week): string[] {
+  const vocabulary = new Set(namesOf(week).flatMap((name) => name.split(/\s+/)));
+  const wordsOf = (sentence: string) =>
+    sentence.split(/\s+/).map((w) => w.replace(/^[„“"(]+|[.,;:!?)“"]+$/g, "")).filter(Boolean);
+  return sentencesOf(text)
+    .flatMap((sentence) => wordsOf(sentence).slice(1))
+    .filter((word) => /^\p{Lu}/u.test(word) && !vocabulary.has(word))
+    .map((word) => `ime ${word} ni v podatkih`);
+}
+
+function opinionProblems(text: string): string[] {
   const lower = text.toLowerCase();
-  for (const stem of OPINION) if (lower.includes(stem)) problems.push(`mnenje ali napoved: "${stem}…"`);
-  return problems;
+  return OPINION.filter((stem) => lower.includes(stem)).map((stem) => `mnenje ali napoved: "${stem}…"`);
+}
+
+/**
+ * Problems of a written summary against the week's facts; empty = OK. A heuristic: it catches invented facts and a
+ * wrong outcome, not every wrong reading, so the rules of the skill still matter.
+ */
+export function verifySummary(text: string, week: Week): string[] {
+  // A start time of next week ("ob 15:00") is not a score; heading marks are not words.
+  const times = new Set(week.prihodnje.map((m) => m.ura));
+  const clean = text
+    .replace(/^#+\s*/gm, "")
+    .replace(/ob (\d{1,2}:\d{2})/g, (all: string, time: string) => (times.has(time) ? " " : all));
+  return [
+    ...scoreProblems(clean, week),
+    ...outcomeProblems(clean, week),
+    ...numberProblems(clean, week),
+    ...nameProblems(clean, week),
+    ...opinionProblems(clean),
+  ];
 }
 
 /** Matches of the week that have started but have no result in FloorballFlash yet: the summary waits for them. */
