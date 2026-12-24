@@ -1330,7 +1330,7 @@ Cilj: ponovni obisk pokaže seznam v manj kot 1 s, klik takoj pokaže "Shranjuje
 (Google po nekaj minutah nedejavnosti strežnik spet uspava). Posnetek ga skrije pri ponovnih obiskih, prazen klic
 skrajša prvi vnos.
 
-- **A1 Posnetek zadnjega odgovora** (`src/components/ekipa/EkipaApp.astro`): ključ `fbk-ekipa-snapshot` v localStorage,
+- **A1 Posnetek zadnjega odgovora** (`src/components/ekipa/app.ts`): ključ `fbk-ekipa-snapshot` v localStorage,
   prek obstoječega `store` (try/catch, rezerva v pomnilniku). Shrani se po uspešni kodi, po vsaki osvežitvi in po vsaki
   akciji, brez polja `result` (da se star "Prijavljen." ne pokaže znova).
   - Ob odprtju: posnetek, ki ni starejši od 7 dni, se takoj prikaže, tekme, ki so že mimo, se skrijejo. Opomba

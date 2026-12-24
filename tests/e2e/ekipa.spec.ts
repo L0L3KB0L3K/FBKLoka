@@ -19,16 +19,16 @@ const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOS
 
 /**
  * A tiny in-memory Apps Script: the same answers as Code.gs doPost, rules from Rules.gs. Returns a handle to slow
- * the answers down and to see which codes were sent, for the speed tests (SPEC.md §20.1).
+ * the answers down or stop them, to move the first match, to add sign-ups and to see which codes were sent.
  */
 async function mockBackend(page: Page) {
   const rows: Row[] = [];
   const twinStart = inDays(10);
-  const server = { delayMs: 0, codes: [] as string[] };
+  const server = { delayMs: 0, down: false, firstInDays: 5, codes: [] as string[], rows };
   const ctx = () => ({
     players: ["Ana Novak", "Bor Kos"],
     matches: [
-      { id: 1, zacetek: inDays(5), tekmovanje: "IFL", nasprotnik: "KAC Floorball", doma: true, prizorisce: "Dvorana Poden", drzava: "SI" },
+      { id: 1, zacetek: inDays(server.firstInDays), tekmovanje: "IFL", nasprotnik: "KAC Floorball", doma: true, prizorisce: "Dvorana Poden", drzava: "SI" },
       { id: 2, zacetek: inDays(8), tekmovanje: "IFL", nasprotnik: "FBC Dragons", doma: false, prizorisce: "Alterlaa, Wien", drzava: "AT" },
       // Away in Slovenia, one match in two competitions (two ids): one plato, no prevoz.
       { id: 3, zacetek: twinStart, tekmovanje: "IFL", nasprotnik: "FBC Borovnica", doma: false, prizorisce: "Osnovna šola Dobrova, Dobrova", drzava: "SI" },
@@ -41,6 +41,7 @@ async function mockBackend(page: Page) {
   await page.route(`${ENDPOINT}**`, async (route) => {
     const body = JSON.parse(route.request().postData() ?? "{}");
     server.codes.push(body.code);
+    if (server.down) return route.abort();
     if (server.delayMs) await new Promise((resolve) => setTimeout(resolve, server.delayMs));
     let answer: Record<string, unknown>;
     if (body.code !== CODE) answer = { error: "bad_code" };
@@ -55,6 +56,10 @@ async function mockBackend(page: Page) {
   });
   return server;
 }
+
+const signUp = (ime: string, tekmaId: number, vloga: string, row = 2): Row => ({ row, ime, tekmaId, vloga, akcija: "prijava", status: "OK" });
+
+const rememberMe = (page: Page, name: string) => page.addInitScript((ime) => localStorage.setItem("fbk-ekipa-ime", ime), name);
 
 async function openWithCode(page: Page, path: string) {
   await page.goto(path);
@@ -202,4 +207,97 @@ test("reduced motion: a still, half-full mug, no filling animation", async ({ pa
   expect(await beer.evaluate((el) => el.getAnimations().length)).toBe(0);
   expect(await beer.evaluate((el) => getComputedStyle(el).transform)).toBe("matrix(1, 0, 0, 0.5, 0, 0)");
   await expect(page.locator("[data-match-id='1']")).toBeVisible({ timeout: 6000 });
+});
+
+test("plato: somebody else's has no button, mine cannot be cancelled after the deadline", async ({ page }) => {
+  const server = await mockBackend(page);
+  server.firstInDays = 0.5; // the deadline is 24 hours
+  server.rows.push(signUp("Ana Novak", 1, "plato"), signUp("Bor Kos", 2, "plato", 3));
+  await rememberMe(page, "Ana Novak");
+  await openWithCode(page, "/ekipa/plato/");
+  const mine = page.locator("[data-match-id='1']");
+  await expect(mine.getByText("Prinese: Ana Novak")).toBeVisible();
+  await expect(mine.getByText("Odjava ni več mogoča. Piši skrbniku.")).toBeVisible();
+  await expect(mine.getByRole("button")).toHaveCount(0);
+  const other = page.locator("[data-match-id='2']");
+  await expect(other.getByText("Prinese: Bor Kos")).toBeVisible();
+  await expect(other.getByRole("button")).toHaveCount(0);
+});
+
+test("plato: somebody was faster, the reason is shown and announced", async ({ page }) => {
+  const server = await mockBackend(page);
+  await rememberMe(page, "Ana Novak");
+  await openWithCode(page, "/ekipa/plato/");
+  const first = page.locator("[data-match-id='1']");
+  await expect(first.getByText("Prosto")).toBeVisible();
+  server.rows.push(signUp("Bor Kos", 1, "plato"));
+  await first.getByRole("button", { name: "Prinesem jaz" }).click();
+  await expect(first.getByText("Nekdo je bil hitrejši.")).toBeVisible();
+  await expect(first.getByText("Prinese: Bor Kos")).toBeVisible();
+  await expect(page.locator("[data-announce]")).toHaveText(/Nekdo je bil hitrejši/);
+  await expect(first.locator("[data-status]")).toBeFocused(); // no button left at this match
+});
+
+test("prevoz: the second driver joins, cancels and keeps the focus at the match", async ({ page }) => {
+  const server = await mockBackend(page);
+  server.rows.push(signUp("Ana Novak", 2, "prevoz"));
+  await rememberMe(page, "Bor Kos");
+  await openWithCode(page, "/ekipa/prevoz/");
+  const away = page.locator("[data-match-id='2']");
+  await away.getByRole("button", { name: "Vozim jaz" }).click();
+  await expect(away.getByText("Vozita: Ana Novak, Bor Kos")).toBeVisible();
+  await expect(away.getByRole("button", { name: "Odjavi" })).toBeFocused();
+  await away.getByRole("button", { name: "Odjavi" }).click();
+  await expect(away.getByText("Vozi: Ana Novak")).toBeVisible();
+});
+
+test("name: cancelling the dialog changes nothing, \"Nisem jaz\" asks again", async ({ page }) => {
+  const server = await mockBackend(page);
+  await openWithCode(page, "/ekipa/plato/");
+  const first = page.locator("[data-match-id='1']");
+  await first.getByRole("button", { name: "Prinesem jaz" }).click();
+  await page.getByRole("button", { name: "Prekliči" }).click();
+  await expect(first.getByText("Prosto")).toBeVisible();
+  expect(server.rows).toHaveLength(0);
+  await first.getByRole("button", { name: "Prinesem jaz" }).click();
+  await page.getByLabel("Ime in priimek").selectOption("Bor Kos");
+  await page.getByRole("button", { name: "Potrdi" }).click();
+  await expect(page.locator("[data-me-name]")).toHaveText("Bor Kos");
+  await page.getByRole("button", { name: "Nisem jaz" }).click();
+  await expect(page.getByText("Ob prvi prijavi izbereš svoje ime.")).toBeVisible();
+  await expect(first.getByRole("button")).toHaveCount(0); // now it is somebody else's plato
+});
+
+test("no connection: an error with a retry, or the saved list with working buttons", async ({ page }) => {
+  const server = await mockBackend(page);
+  await page.addInitScript((code) => localStorage.setItem("fbk-ekipa-code", code), CODE);
+  server.down = true;
+  await page.goto("/ekipa/plato/");
+  await expect(page.getByText("Podatkov trenutno ni mogoče naložiti.")).toBeVisible();
+  server.down = false;
+  await page.getByRole("button", { name: "Poskusi znova" }).click();
+  const button = page.locator("[data-match-id='1']").getByRole("button", { name: "Prinesem jaz" });
+  await expect(button).toBeVisible();
+  server.down = true;
+  await page.reload();
+  await expect(page.getByText("Osvežitev ni uspela. Vidiš podatke od zadnjič.")).toBeVisible();
+  await expect(button).toBeEnabled();
+  // An action that works brings fresh data, so the note about the old list goes.
+  server.down = false;
+  await page.evaluate(() => localStorage.setItem("fbk-ekipa-ime", "Ana Novak"));
+  await button.click();
+  await expect(page.locator("[data-match-id='1']").getByText("Prinese: Ana Novak")).toBeVisible();
+  await expect(page.getByText("Osvežitev ni uspela.")).toBeHidden();
+});
+
+test("a new team code during a visit: the next action asks for it and nothing is saved", async ({ page }) => {
+  const server = await mockBackend(page);
+  await rememberMe(page, "Ana Novak");
+  await openWithCode(page, "/ekipa/plato/");
+  await page.evaluate(() => localStorage.setItem("fbk-ekipa-code", "stara koda"));
+  await page.locator("[data-match-id='1']").getByRole("button", { name: "Prinesem jaz" }).click();
+  await expect(page.getByText("Koda ni pravilna. Preveri jo v ekipni skupini.")).toBeVisible();
+  await expect(page.getByLabel("Ekipna koda")).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Tekme" })).toBeHidden();
+  expect(server.rows).toHaveLength(0);
 });
