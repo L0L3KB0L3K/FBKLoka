@@ -270,8 +270,6 @@ const intro =
 
 <script>
   import {
-    canCancel,
-    driversLine,
     fromSnapshot,
     matchesFor,
     messageFor,
@@ -280,14 +278,13 @@ const intro =
     MESSAGE_STALE,
     MESSAGE_STALE_FAILED,
     SNAPSHOT_KEY,
-    teamsLine,
     toSnapshot,
-    whenLine,
     type EkipaData,
     type EkipaMatch,
     type Mode,
   } from "../../lib/ekipa.ts";
   import { startLoading } from "./mug.ts";
+  import { counterRow, matchItem, nameOption, type ActionType } from "./view.ts";
   import { CODE_KEY, NAME_KEY, store } from "./store.ts";
 
   const root = document.querySelector<HTMLElement>("[data-ekipa]");
@@ -434,14 +431,7 @@ const intro =
 
     /** Opens the "Kdo si?" dialog and resolves with the chosen name, or null when cancelled. */
     function askName(): Promise<string | null> {
-      nameSelect.replaceChildren(
-        ...(data?.igralci ?? []).map((name) => {
-          const option = document.createElement("option");
-          option.value = name;
-          option.textContent = name;
-          return option;
-        }),
-      );
+      nameSelect.replaceChildren(...(data?.igralci ?? []).map(nameOption));
       return new Promise((resolve) => {
         dialog.addEventListener(
           "close",
@@ -462,72 +452,6 @@ const intro =
       return name && data?.igralci.includes(name) ? name : null;
     }
 
-    function actionButton(label: string, type: "prijava" | "odjava", match: EkipaMatch, primary: boolean) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = primary ? "ekipa-btn ekipa-btn-primary" : "ekipa-btn";
-      button.textContent = label;
-      button.disabled = refreshing;
-      button.addEventListener("click", () => act(button, type, match));
-      return button;
-    }
-
-    function renderMatch(match: EkipaMatch, myName: string | null) {
-      const li = document.createElement("li");
-      li.className = "rounded-card border border-line bg-paper p-5";
-      li.dataset.matchId = String(match.id);
-
-      const when = document.createElement("p");
-      when.className = "text-small text-muted";
-      when.textContent = `${whenLine(match)} · ${match.tekmovanje}`;
-      const teams = document.createElement("p");
-      teams.className = "mt-1 font-bold";
-      teams.textContent = teamsLine(match);
-      const place = document.createElement("p");
-      // Away matches: the place matters for the drive, so it is bold on the prevoz page.
-      place.className = mode === "prevoz" ? "font-semibold" : "text-small text-muted";
-      place.textContent = match.prizorisce;
-      li.append(when, teams, place);
-
-      const status = document.createElement("p");
-      status.className = "mt-4";
-      status.tabIndex = -1;
-      status.dataset.status = "";
-      const actions = document.createElement("div");
-      actions.className = "mt-3 flex flex-wrap items-center gap-3";
-      const hours = data?.pravila.odjavaRokUr ?? 0;
-      const now = new Date();
-
-      if (mode === "plato") {
-        if (match.plato) {
-          status.textContent = `Prinese: ${match.plato}`;
-          if (match.plato === myName) {
-            if (canCancel(mode, match, hours, now)) actions.append(actionButton("Odjavi", "odjava", match, false));
-            else actions.append(Object.assign(document.createElement("p"), { className: "text-small text-muted", textContent: messageFor("po roku") }));
-          }
-        } else {
-          status.textContent = "Prosto";
-          actions.append(actionButton("Prinesem jaz", "prijava", match, true));
-        }
-      } else {
-        const drivers = match.prevoz ?? [];
-        status.textContent = driversLine(drivers);
-        if (myName && drivers.includes(myName)) actions.append(actionButton("Odjavi", "odjava", match, false));
-        else actions.append(actionButton("Vozim jaz", "prijava", match, true));
-      }
-      li.append(status, actions);
-
-      const note = notes.get(match.id);
-      if (note) {
-        const p = document.createElement("p");
-        p.className = "mt-3 font-semibold";
-        p.dataset.note = "";
-        p.textContent = note;
-        li.append(p);
-      }
-      return li;
-    }
-
     function render() {
       if (!data) return;
       const myName = me();
@@ -541,25 +465,26 @@ const intro =
 
       const list = $("[data-matches]");
       const matches = matchesFor(mode, data);
-      list.replaceChildren(...matches.map((match) => renderMatch(match, myName)));
+      const cancelHours = data.pravila.odjavaRokUr;
+      list.replaceChildren(
+        ...matches.map((match) =>
+          matchItem(match, {
+            mode,
+            myName,
+            cancelHours,
+            disabled: refreshing,
+            note: notes.get(match.id),
+            onAction: (button, type) => act(button, type, match),
+          }),
+        ),
+      );
       $("[data-empty]").hidden = matches.length > 0;
 
-      const rows = (mode === "plato" ? data.stevci.plato : data.stevci.prevoz).map(({ ime, n }) => {
-        const tr = document.createElement("tr");
-        tr.className = ime === myName ? "border-t border-line font-bold" : "border-t border-line";
-        const name = document.createElement("td");
-        name.className = "px-4 py-2";
-        name.textContent = ime;
-        const count = document.createElement("td");
-        count.className = "px-4 py-2 text-right tabular-nums";
-        count.textContent = String(n);
-        tr.append(name, count);
-        return tr;
-      });
-      $("[data-counters]").replaceChildren(...rows);
+      const counters = mode === "plato" ? data.stevci.plato : data.stevci.prevoz;
+      $("[data-counters]").replaceChildren(...counters.map(({ ime, n }) => counterRow(ime, n, ime === myName)));
     }
 
-    async function act(button: HTMLButtonElement, type: "prijava" | "odjava", match: EkipaMatch) {
+    async function act(button: HTMLButtonElement, type: ActionType, match: EkipaMatch) {
       const name = me() ?? (await askName());
       if (!name) return;
       const label = button.textContent;
