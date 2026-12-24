@@ -281,13 +281,13 @@ const intro =
     MESSAGE_STALE_FAILED,
     SNAPSHOT_KEY,
     teamsLine,
-    toMs,
     toSnapshot,
     whenLine,
     type EkipaData,
     type EkipaMatch,
     type Mode,
   } from "../../lib/ekipa.ts";
+  import { startLoading } from "./mug.ts";
   import { CODE_KEY, NAME_KEY, store } from "./store.ts";
 
   const root = document.querySelector<HTMLElement>("[data-ekipa]");
@@ -311,9 +311,6 @@ const intro =
     const slow = $("[data-slow]");
     const beer = root.querySelector<SVGRectElement>(".keg-beer")!;
     const foam = root.querySelector<SVGPathElement>(".keg-foam")!;
-    // Motion values from the tokens in global.css (SPEC.md §9.6); the fallbacks are the same values.
-    const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    const ms = (name: string, fallback: number) => toMs(token(name), fallback);
 
     let data: EkipaData | null = null;
     // True while a saved list is shown and fresh data is on its way: the sign-up buttons wait, so nobody takes a
@@ -365,53 +362,6 @@ const intro =
       store.remove(SNAPSHOT_KEY);
     }
 
-    /**
-     * Loading without a saved list (A3, A4): nothing for 300 ms, then the mug and the text, after 1 s the note that
-     * the first visit takes longer. Returns stop(): with full = true the beer tops up (220 ms), the foam rises with it,
-     * and the list follows right after, with no extra wait (the data is already here). On an error it just stops.
-     * stop() can be called more than once.
-     */
-    function startLoading(): (full: boolean) => Promise<void> {
-      show(null);
-      slow.hidden = true;
-      for (const el of [beer, foam]) for (const animation of el.getAnimations()) animation.cancel();
-      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let filling: Animation | null = null;
-      let stopped = false;
-      const showTimer = window.setTimeout(() => {
-        show(loading);
-        // Towards 90 % over 8 s (ease-out cubic: about a third after 1 s), never the top: the mug shows that we are
-        // waiting, not real progress. WAAPI interpolates the transform itself, no script runs on every frame.
-        if (!reduce) {
-          filling = beer.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(0.9)" }], {
-            duration: 8000,
-            easing: "cubic-bezier(0.33, 1, 0.68, 1)",
-            fill: "forwards",
-          });
-        }
-      }, 300);
-      const slowTimer = window.setTimeout(() => (slow.hidden = false), 1000);
-      return async (full: boolean) => {
-        if (stopped) return;
-        stopped = true;
-        clearTimeout(showTimer);
-        clearTimeout(slowTimer);
-        if (!filling) return; // answered within 300 ms, or reduced motion (still mug)
-        if (!full) return filling.pause();
-        const easing = token("--ease-out") || "cubic-bezier(0.23, 1, 0.32, 1)";
-        const duration = ms("--dur-menu-in", 220);
-        // From the current height to the top (the running animation is interrupted, not restarted).
-        const from = getComputedStyle(beer).transform;
-        filling.cancel();
-        beer.animate([{ transform: from }, { transform: "scaleY(1)" }], { duration, easing, fill: "forwards" });
-        // The foam rises while the beer reaches the rim: about 260 ms in total, less than the old 350 ms wait.
-        await foam.animate(
-          [{ opacity: 0, transform: "scale(0.9)" }, { opacity: 1, transform: "scale(1)" }],
-          { duration: ms("--dur-hover", 150), delay: duration / 2, easing, fill: "forwards" },
-        ).finished;
-      };
-    }
-
     async function load() {
       const code = store.get(CODE_KEY);
       if (!code) return askCode();
@@ -425,7 +375,8 @@ const intro =
         render();
         show(content);
       }
-      const stopLoading = snapshot ? null : startLoading();
+      if (!snapshot) show(null);
+      const stopLoading = snapshot ? null : startLoading({ slow, beer, foam }, () => show(loading));
       try {
         const result = await api({ code });
         await stopLoading?.(!result.error);
