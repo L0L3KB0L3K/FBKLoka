@@ -582,7 +582,7 @@ const intro =
           status.textContent = `Prinese: ${match.plato}`;
           if (match.plato === myName) {
             if (canCancel(mode, match, hours, now)) actions.append(actionButton("Odjavi", "odjava", match, false));
-            else actions.append(Object.assign(document.createElement("p"), { className: "text-small text-muted", textContent: "Odjava ni več mogoča. Piši skrbniku." }));
+            else actions.append(Object.assign(document.createElement("p"), { className: "text-small text-muted", textContent: messageFor("po roku") }));
           }
         } else {
           status.textContent = "Prosto";

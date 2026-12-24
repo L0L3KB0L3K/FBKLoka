@@ -1,5 +1,6 @@
 // FloorballFlash normalisation (SPEC.md §5.3–5.5, standings and rosters §5.8).
 // Pure functions without network access, so they can be tested (tests/normalize.test.ts).
+import { byStart } from "./matches.ts";
 import type { Match, Position, RosterPlayer, Standings } from "./types.ts";
 
 export const FF_LOGO_BASE = "https://storage.googleapis.com/floorballflash.appspot.com/";
@@ -186,11 +187,11 @@ export function logoFileName(url: string): string | null {
   return /^[a-z0-9-]+\.(svg|png|jpe?g|webp|gif)$/i.test(name) ? name.toLowerCase() : null;
 }
 
-/** Chronological order. Compares instants, not strings: offsets differ across the DST change. */
+/** Chronological order; the id and the competition decide between games that start together. */
 export function sortMatches(matches: Match[]): Match[] {
   return [...matches].sort(
     (a, b) =>
-      Date.parse(a.zacetek) - Date.parse(b.zacetek) || a.id - b.id || a.tekmovanje.localeCompare(b.tekmovanje),
+      byStart(a, b) || a.id - b.id || a.tekmovanje.localeCompare(b.tekmovanje),
   );
 }
 

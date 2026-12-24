@@ -2,6 +2,7 @@
 // and a strict check of any written text against those facts. The summary is published without review, so a text that
 // fails the check is replaced by the template. Pure functions, tested in tests/week.test.ts.
 import { formatTime, partsInLjubljana } from "./format.ts";
+import { byStart } from "./matches.ts";
 import { statsText, sumStats, type Mvp, type MvpStats } from "./mvp.ts";
 import type { Match } from "./types.ts";
 
@@ -59,7 +60,7 @@ export function weekBounds(now: Date): { od: string; do: string } {
 export function buildWeek(matches: Match[], teamNames: Record<string, string>, mvp: Mvp | null, teden: { od: string; do: string }): Week {
   const tekme = matches
     .filter((m) => m.stanje === "koncana" && m.rezultat && localDay(m.zacetek) >= teden.od && localDay(m.zacetek) <= teden.do)
-    .sort((a, b) => Date.parse(a.zacetek) - Date.parse(b.zacetek))
+    .sort(byStart)
     .map((m): WeekMatch => {
       const loka = m.rezultat!.loka;
       const them = m.rezultat!.nasprotnik;
@@ -83,7 +84,7 @@ export function buildWeek(matches: Match[], teamNames: Record<string, string>, m
   // Every match of next week, played or not: a summary made later for an old week lists them as they were planned.
   const prihodnje = matches
     .filter((m) => localDay(m.zacetek) >= next.od && localDay(m.zacetek) <= next.do)
-    .sort((a, b) => Date.parse(a.zacetek) - Date.parse(b.zacetek))
+    .sort(byStart)
     .map((m): WeekUpcoming => ({
       id: m.id,
       ekipa: teamNames[m.selekcija] ?? m.selekcija,
