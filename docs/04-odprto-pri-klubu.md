@@ -6,7 +6,7 @@ Stanje: 30. 10. 2026. Kar je odkljukano, je vneseno na stran.
 
 - [ ] Kdo bo po zagonu urejal novice, treninge in sponzorje (vsaj ena oseba poleg Maja)? Urejevalnik je pripravljen, prijava z Googlom ali e-pošto. E-naslov urednika je viden v javni zgodovini sprememb, zato naj uporablja klubskega.
 - [x] Domena fbkloka.si: 23. 12. 2026 preklopljena na novo stran (DNS pri Cloudflare, certifikat Let's Encrypt). Odločitev 22. 12. 2026: gostovanje pri Neoservu klub odpove, pošta gre v fbkloka@gmail.com.
-- [ ] Pošta info@fbkloka.si še teče pri Neoservu: pred odpovedjo gostovanja jo preusmeri v Gmail. Gostovanje odpove klub najmanj 14 dni po preklopu (ne pred 6. 1. 2027), registracija domene ostane (poteče 15. 6. 2027). Na koga je registrirana?
+- [ ] Pošta info@fbkloka.si: 23. 12. 2026 preusmerjena v fbkloka@gmail.com (Cloudflare Email Routing). Testni mail je prišel. Še odprto: približno 10 starih mailov v predalu pri Neoservu (posreduje Janez). Gostovanje odpove klub najmanj 14 dni po preklopu (ne pred 6. 1. 2027), registracija domene ostane (poteče 15. 6. 2027). Na koga je registrirana?
 - [ ] Podatki o klubu v nogi: ali še veljata davčna številka 29559588 in matična številka 1677055000? E-mail na strani je fbkloka@gmail.com (22. 12. 2026). Telefonske številke na strani ni, tako je prav (Maj, 26. 10. 2026; številka na stari strani ne drži).
 - [ ] Grafična podoba kluba: logotip je prejet (PDF, 30. 10. 2026) in je na strani. Odprto: točne barve (rumena, črna in morebitne druge) in avtor znaka. Klubski vektor je v glavi, na sliki za deljenje in na naslovnici povzetka tedna. Favicon in profilna slika sta še prerisana žogica (28. 9. 2026): potrdite jo (`docs/znamka/pregled.png`). Vsa vprašanja o znamki: `docs/05-znamka.md`.
 - [ ] Kdo v klubu sprejme preklic privolitve (igralec ali starši) in ga vnese? En vnos v urejevalniku igralca skrije na strani ekipe, v vrstici kapetan in pri MVP; plato in prevoz imata svoj seznam v Sheetu. Koraki: SPEC.md §20.7.
@@ -23,6 +23,7 @@ Stanje: 30. 10. 2026. Kar je odkljukano, je vneseno na stran.
 - [ ] Vodstvo kluba za stran O klubu (predsednik in kdo še naj bo naveden), če ga želite objaviti.
 - [ ] Avtor fotografij s finala državnega prvenstva 2026 (postava na /klub) in klubski fotograf s tekem 2025/26 (naslovnica, U19, /vpis, /podpri-nas); dovoljenje imamo: ali ju navedemo ob fotografiji, in s kakšnim imenom?
 - [ ] Skupinske fotografije za strani ekip U13, U11 in U9 (ležeče, vsi obrazi vidni). Člani, U19, U17, U15 in Švigalice jih imajo z Instagrama.
+- [ ] Stran Kaj je floorball (`/o-floorballu/`, 24. 12. 2026): klub prebere pravila in seznam klubov. Ali otroci v slovenskih ligah potrebujejo zaščitna očala? Mednarodna zveza jih zahteva za mlajše od 18 let, stran o tem še nič ne piše.
 - [ ] Fotografije: pasica na naslovnici je rešena s fotografijami klubskega fotografa (30. 10. 2026). Še manjkajo postavljena skupinska fotografija članov, portreti trenerjev, otroci na treningu in dvorana od zunaj. Ali ima kdo fotografije s praznovanja 25 let floorballa na Podnu (18. 10. 2026)?
 - [ ] Datoteka logotipa Floorball zveze Slovenije: različica brez napisa, za temno podlago (dovoljenje že imamo).
 - [ ] Plato in prevoz: klubski Google račun za Sheet in Apps Script (navodila `apps-script/ekipa/README.md`), vsaj dva urednika Sheeta.

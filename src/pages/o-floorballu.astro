@@ -1,0 +1,41 @@
+---
+// /o-floorballu (SPEC.md §7): what floorball is, for parents and new players who come from a search. The answer is first, then
+// a photo and the text (src/content/strani/o-floorballu.md), and at the end the next step: the first training.
+// Linked from the footer, /vpis and /klub; not in the main menu, which already has eight links.
+import { render } from "astro:content";
+import Photo from "../components/Photo.astro";
+import Button from "../components/ui/Button.astro";
+import Base from "../layouts/Base.astro";
+import { getPage } from "../lib/content.ts";
+import { shareImage } from "../lib/share.ts";
+
+const page = await getPage("o-floorballu");
+const { Content } = await render(page);
+const { naslov, opis, foto } = page.data;
+const ogImage = foto ? await shareImage(foto.src, foto.alt, Astro.site as URL) : undefined;
+---
+
+<Base title="Kaj je floorball: pravila in klubi v Sloveniji" description={opis} ogImage={ogImage} courtLines={false}>
+  <article class="page-wrap pt-12 pb-16 lg:pb-22">
+    <h1>{naslov}</h1>
+    <p class="mt-3 max-w-text text-lead">
+      Floorball je ekipni dvoranski šport, podoben hokeju. Igralci z lahko palico vodijo plastično žogico z luknjami. Zmaga
+      ekipa, ki da več golov. Igra se v dvoranskih čevljih, brez drsalk.
+    </p>
+    {foto && <Photo src={foto.src} alt={foto.alt} priority class="mt-6 lg:mt-8" />}
+    <div class="mt-8 prose lg:mt-10">
+      <Content />
+    </div>
+  </article>
+
+  {/* The same next step as on /treningi. */}
+  <section aria-labelledby="prvi-treningi" class="bg-ball text-ink">
+    <div class="page-wrap flex flex-col gap-6 py-10 lg:flex-row lg:items-center lg:justify-between lg:py-14">
+      <div>
+        <h2 id="prvi-treningi" class="text-h1">Prvi treningi so brezplačni</h2>
+        <p class="mt-3 max-w-text text-lead">Otrok pride na nekaj treningov v Škofji Loki in vidi, ali mu je floorball všeč.</p>
+      </div>
+      <Button href="/vpis/" variant="on-paper" size="lg" arrow class="self-start lg:self-center">Vpišite otroka</Button>
+    </div>
+  </section>
+</Base>

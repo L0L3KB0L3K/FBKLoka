@@ -18,7 +18,7 @@ const { naslov, opis, ponudba, foto } = page.data;
 const ogImage = foto ? await shareImage(foto.src, foto.alt, Astro.site as URL) : undefined;
 ---
 
-<Base title={naslov} description={opis} ogImage={ogImage} courtLines={false}>
+<Base title="Podprite floorball v Škofji Loki" description={opis} ogImage={ogImage} courtLines={false}>
   <div class="page-wrap pt-12">
     <div class="grid gap-x-10 gap-y-10 lg:grid-cols-2">
       <div>

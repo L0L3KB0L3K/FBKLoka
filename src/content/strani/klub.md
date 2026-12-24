@@ -10,7 +10,7 @@ foto:
   alt: "Članska ekipa FBK Loka v rumeno-črnih dresih stoji v vrsti pred finalom državnega prvenstva."
 ---
 
-FBK Loka je floorball klub iz Škofje Loke. Domača dvorana je Poden, kjer ima sedež tudi Floorball zveza Slovenije.
+FBK Loka je floorball klub iz Škofje Loke. Domača dvorana je Poden, kjer ima sedež tudi Floorball zveza Slovenije. Če športa še ne poznate, preberite, [kaj je floorball](/o-floorballu/).
 
 ## Zgodovina v kratkem
 
