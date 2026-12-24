@@ -109,71 +109,72 @@ function formatAddress(address: FfAddress | null): string {
   return [street, city].filter(Boolean).join(", ");
 }
 
-/**
- * Turns one competition response into our Match list (SPEC.md §5.5 rule 3):
- * flattens phases -> groups -> rounds -> games, drops playoff placeholders and games
- * without a date or time, keeps only games with one of our teams.
- */
+/** All games of one competition in a flat list (phases -> groups -> rounds -> games), each with the name of its phase. */
+function allGames(details: FfCompetitionDetails): { game: FfGame; faza: string }[] {
+  return details.phases.flatMap((phase) =>
+    phase.groups
+      .flatMap((group) => group.rounds)
+      .flatMap((round) => round.games)
+      .map((game) => ({ game, faza: phase.name })),
+  );
+}
+
+function toVenue(venue: FfGame["venue"]): Match["prizorisce"] {
+  if (!venue) return null;
+  return { ime: venue.name, kraj: venue.address?.city ?? "", naslov: formatAddress(venue.address) };
+}
+
+/** One game as our Match, or null when we do not show it: a playoff placeholder, no date or time, not our team. */
+function toMatch(
+  game: FfGame,
+  faza: string,
+  teams: Map<number, FfTeam>,
+  ourIds: Set<number>,
+  config: NormalizeConfig,
+): Match | null {
+  const { home, away, schedule } = game;
+  // Playoff placeholders ("Winner Semi 1") have no team id and no time.
+  if (home.id === null || away.id === null) return null;
+  if (!schedule?.date || !schedule.time) return null;
+
+  const homeIsOurs = ourIds.has(home.id);
+  if (!homeIsOurs && !ourIds.has(away.id)) return null;
+
+  const [ours, theirs] = homeIsOurs ? [home, away] : [away, home];
+  const opponent = teams.get(theirs.id as number);
+  // "Disciplinary": the federation set the result (forfeit), so the game is over too. The other states
+  // (BeforeGame, InProgress) and unknown ones count as upcoming.
+  const disciplinary = game.state === "Disciplinary";
+  const finished = game.state === "Finished" || disciplinary;
+  const { date, time } = schedule;
+
+  return {
+    id: game.id,
+    selekcija: config.selekcija,
+    tekmovanje: config.label,
+    zacetek: zonedIso(date.year, date.month, date.day, time.hour, time.min, schedule.timezone ?? "Europe/Vienna"),
+    doma: homeIsOurs,
+    ekipaLoka: teams.get(ours.id as number)?.name ?? ours.comment ?? "FBK Loka",
+    nasprotnik: {
+      ime: opponent?.name ?? theirs.comment ?? "",
+      logo: opponent?.logo ? FF_LOGO_BASE + opponent.logo : null,
+    },
+    prizorisce: toVenue(game.venue),
+    stanje: finished ? "koncana" : "prihodnja",
+    rezultat: finished ? { loka: ours.score ?? 0, nasprotnik: theirs.score ?? 0 } : null,
+    ...(disciplinary && { poOdlocitvi: true as const }),
+    faza,
+    ffUrl: `${FF_WEB[config.site]}/game/${game.id}`,
+  };
+}
+
+/** Turns one competition response into our Match list (SPEC.md §5.5 rule 3): only games with one of our teams, by start. */
 export function normalize(details: FfCompetitionDetails, config: NormalizeConfig): Match[] {
   const ourIds = findTeamIds(details, config.teamNames);
   const teams = new Map(details.teams.map((team) => [team.id, team]));
-  const matches: Match[] = [];
-
-  for (const phase of details.phases) {
-    for (const group of phase.groups) {
-      for (const round of group.rounds) {
-        for (const game of round.games) {
-          const { home, away, schedule } = game;
-          // Playoff placeholders ("Winner Semi 1") have no team id and no time.
-          if (home.id === null || away.id === null) continue;
-          if (!schedule?.date || !schedule.time) continue;
-
-          const homeIsOurs = ourIds.has(home.id);
-          if (!homeIsOurs && !ourIds.has(away.id)) continue;
-
-          const [ours, theirs] = homeIsOurs ? [home, away] : [away, home];
-          const opponent = teams.get(theirs.id as number);
-          // "Disciplinary": the federation set the result (forfeit), so the game is over too. The other states
-          // (BeforeGame, InProgress) and unknown ones count as upcoming.
-          const disciplinary = game.state === "Disciplinary";
-          const finished = game.state === "Finished" || disciplinary;
-
-          matches.push({
-            id: game.id,
-            selekcija: config.selekcija,
-            tekmovanje: config.label,
-            zacetek: zonedIso(
-              schedule.date.year,
-              schedule.date.month,
-              schedule.date.day,
-              schedule.time.hour,
-              schedule.time.min,
-              schedule.timezone ?? "Europe/Vienna",
-            ),
-            doma: homeIsOurs,
-            ekipaLoka: teams.get(ours.id as number)?.name ?? ours.comment ?? "FBK Loka",
-            nasprotnik: {
-              ime: opponent?.name ?? theirs.comment ?? "",
-              logo: opponent?.logo ? FF_LOGO_BASE + opponent.logo : null,
-            },
-            prizorisce: game.venue
-              ? {
-                  ime: game.venue.name,
-                  kraj: game.venue.address?.city ?? "",
-                  naslov: formatAddress(game.venue.address),
-                }
-              : null,
-            stanje: finished ? "koncana" : "prihodnja",
-            rezultat: finished ? { loka: ours.score ?? 0, nasprotnik: theirs.score ?? 0 } : null,
-            ...(disciplinary && { poOdlocitvi: true as const }),
-            faza: phase.name,
-            ffUrl: `${FF_WEB[config.site]}/game/${game.id}`,
-          });
-        }
-      }
-    }
-  }
-
+  const matches = allGames(details)
+    .map(({ game, faza }) => toMatch(game, faza, teams, ourIds, config))
+    .filter((match) => match !== null);
   return sortMatches(matches);
 }
 
