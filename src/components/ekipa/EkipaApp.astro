@@ -351,8 +351,14 @@ const intro =
     let refreshing = false;
     // A request in this visit has already woken the Apps Script server (A2).
     let warmed = false;
-    // Per-match message after an action, kept across re-renders for 4 s.
+    // Per-match message after an action, kept across re-renders: 4 s, or until the next action when nothing was saved.
     const notes = new Map<number, string>();
+    const noteTimers = new Map<number, number>();
+    const setNote = (matchId: number, message: string) => {
+      // The timer of the previous message must not remove this one.
+      clearTimeout(noteTimers.get(matchId));
+      notes.set(matchId, message);
+    };
 
     const show = (visible: HTMLElement | null) => {
       for (const el of [setupNote, codeForm, loading, loadError, content]) el.hidden = el !== visible;
@@ -655,22 +661,23 @@ const intro =
         button.disabled = false;
         button.textContent = label;
         announce.textContent = MESSAGE_NOT_SAVED;
-        notes.set(match.id, MESSAGE_NOT_SAVED);
+        setNote(match.id, MESSAGE_NOT_SAVED);
         render();
         return;
       }
 
-      notes.set(match.id, message);
+      setNote(match.id, message);
       render();
       announce.textContent = message;
       // Focus stays at the same match: its first button, or its status line.
       const item = root.querySelector<HTMLElement>(`[data-match-id="${match.id}"]`);
       (item?.querySelector<HTMLElement>("button") ?? item?.querySelector<HTMLElement>("[data-status]"))?.focus();
       // After 4 s only the message goes; no re-render, so keyboard focus stays where it is.
-      setTimeout(() => {
+      const timer = window.setTimeout(() => {
         notes.delete(match.id);
         root.querySelector(`[data-match-id="${match.id}"] [data-note]`)?.remove();
       }, 4000);
+      noteTimers.set(match.id, timer);
     }
 
     if (!endpoint) show(setupNote);
