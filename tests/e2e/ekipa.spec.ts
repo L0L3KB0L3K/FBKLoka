@@ -282,4 +282,22 @@ test("no connection: an error with a retry, or the saved list with working butto
   await page.reload();
   await expect(page.getByText("Osvežitev ni uspela. Vidiš podatke od zadnjič.")).toBeVisible();
   await expect(button).toBeEnabled();
+  // An action that works brings fresh data, so the note about the old list goes.
+  server.down = false;
+  await page.evaluate(() => localStorage.setItem("fbk-ekipa-ime", "Ana Novak"));
+  await button.click();
+  await expect(page.locator("[data-match-id='1']").getByText("Prinese: Ana Novak")).toBeVisible();
+  await expect(page.getByText("Osvežitev ni uspela.")).toBeHidden();
+});
+
+test("a new team code during a visit: the next action asks for it and nothing is saved", async ({ page }) => {
+  const server = await mockBackend(page);
+  await rememberMe(page, "Ana Novak");
+  await openWithCode(page, "/ekipa/plato/");
+  await page.evaluate(() => localStorage.setItem("fbk-ekipa-code", "stara koda"));
+  await page.locator("[data-match-id='1']").getByRole("button", { name: "Prinesem jaz" }).click();
+  await expect(page.getByText("Koda ni pravilna. Preveri jo v ekipni skupini.")).toBeVisible();
+  await expect(page.getByLabel("Ekipna koda")).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Tekme" })).toBeHidden();
+  expect(server.rows).toHaveLength(0);
 });
