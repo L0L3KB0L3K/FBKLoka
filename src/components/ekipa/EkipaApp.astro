@@ -288,37 +288,7 @@ const intro =
     type EkipaMatch,
     type Mode,
   } from "../../lib/ekipa.ts";
-
-  const CODE_KEY = "fbk-ekipa-code";
-  const NAME_KEY = "fbk-ekipa-ime";
-
-  // localStorage can be missing or blocked (private mode): fall back to memory for this visit.
-  const memory = new Map<string, string>();
-  const store = {
-    get(key: string): string | null {
-      try {
-        return localStorage.getItem(key) ?? memory.get(key) ?? null;
-      } catch {
-        return memory.get(key) ?? null;
-      }
-    },
-    set(key: string, value: string) {
-      memory.set(key, value);
-      try {
-        localStorage.setItem(key, value);
-      } catch {
-        /* memory only */
-      }
-    },
-    remove(key: string) {
-      memory.delete(key);
-      try {
-        localStorage.removeItem(key);
-      } catch {
-        /* nothing stored */
-      }
-    },
-  };
+  import { CODE_KEY, NAME_KEY, store } from "./store.ts";
 
   const root = document.querySelector<HTMLElement>("[data-ekipa]");
   if (root) start(root);
