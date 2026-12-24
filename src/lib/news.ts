@@ -12,9 +12,9 @@ export function published<T extends { data: { osnutek?: boolean } }>(posts: read
 }
 
 /** The home page has news only from this many posts on (SPEC.md §7.1). */
-export const HOME_NEWS_MIN = 3;
+const HOME_NEWS_MIN = 3;
 /** Posts in the list next to the large one. */
-export const HOME_NEWS_LIST = 4;
+const HOME_NEWS_LIST = 4;
 
 /** Newest first. Same day: by id (file name), so the order does not change between builds. */
 export function newestFirst<T extends Dated>(posts: readonly T[]): T[] {

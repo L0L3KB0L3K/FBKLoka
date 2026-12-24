@@ -2,6 +2,9 @@
 import { isoDay } from "./format.ts";
 import type { Match, Standings } from "./types.ts";
 
+/** Compares by start, earliest first. Instants, not strings: offsets differ across the DST change. */
+export const byStart = (a: { zacetek: string }, b: { zacetek: string }) => Date.parse(a.zacetek) - Date.parse(b.zacetek);
+
 /** The same game in two competitions: an IFL game between two Slovenian teams also counts for 1. SFL. */
 function twinKey(match: Match): string {
   return `${match.selekcija}|${match.zacetek}|${match.nasprotnik.ime}`;

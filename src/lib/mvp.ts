@@ -4,6 +4,7 @@
 // Ljubljana time). Weights and version: src/config/mvp.ts.
 import { BASELINE_MIN_SHOTS, BASELINE_SAVE_PCT, GOALIE, MVP_VERSION, SKATER, TIE_MARGIN } from "../config/mvp.ts";
 import { formatDate, partsInLjubljana, plural } from "./format.ts";
+import { byStart } from "./matches.ts";
 
 /** One of our players in one of our matches (FloorballFlash fieldPlayerStats and goalieStats of that game). */
 export type GameLine = {
@@ -49,7 +50,7 @@ export type Mvp = {
 };
 
 /** A goalie line faced at least one shot; every other line is scored as a skater. */
-export const isGoalie = (line: GameLine) => line.shotsAgainst > 0;
+const isGoalie = (line: GameLine) => line.shotsAgainst > 0;
 
 /** Close matches and wins count a little more: 1.15 / 1.05 / 1.00 by the margin, times 1.05 / 1.00 / 0.95 by the result. */
 export function matchWeight(goalsFor: number, goalsAgainst: number): number {
@@ -114,7 +115,7 @@ export function pickMvp(
   if (!latest) return null;
   const weekend = matches
     .filter((match) => weekendOf(match.zacetek)?.od === latest)
-    .sort((a, b) => Date.parse(a.zacetek) - Date.parse(b.zacetek));
+    .sort(byStart);
   // The match of a line, from the side of the player's own team when two of our teams played each other.
   const matchOf = (line: GameLine) =>
     weekend.find((match) => match.id === line.gameId && (line.ekipaLoka === undefined || match.ekipaLoka === line.ekipaLoka));
@@ -144,7 +145,7 @@ export function pickMvp(
     .filter((c) => top.score - c.score <= TIE_MARGIN)
     .sort((a, b) => b.goals - a.goals || a.pim - b.pim || b.positive - a.positive || a.personId - b.personId)[0]!;
   // The winner has a positive score, so at least one line in a weekend match.
-  const played = winner.played.sort((a, b) => Date.parse(a.match.zacetek) - Date.parse(b.match.zacetek));
+  const played = winner.played.sort((a, b) => byStart(a.match, b.match));
   // The season of the best match: with the first one, 10 goals in U17 stood above "Skupaj v sezoni DP U19: 4 goli".
   const season = seasonFor([...played].sort((a, b) => b.score - a.score)[0]!.match);
 

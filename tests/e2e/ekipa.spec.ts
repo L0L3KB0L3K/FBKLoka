@@ -92,6 +92,31 @@ test("plato: sign up with my name, the match is taken, cancel makes it free agai
   await expect(first.getByText("Prosto")).toBeVisible();
 });
 
+test("plato: the message of the second action stays its own 4 s, a failed one until the next action", async ({ page }) => {
+  await mockBackend(page);
+  await page.clock.install();
+  await openWithCode(page, "/ekipa/plato/");
+  const first = page.locator("[data-match-id='1']");
+  await first.getByRole("button", { name: "Prinesem jaz" }).click();
+  await page.getByLabel("Ime in priimek").selectOption("Ana Novak");
+  await page.getByRole("button", { name: "Potrdi" }).click();
+  await expect(first.getByText("Prijavljen.")).toBeVisible();
+
+  // The timer of "Prijavljen." must not remove "Odjavljen." one second after it appears.
+  await page.clock.runFor(3000);
+  await first.getByRole("button", { name: "Odjavi" }).click();
+  await expect(first.getByText("Odjavljen.")).toBeVisible();
+  await page.clock.runFor(2000);
+  await expect(first.getByText("Odjavljen.")).toBeVisible({ timeout: 100 });
+
+  // Nor may the timer of "Odjavljen." remove the message that nothing was saved.
+  await page.route(`${ENDPOINT}**`, (route) => route.abort());
+  await first.getByRole("button", { name: "Prinesem jaz" }).click();
+  await expect(first.getByText("Ni shranjeno.")).toBeVisible();
+  await page.clock.runFor(10_000);
+  await expect(first.getByText("Ni shranjeno.")).toBeVisible({ timeout: 100 });
+});
+
 test("prevoz: only matches abroad, several drivers", async ({ page }) => {
   await mockBackend(page);
   await openWithCode(page, "/ekipa/prevoz/");

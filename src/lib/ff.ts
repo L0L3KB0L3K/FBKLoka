@@ -1,5 +1,6 @@
 // FloorballFlash normalisation (SPEC.md §5.3–5.5, standings and rosters §5.8).
 // Pure functions without network access, so they can be tested (tests/normalize.test.ts).
+import { byStart } from "./matches.ts";
 import type { Match, Position, RosterPlayer, Standings } from "./types.ts";
 
 export const FF_LOGO_BASE = "https://storage.googleapis.com/floorballflash.appspot.com/";
@@ -86,7 +87,7 @@ function offsetMinutes(utcMs: number, timeZone: string): number {
  * e.g. 25. 10. 2026 13:00 Europe/Vienna -> "2026-10-25T13:00:00+01:00".
  * The zone rules come from Intl, so summer time is handled without a date library.
  */
-export function zonedIso(year: number, month: number, day: number, hour: number, minute: number, timeZone: string): string {
+function zonedIso(year: number, month: number, day: number, hour: number, minute: number, timeZone: string): string {
   const wallAsUtc = Date.UTC(year, month - 1, day, hour, minute);
   // First guess, then one correction: the offset must be read at the real instant (matters on DST days).
   const guess = offsetMinutes(wallAsUtc, timeZone);
@@ -186,11 +187,11 @@ export function logoFileName(url: string): string | null {
   return /^[a-z0-9-]+\.(svg|png|jpe?g|webp|gif)$/i.test(name) ? name.toLowerCase() : null;
 }
 
-/** Chronological order. Compares instants, not strings: offsets differ across the DST change. */
+/** Chronological order; the id and the competition decide between games that start together. */
 export function sortMatches(matches: Match[]): Match[] {
   return [...matches].sort(
     (a, b) =>
-      Date.parse(a.zacetek) - Date.parse(b.zacetek) || a.id - b.id || a.tekmovanje.localeCompare(b.tekmovanje),
+      byStart(a, b) || a.id - b.id || a.tekmovanje.localeCompare(b.tekmovanje),
   );
 }
 

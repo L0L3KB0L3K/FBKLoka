@@ -2,10 +2,11 @@
 // and a strict check of any written text against those facts. The summary is published without review, so a text that
 // fails the check is replaced by the template. Pure functions, tested in tests/week.test.ts.
 import { formatTime, partsInLjubljana } from "./format.ts";
+import { byStart } from "./matches.ts";
 import { statsText, sumStats, type Mvp, type MvpStats } from "./mvp.ts";
 import type { Match } from "./types.ts";
 
-export type WeekMatch = {
+type WeekMatch = {
   id: number;
   selekcija: string; // team slug for the news label, e.g. "clani"
   ekipa: string; // team name, e.g. "Člani", "U17"
@@ -21,7 +22,7 @@ export type WeekMatch = {
 };
 
 /** A match of next week, for the preview at the end of the summary. */
-export type WeekUpcoming = {
+type WeekUpcoming = {
   id: number;
   ekipa: string;
   tekmovanje: string;
@@ -59,7 +60,7 @@ export function weekBounds(now: Date): { od: string; do: string } {
 export function buildWeek(matches: Match[], teamNames: Record<string, string>, mvp: Mvp | null, teden: { od: string; do: string }): Week {
   const tekme = matches
     .filter((m) => m.stanje === "koncana" && m.rezultat && localDay(m.zacetek) >= teden.od && localDay(m.zacetek) <= teden.do)
-    .sort((a, b) => Date.parse(a.zacetek) - Date.parse(b.zacetek))
+    .sort(byStart)
     .map((m): WeekMatch => {
       const loka = m.rezultat!.loka;
       const them = m.rezultat!.nasprotnik;
@@ -83,7 +84,7 @@ export function buildWeek(matches: Match[], teamNames: Record<string, string>, m
   // Every match of next week, played or not: a summary made later for an old week lists them as they were planned.
   const prihodnje = matches
     .filter((m) => localDay(m.zacetek) >= next.od && localDay(m.zacetek) <= next.do)
-    .sort((a, b) => Date.parse(a.zacetek) - Date.parse(b.zacetek))
+    .sort(byStart)
     .map((m): WeekUpcoming => ({
       id: m.id,
       ekipa: teamNames[m.selekcija] ?? m.selekcija,
@@ -289,7 +290,7 @@ export function weekRange(teden: { od: string; do: string }): string {
 }
 
 /** The fixed cover of every summary (made by scripts/summary-cover.ts), relative to src/content/novice. */
-export const SUMMARY_COVER = { src: "./img/povzetek-tedna.webp", alt: "Logotip FBK Loka na črni podlagi." };
+const SUMMARY_COVER = { src: "./img/povzetek-tedna.webp", alt: "Logotip FBK Loka na črni podlagi." };
 
 /**
  * The week as a news post (collection "novice"): file named by the Sunday, title with the dates, the first paragraph as

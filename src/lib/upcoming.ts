@@ -4,9 +4,9 @@
 import { partsInLjubljana, plural } from "./format.ts";
 
 /** A match stays on the board and in lists until 3 hours after its start (SPEC.md §7.1). */
-export const SHOW_AFTER_START_MS = 3 * 60 * 60 * 1000;
+const SHOW_AFTER_START_MS = 3 * 60 * 60 * 1000;
 /** A match that ended keeps a "Odigrano" line under the board for 48 hours after its start (SPEC.md §20.4). */
-export const PLAYED_UNTIL_MS = 48 * 60 * 60 * 1000;
+const PLAYED_UNTIL_MS = 48 * 60 * 60 * 1000;
 
 export type Pick = {
   /** Per input match: still shown (started less than 3 hours ago, or later). */

@@ -1,7 +1,7 @@
 // An Instagram post as a news post (SPEC.md §6). Pure functions, tested in tests/instagram.test.ts;
 // scripts/fetch-ig.ts reads the posts and saves the files.
 
-export interface IgMedia {
+interface IgMedia {
   media_type: "IMAGE" | "VIDEO" | "CAROUSEL_ALBUM";
   media_url?: string;
   thumbnail_url?: string;

@@ -1,6 +1,6 @@
 // Minimal client for the unofficial FloorballFlash GraphQL API (SPEC.md §5.1).
 // Shared by fetch-ff.ts and scan-fbk-loka.ts. FF_API_URL can point elsewhere for tests.
-export const FF_API_URL = process.env.FF_API_URL ?? "https://internal.floorballflash.at/";
+const FF_API_URL = process.env.FF_API_URL ?? "https://internal.floorballflash.at/";
 
 type GraphQlResponse<T> = { data?: T; errors?: { message: string }[] };
 
