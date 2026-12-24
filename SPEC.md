@@ -1090,7 +1090,7 @@ in **brez EXIF podatkov** (vsaj ena izvorna slika je imela GPS koordinate).
 | `zgodovina/zgodovina.yaml` | Časovnica 1991–2026 (Loka Spiders, Insport, FBK Loka) | Vnosi z `opomba: TODO` potrebujejo potrditev |
 | `strani/klub.md` | Osnutek strani O klubu | Osnutek, TODO v komentarjih |
 | `strani/podpri-nas.md` | Dosežki, vrednote kluba in ponudba za sponzorje (številke z Instagrama izpuščene 1. 10. 2026) | Dosežke osveži vsako sezono |
-| `strani/o-floorballu.md` | Kaj je floorball, za starše | Osnutek |
+| `strani/o-floorballu.md` | Kaj je floorball, pravila, lige in klubi v Sloveniji | Na strani `/o-floorballu` od 24. 12. 2026. Lige osveži vsak september po razpisu zveze |
 
 Ugotovitve iz strani Floorball zveze Slovenije:
 - Barve zveze (modra `#0093D0`, zelena `#A0CF67`, temno modra `#22353C`) in pisave (Brandon Grotesque, Open Sans) **ne prevzemamo**. Stran kluba ostane rumeno-črna. Zveza se pojavi le kot logo v nogi.

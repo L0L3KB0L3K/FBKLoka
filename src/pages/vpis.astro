@@ -125,8 +125,9 @@ const questions = page.data.vprasanja.filter((q) => isSet(q.odgovor));
     <div class="mt-8 prose empty:hidden"><Content /></div>
 
     {/* One form for all questions is on /kontakt (owner, 28. 9. 2026), so parents do not choose between two. */}
-    <p class="mt-8">
+    <p class="mt-8 flex flex-wrap gap-x-10">
       <ArrowLink href="/kontakt/">Imate vprašanje? Pišite nam</ArrowLink>
+      <ArrowLink href="/o-floorballu/">Kaj je floorball</ArrowLink>
     </p>
   </div>
 </Base>

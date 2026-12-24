@@ -18,10 +18,11 @@ interface Props {
 const { flush = false } = Astro.props;
 const { email, telefon, naslov, davcna, maticna, eos, socialna } = await getSettings();
 
-// Same links as the main menu (also the no-JS fallback for the mobile menu), plus the page for sponsors and privacy.
+// Same links as the main menu (also the no-JS fallback for the mobile menu), plus the page about floorball, sponsors and privacy.
 // /kodeks is added in phase 2, when the page exists.
 const links = [
   ...MAIN_NAV.filter((link) => link.href !== "/"),
+  { href: "/o-floorballu/", label: "Kaj je floorball" },
   { href: "/podpri-nas/", label: "Podprite nas" },
   { href: "/zasebnost/", label: "Zasebnost" },
 ];

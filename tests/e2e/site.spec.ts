@@ -27,6 +27,7 @@ const PAGES = [
   "/kontakt/",
   "/klub/",
   "/zgodovina/",
+  "/o-floorballu/",
   "/zasebnost/",
   "/podpri-nas/",
   "/novice/",
