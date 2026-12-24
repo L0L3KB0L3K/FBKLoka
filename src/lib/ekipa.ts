@@ -25,7 +25,7 @@ export type EkipaData = {
 };
 
 /** What the visitor reads for each reason the server gives (SPEC.md §19.5 table). */
-export const MESSAGES: Record<string, string> = {
+const MESSAGES: Record<string, string> = {
   zasedeno: "Nekdo je bil hitrejši. Plato za to tekmo je že zaseden.",
   podvojeno: "Na to tekmo si že prijavljen.",
   "po roku": "Odjava ni več mogoča. Piši skrbniku.",
@@ -74,7 +74,7 @@ export function canCancel(mode: Mode, match: EkipaMatch, hours: number, now: Dat
 
 /** The last answer kept in this browser, so a repeat visit shows the list at once (SPEC.md §20.1 A1). */
 export const SNAPSHOT_KEY = "fbk-ekipa-snapshot";
-export const SNAPSHOT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const SNAPSHOT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** What is saved: the data and the time, without the one-off answer to an action (no old "Prijavljen."). */
 export function toSnapshot(data: EkipaData, now: number): string {

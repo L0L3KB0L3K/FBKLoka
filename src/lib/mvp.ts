@@ -50,7 +50,7 @@ export type Mvp = {
 };
 
 /** A goalie line faced at least one shot; every other line is scored as a skater. */
-export const isGoalie = (line: GameLine) => line.shotsAgainst > 0;
+const isGoalie = (line: GameLine) => line.shotsAgainst > 0;
 
 /** Close matches and wins count a little more: 1.15 / 1.05 / 1.00 by the margin, times 1.05 / 1.00 / 0.95 by the result. */
 export function matchWeight(goalsFor: number, goalsAgainst: number): number {

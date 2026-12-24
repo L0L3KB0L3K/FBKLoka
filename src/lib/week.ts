@@ -6,7 +6,7 @@ import { byStart } from "./matches.ts";
 import { statsText, sumStats, type Mvp, type MvpStats } from "./mvp.ts";
 import type { Match } from "./types.ts";
 
-export type WeekMatch = {
+type WeekMatch = {
   id: number;
   selekcija: string; // team slug for the news label, e.g. "clani"
   ekipa: string; // team name, e.g. "Člani", "U17"
@@ -22,7 +22,7 @@ export type WeekMatch = {
 };
 
 /** A match of next week, for the preview at the end of the summary. */
-export type WeekUpcoming = {
+type WeekUpcoming = {
   id: number;
   ekipa: string;
   tekmovanje: string;
@@ -290,7 +290,7 @@ export function weekRange(teden: { od: string; do: string }): string {
 }
 
 /** The fixed cover of every summary (made by scripts/summary-cover.ts), relative to src/content/novice. */
-export const SUMMARY_COVER = { src: "./img/povzetek-tedna.webp", alt: "Logotip FBK Loka na črni podlagi." };
+const SUMMARY_COVER = { src: "./img/povzetek-tedna.webp", alt: "Logotip FBK Loka na črni podlagi." };
 
 /**
  * The week as a news post (collection "novice"): file named by the Sunday, title with the dates, the first paragraph as

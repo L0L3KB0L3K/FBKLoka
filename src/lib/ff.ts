@@ -87,7 +87,7 @@ function offsetMinutes(utcMs: number, timeZone: string): number {
  * e.g. 25. 10. 2026 13:00 Europe/Vienna -> "2026-10-25T13:00:00+01:00".
  * The zone rules come from Intl, so summer time is handled without a date library.
  */
-export function zonedIso(year: number, month: number, day: number, hour: number, minute: number, timeZone: string): string {
+function zonedIso(year: number, month: number, day: number, hour: number, minute: number, timeZone: string): string {
   const wallAsUtc = Date.UTC(year, month - 1, day, hour, minute);
   // First guess, then one correction: the offset must be read at the real instant (matters on DST days).
   const guess = offsetMinutes(wallAsUtc, timeZone);
