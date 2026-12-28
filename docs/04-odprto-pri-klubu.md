@@ -24,6 +24,7 @@ Stanje: 30. 10. 2026. Kar je odkljukano, je vneseno na stran.
 - [ ] Avtor fotografij s finala državnega prvenstva 2026 (postava na /klub) in klubski fotograf s tekem 2025/26 (naslovnica, U19, /vpis, /podpri-nas); dovoljenje imamo: ali ju navedemo ob fotografiji, in s kakšnim imenom?
 - [ ] Skupinske fotografije za strani ekip U13, U11 in U9 (ležeče, vsi obrazi vidni). Člani, U19, U17, U15 in Švigalice jih imajo z Instagrama.
 - [ ] Stran Kaj je floorball (`/o-floorballu/`, 24. 12. 2026): klub prebere pravila in seznam klubov. Ali otroci v slovenskih ligah potrebujejo zaščitna očala? Mednarodna zveza jih zahteva za mlajše od 18 let, stran o tem še nič ne piše.
+- [ ] Stran Grafična podoba (`/graficna-podoba/`, 28. 12. 2026): klub potrdi, da so logotipi lahko javno na voljo za prenos, barve (rumena CMYK 0 0 100 0 je iz klubske datoteke, črna za tisk 0 0 0 100 je naš predlog) in štiri pravila za uporabo.
 - [ ] Fotografije: pasica na naslovnici je rešena s fotografijami klubskega fotografa (30. 10. 2026). Še manjkajo postavljena skupinska fotografija članov, portreti trenerjev, otroci na treningu in dvorana od zunaj. Ali ima kdo fotografije s praznovanja 25 let floorballa na Podnu (18. 10. 2026)?
 - [ ] Datoteka logotipa Floorball zveze Slovenije: različica brez napisa, za temno podlago (dovoljenje že imamo).
 - [ ] Plato in prevoz: klubski Google račun za Sheet in Apps Script (navodila `apps-script/ekipa/README.md`), vsaj dva urednika Sheeta.

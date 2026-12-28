@@ -37,6 +37,7 @@
   --color-input-border: #767676; /* edges of inputs, selects and controls */
   --color-muted-ink: #b5b5b2; /* secondary text on black (9.5:1): dates and column names in the results band */
   --color-line-ink: #38383a; /* decorative dividers on black */
+  --color-logo-black: #000000; /* pure black of the club logo: only its colour field and backgrounds on /graficna-podoba */
   --color-error: #b42318; /* form errors only: text and field border (6.5:1 on paper) */
 
   /* One font family; width makes the difference between headings and text (SPEC.md §9.3).

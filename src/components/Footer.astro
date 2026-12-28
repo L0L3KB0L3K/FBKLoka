@@ -18,12 +18,13 @@ interface Props {
 const { flush = false } = Astro.props;
 const { email, telefon, naslov, davcna, maticna, eos, socialna } = await getSettings();
 
-// Same links as the main menu (also the no-JS fallback for the mobile menu), plus the page about floorball, sponsors and privacy.
+// Same links as the main menu (also the no-JS fallback for the mobile menu), plus floorball, sponsors, logo and colours, and privacy.
 // /kodeks is added in phase 2, when the page exists.
 const links = [
   ...MAIN_NAV.filter((link) => link.href !== "/"),
   { href: "/o-floorballu/", label: "Kaj je floorball" },
   { href: "/podpri-nas/", label: "Podprite nas" },
+  { href: "/graficna-podoba/", label: "Grafična podoba" },
   { href: "/zasebnost/", label: "Zasebnost" },
 ];
 const eosUrl = isSet(eos.portal) ? eos.portal : null;
@@ -63,7 +64,7 @@ const year = new Date().getFullYear();
       <nav aria-labelledby="footer-links">
         <h2 id="footer-links" class="text-h3">Povezave</h2>
         {/* Two columns: half the height of one long list; every target stays 44 px high. */}
-        <ul class="mt-2 grid grid-cols-2 gap-x-6">
+        <ul class="mt-2 grid grid-cols-2 gap-x-6 lg:grid-cols-[auto_1fr]">
           {
             links.map(({ href, label }) => (
               <li>

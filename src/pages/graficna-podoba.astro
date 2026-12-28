@@ -1,0 +1,104 @@
+---
+// /graficna-podoba (SPEC.md §7.8, 28. 12. 2026): the club colours with exact values and the logo as SVG and
+// PNG, for whoever makes a poster, shirt or article. Linked from the footer only.
+// The files are in public/graficna-podoba/ (not src/), so each has a fixed address that can be sent to a printer; they are
+// made by scripts/logo-files.ts. Colour values: the club's vector PDF, docs/05-znamka.md.
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+
+// Black and white of the logo are pure, not the softer black of the site (token ink).
+const colors = [
+  { name: "Rumena", hex: "#FFF200", rgb: "255, 242, 0", cmyk: "0, 0, 100, 0", swatch: "bg-ball text-ink" },
+  { name: "Črna", hex: "#000000", rgb: "0, 0, 0", cmyk: "0, 0, 0, 100", swatch: "bg-logo-black text-paper" },
+  { name: "Bela", hex: "#FFFFFF", rgb: "255, 255, 255", cmyk: "0, 0, 0, 0", swatch: "bg-paper text-ink border border-line" },
+];
+
+// ratio: height of the file for 1000 px of width, for the image dimensions.
+const logos = [
+  { file: "fbk-loka-logotip-svetla-podlaga", name: "Za svetlo podlago", use: "Dokumenti, beli plakati in članki.", ratio: 467, surface: "bg-paper border border-line" },
+  { file: "fbk-loka-logotip-temna-podlaga", name: "Za temno podlago", use: "Objave in plakati s črnim ozadjem.", ratio: 467, surface: "bg-logo-black" },
+  { file: "fbk-loka-logotip-crn", name: "Enobarvni črni", use: "Tisk v eni barvi, žig ali rumena podlaga.", ratio: 468, surface: "bg-ball" },
+  { file: "fbk-loka-logotip-bel", name: "Enobarvni beli", use: "Tisk ali vezenje na temno blago.", ratio: 468, surface: "bg-logo-black" },
+  { file: "fbk-loka-zogica", name: "Žogica", use: "Profilna slika in majhne velikosti, kjer logotip ni berljiv.", ratio: 1000, surface: "bg-logo-black" },
+].map((logo) => ({ ...logo, path: `/graficna-podoba/${logo.file}` }));
+---
+
+<Base
+  title="Grafična podoba: logotip in barve kluba"
+  description="Logotip FBK Loka za prenos v oblikah SVG in PNG ter točne vrednosti klubskih barv: HEX, RGB in CMYK."
+>
+  <div class="page-wrap pt-12 pb-16 lg:pb-22">
+    <h1>Grafična podoba</h1>
+    <p class="mt-3 max-w-text text-lead">Logotip in barve FBK Loka za plakate, drese, objave in članke.</p>
+
+    <section aria-labelledby="logotip" class="mt-10 lg:mt-14">
+      <h2 id="logotip">Logotip</h2>
+      <p class="mt-3 max-w-text">
+        Za tisk, drese in oblikovanje vzemite SVG, ki je oster v vsaki velikosti. Za objave in dokumente vzemite PNG, ki je
+        širok 2000 pik (žogica 1000). Ozadje je prosojno.
+      </p>
+      {/* The two main versions are large, the other three smaller. */}
+      <ul class="mt-6 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-6">
+        {
+          logos.map(({ path, file, name, use, ratio, surface }, index) => (
+            <li class={index < 2 ? "lg:col-span-3" : "lg:col-span-2"}>
+              <div class:list={["flex items-center justify-center", index < 2 ? "h-56 lg:h-80" : "h-56", surface]}>
+                <Image
+                  src={`${path}.svg`}
+                  alt={`Logotip FBK Loka: ${name.toLowerCase()}`}
+                  width={1000}
+                  height={ratio}
+                  loading={index < 2 ? "eager" : "lazy"}
+                  class={ratio === 1000 ? "h-36 w-auto" : index < 2 ? "h-auto w-3/4 max-w-104" : "h-auto w-3/4 max-w-64"}
+                />
+              </div>
+              <h3 class="mt-4">{name}</h3>
+              <p class="mt-1">{use}</p>
+              <p class="flex flex-wrap items-center gap-x-6">
+                <a href={`${path}.svg`} download={`${file}.svg`} class="inline-flex min-h-11 items-center font-bold">
+                  Prenesite SVG<span class="sr-only">, {name.toLowerCase()}</span>
+                </a>
+                <a href={`${path}.png`} download={`${file}.png`} class="inline-flex min-h-11 items-center font-bold">
+                  Prenesite PNG<span class="sr-only">, {name.toLowerCase()}</span>
+                </a>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="barve" class="mt-16 lg:mt-22">
+      <h2 id="barve">Barve</h2>
+      <p class="mt-3 max-w-text">HEX in RGB sta za zaslon, CMYK za tisk.</p>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-3">
+        {
+          colors.map(({ name, hex, rgb, cmyk, swatch }) => (
+            <li class:list={["flex min-h-56 flex-col justify-between gap-8 p-5 lg:min-h-64 lg:p-6", swatch]}>
+              <h3>{name}</h3>
+              <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                <dt>HEX</dt>
+                <dd class="font-bold">{hex}</dd>
+                <dt>RGB</dt>
+                <dd class="font-bold">{rgb}</dd>
+                <dt>CMYK</dt>
+                <dd class="font-bold">{cmyk}</dd>
+              </dl>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="uporaba" class="mt-16 lg:mt-22">
+      <h2 id="uporaba">Kako uporabljati logotip</h2>
+      <ul class="mt-4 max-w-text list-disc space-y-2 pl-5">
+        <li>Logotipa ne raztegujte in mu ne spreminjajte barv.</li>
+        <li>Na fotografiji ali pisanem ozadju uporabite enobarvni logotip.</li>
+        <li>Rumenega besedila ne pišite na belo podlago, ker se ne vidi.</li>
+        <li>Starih logotipov z imenom Insport ne uporabljajte več.</li>
+      </ul>
+      <p class="mt-6 max-w-text">Potrebujete drugo obliko ali niste prepričani? <a href="/kontakt/">Pišite nam</a>.</p>
+    </section>
+  </div>
+</Base>
