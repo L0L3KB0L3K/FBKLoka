@@ -50,6 +50,9 @@ Na strani je samo, kar stran uporablja (`src/assets/logo/`). Ostale različice s
 | `docs/znamka/logo-enobarvni-crn.svg`, `logo-enobarvni-bel.svg` | Tisk v eni barvi, vezenje (prerisano, 28. 9.) |
 | `src/assets/logo/zogica.svg`, `docs/znamka/zogica-crna.svg`, `zogica-bela.svg` | Favicon, profilna slika, 16–64 px (prerisano, 28. 9.) |
 
+Za prenos na strani `/graficna-podoba` (28. 12. 2026): `public/graficna-podoba/`, pet različic v SVG in PNG, vse iz klubskega vektorja
+(`scripts/logo-files.ts`). Enobarvni različici sta iz štampiljke, prosojni in brez prerisovanja.
+
 Pregled vseh različic: `docs/znamka/pregled.png`.
 
 Kako so nastale prerisane različice (28. 9. 2026): brez AI generatorja slik. Obrisi, palica, črta in napis so sledeni (potrace) iz
@@ -67,8 +70,8 @@ Omejitve:
 
 | Barva | Vrednost | Vir | Opomba |
 |---|---|---|---|
-| Rumena (žogica, napis) | `#fff200`, RGB 255 242 0 | Klubski vektor (PDF, 30. 10. 2026); prej `#fff112`, izmerjeno s PNG | [MANJKA] CMYK ali Pantone za tisk |
-| Črna | `#000000` | Logotip | |
+| Rumena (žogica, napis) | `#fff200`, RGB 255 242 0, CMYK 0 0 100 0 | Klubski vektor (PDF, 30. 10. 2026): v datoteki je zapisana kot CMYK 0 0 100 0 (prebrano 28. 12. 2026) | [MANJKA] Pantone |
+| Črna | `#000000` | Klubski vektor, zapisana kot RGB 0 0 0 | [PREVERI] za tisk CMYK 0 0 0 100 |
 | Bela | `#ffffff` | Logotip | |
 | Rumena stare strani | `#FFD60A` | fbkloka.si | Se ne ujema z logotipom, ne uporabljati |
 
@@ -125,7 +128,7 @@ Dresi: na fotografijah 2025/26 rumeni s črnim; starejši beli dresi Insport. [M
 1. Kdo v klubu odobri uporabo znaka in novih različic?
 2. Ali obstaja izvorna datoteka logotipa in kdo je avtor? Datoteko za FloorballFlash je pripravil Gorazd Tomc, morda ima izvor.
 3. Katera pisava je v napisu »FLOORBALL KLUB«?
-4. Uradne barve za tisk (CMYK ali Pantone) in barve dresov, tudi rezervnega?
+4. Pantone za rumeno, črna za tisk (CMYK 0 0 0 100?) in barve dresov, tudi rezervnega?
 5. Ali je znak zaščiten kot znamka? Preverba v TMview in WIPO še ni narejena.
 6. Ali je »Skupaj rastemo. Skupaj zmagujemo.« uradno geslo?
 7. Ali potrdite nove vektorske datoteke (`docs/znamka/pregled.png`)? Na strani so že v uporabi (odločitev Maja, 28. 9. 2026).

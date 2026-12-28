@@ -499,6 +499,7 @@ Strani `/ekipa/*` niso v meniju, nogi, sitemapu ali kjerkoli drugje na javni str
 | `/podpri-nas` | 2 | `strani`, `sponzorji`, Netlify Forms |
 | `/kodeks` | 2 | `strani` |
 | `/o-floorballu` | 2 | `strani` (za starše: kaj je floorball, pravila, oprema) |
+| `/graficna-podoba` | 2 | statika, datoteke v `public/graficna-podoba/` |
 | `/ekipa/plato`, `/ekipa/prevoz` | 2 | Apps Script (skrito, koda) |
 | `/zgodovina` | 3 | `zgodovina` |
 | `/igralci/[slug]` | 3 | `igralci`, FF statistika |
@@ -619,6 +620,9 @@ Kontakt je dosegljiv z enim klikom z vsake strani (noga).
   in rumen obrazec `sponzorstvo` (podjetje, ime, e-mail, sporočilo), pod njima dosežki, več kot rezultat in stroški članov v IFL.
   Sponzorji so samo v pasu na dnu vsake strani. Povezava v nogi in "Postanite sponzor" ob pasu, ne v glavnem meniju.
   Odprto: sponzorski paketi in cene.
+- `/graficna-podoba` (28. 12. 2026): logotip v petih različicah za prenos (SVG in PNG), klubske barve s
+  HEX, RGB in CMYK, kratka navodila za uporabo. Povezava samo v nogi. Datoteke naredi `node scripts/logo-files.ts` iz klubskega
+  vektorja; naslovi datotek so stalni, da jih lahko pošljete tiskarju.
 - `/kodeks`: kdo vodi katero ekipo, pravila ravnanja do otrok, kontakt za prijavo težav.
 - `/zgodovina` (smer "Dan tekme", 23. 12. 2026): vsi vnosi zbirke `zgodovina`, tudi z vrsto `dogodek`, razdeljeni na obdobja po
   imenu kluba (`eras`). Na rumenem pasu število članskih naslovov državnih prvakov, sešteto iz `prvaki: true`. Te sezone so
