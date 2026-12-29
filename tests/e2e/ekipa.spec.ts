@@ -294,6 +294,8 @@ test("a new team code during a visit: the next action asks for it and nothing is
   const server = await mockBackend(page);
   await rememberMe(page, "Ana Novak");
   await openWithCode(page, "/ekipa/plato/");
+  // Wait for the sign-in to end: it saves the right code, and would overwrite the old one set below.
+  await expect(page.getByRole("heading", { name: "Tekme" })).toBeVisible();
   await page.evaluate(() => localStorage.setItem("fbk-ekipa-code", "stara koda"));
   await page.locator("[data-match-id='1']").getByRole("button", { name: "Prinesem jaz" }).click();
   await expect(page.getByText("Koda ni pravilna. Preveri jo v ekipni skupini.")).toBeVisible();
