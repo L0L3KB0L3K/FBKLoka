@@ -85,6 +85,12 @@ test("text: tags and mentions are gone, Markdown and HTML have no effect, links 
   assert.equal(news.besedilo, "Besedilo \\<script\\> \\*zvezdica\\* \\[oklepaj\\].\n\n- prva\n- druga\n\n<https://a.si/x_y>");
 });
 
+test("a date or a lone number at the start of a line is text, not a numbered list; no colon at the end of a title", () => {
+  const item = toNews("2026 v Loki\nLeto, ki ga ne pozabimo:\n18. 10. smo praznovali\n19. 10. smo počivali\n8. mesto na svetu\nKako?\n1. Odpri\n2. Oddaj");
+  assert.equal(item.naslov, "2026 v Loki: Leto, ki ga ne pozabimo");
+  assert.equal(item.besedilo, "18\\. 10. smo praznovali\n\n19\\. 10. smo počivali\n\n8\\. mesto na svetu\n\nKako?\n\n1. Odpri\n2. Oddaj");
+});
+
 test("summary is cut at a sentence or a word", () => {
   const long = toNews(`Naslov objave za preizkus\n${"Beseda ".repeat(40)}`).povzetek;
   assert.ok(long.length <= 172 && long.endsWith("Beseda …"), long);

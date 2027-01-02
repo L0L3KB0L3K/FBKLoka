@@ -163,7 +163,7 @@ export function toNews(caption: string): IgNews {
   if (naslov.length < 20 && second.length <= 50 && text.length > 1) {
     // A small letter after the colon, except for a name ("Blaž Tomc", "FBK Loka").
     const start = /^\p{Lu}\p{Ll}* (?!\p{Lu})/u.test(second) ? second.charAt(0).toLowerCase() : second.charAt(0);
-    naslov = `${naslov.replace(/[!?]$/, "")}: ${start}${second.slice(1).replace(/\.$/, "")}`;
+    naslov = `${naslov.replace(/[!?]$/, "")}: ${start}${second.slice(1).replace(/[.:]$/, "")}`;
     text.shift();
   }
   return news(naslov, text, team, kratkotrajna);
@@ -179,9 +179,16 @@ function beginning(line: string): string {
 }
 
 function news(naslov: string, text: string[], selekcija: string | undefined, kratkotrajna: boolean): IgNews {
-  // Neighbouring list items stay together, every other line is a paragraph.
-  const item = (line?: string) => line !== undefined && /^(-|\d+\.) /.test(line);
-  const besedilo = text.map((line, i) => (i === 0 ? "" : item(line) && item(text[i - 1]) ? "\n" : "\n\n") + escapeMarkdown(line)).join("");
+  // Neighbouring list items stay together, every other line is a paragraph. "18. 10. smo ..." and a lone "8. mesto" are not
+  // items: their first dot is escaped, or Markdown makes a numbered list of them (30. 12. 2026).
+  const numbered = (line = "") => /^\d+\. (?!\d+\.)/.test(line);
+  const item = (i: number) => /^- /.test(text[i] ?? "") || (numbered(text[i]) && (numbered(text[i - 1]) || numbered(text[i + 1])));
+  const besedilo = text
+    .map((line, i) => {
+      const markdown = item(i) ? escapeMarkdown(line) : escapeMarkdown(line).replace(/^(\d+)\. /, "$1\\. ");
+      return (i === 0 ? "" : item(i) && item(i - 1) ? "\n" : "\n\n") + markdown;
+    })
+    .join("");
   return { naslov: shorten(naslov, 90), povzetek: shorten(text[0] ?? naslov, 170), besedilo, ...(selekcija && { selekcija }), kratkotrajna };
 }
 
